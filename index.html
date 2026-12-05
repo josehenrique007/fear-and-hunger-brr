@@ -48,15 +48,20 @@
     }
 
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: #0c0a0d;
+      background: #0d0b0c;
+      border-left: 1px solid #2b2218;
     }
     ::-webkit-scrollbar-thumb {
-      background: #3d343d;
-      border-radius: 3px;
+      background: linear-gradient(180deg, #8f744d 0%, #5e4b31 100%);
+      border: 1px solid #c8a97e;
+      border-radius: 0;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c8a97e;
     }
 
     #app {
@@ -569,7 +574,7 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-  
+
 /* ================= V2: HUD GÓTICO VITORIANO EM TELA CHEIA ================= */
 :root{--gold:#c8a97e;--bronze:#7a6342;--bronze-d:#4a3b28;--void:#0d0b0c;--char:#161214;}
 html,body{overflow:hidden;background:var(--void);}
@@ -655,83 +660,150 @@ h1,h2,h3,.cinzel,.room-title,.choice-title,.tab-btn,#modal-title{color:var(--gol
 .bar-lbl{font-size:11px;color:#9e8e74;display:flex;justify-content:space-between;}
 
 /* ---------- TELA DE CRIAÇÃO ---------- */
-#creation-screen.active{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:12px 14px;}
-.creation-header{grid-column:1/-1;text-align:center;}
+#creation-screen.active{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:10px 14px;height:100vh;overflow:hidden;}
+.creation-header{grid-column:1/-1;text-align:center;padding:6px 12px 4px;}
 .creation-header h1{margin:0;font-size:clamp(24px,3vw,38px);}
-.tab-bar{grid-column:1;}
-.tab-content{grid-column:1;grid-row:3;overflow:auto;min-height:0;padding-right:4px;}
-.creation-footer{grid-column:1/-1;grid-row:4;}
-#preview-panel{grid-column:2;grid-row:2/4;padding:12px;overflow:auto;text-align:center;}
+.tab-bar{grid-column:1;padding:2px 0 0;}
+.tab-content{grid-column:1;grid-row:3;max-height:none;height:100%;overflow-y:auto;overflow-x:hidden;min-height:0;padding:10px 10px 28px;border:1px solid var(--bronze-d);background:#110e10;scrollbar-width:thin;scrollbar-color:#7a6342 #0d0b0c;}
+.creation-footer{grid-column:1/-1;grid-row:4;margin-top:0;}
+#preview-panel{grid-column:2;grid-row:2/4;height:100%;padding:12px;overflow-y:auto;text-align:center;scrollbar-width:thin;scrollbar-color:#7a6342 #0d0b0c;}
 .tab-btn{border-radius:0;border:1px solid var(--bronze);}
 .tab-btn.active{background:#2a1c1c;border-color:#c8a97e;}
-.choice-grid{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px;}
+.choice-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;padding-bottom:10px;}
 .choice-card{flex-direction:row;justify-content:flex-start;gap:12px;align-items:flex-start;padding:10px;}
-.cc-body{flex:1;min-width:0;}
-.spr{width:128px;height:128px;image-rendering:pixelated;flex:none;border:1px solid var(--bronze);background:#0d0b0c;}
-.spr-lg{width:256px;height:256px;}
-.spr-md{width:128px;height:128px;}
-.badge{display:inline-block;font-size:13px;padding:0 6px;border:1px solid var(--bronze);color:var(--gold);margin-top:3px;}
-.badge.martial{border-color:#8a3a2a;color:#e0a090;}
-.badge.caster{border-color:#5a4a9a;color:#b8a8f0;}
-.badge.hybrid{border-color:#4a7a5a;color:#a8d8b8;}
-.pv-box{padding:6px;margin-top:8px;font-size:15px;text-align:left;color:#cfc5b8;}
-.pv-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:8px;}
-
-/* ---------- INVENTÁRIO ---------- */
-#modal-box.modal-box{width:min(1180px,96vw);max-width:96vw;max-height:92vh;overflow:auto;}
-#modal-box > div:first-child{border-bottom:1px solid var(--bronze) !important;}
-.inv-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px;}
-.slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-.slot-box{padding:8px;font-size:15px;min-height:96px;}
-.slot-name{font-family:'Cinzel',serif;font-size:12px;color:#9e8e74;text-transform:uppercase;letter-spacing:.06em;}
-.slot-item{color:#f0dcb4;font-size:17px;}
-.slot-stats{color:#8fb08f;font-size:14px;}
-.slot-cls{color:#8f8477;font-size:13px;}
-.slot-empty{color:#5a5048;margin-top:10px;}
-.inv-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 10px;margin-bottom:5px;}
-.inv-item .nm{color:#e6d8c5;font-size:17px;}
-.inv-item .ds{font-size:14px;color:#8f8477;}
-.inv-item .st{font-size:14px;color:#8fb08f;}
-.inv-item .cl{font-size:13px;color:#a89b8c;}
-.inv-item .warn{font-size:13px;color:#e07070;}
-.unique-item{border:1px solid #d4a64a !important;
-  box-shadow:inset 0 0 0 2px #0d0b0c,inset 0 0 0 3px #a82828,inset 0 0 14px rgba(168,36,36,.5),0 0 8px rgba(212,166,74,.35) !important;}
-.unique-item .nm,.unique-item .slot-item{color:#ffd88a;text-shadow:0 0 6px #a82828;}
-.sec-title{font-family:'Cinzel',serif;color:var(--gold);font-size:15px;margin:8px 0 4px;}
-
-@media (max-width:1000px){
-  html,body{overflow:auto;} #app{height:auto;min-height:100vh;}
-  .main-stage-wrap{grid-template-columns:1fr;grid-template-rows:auto;}
-  #roster-wrap,.canvas-container,.combat-log,#explore-panel,#combat-panel{grid-column:1;grid-row:auto;}
-  .canvas-container{aspect-ratio:4/3;height:auto;}
-  #creation-screen.active{grid-template-columns:1fr;grid-template-rows:auto;}
-  #preview-panel,.tab-content,.tab-bar{grid-column:1;grid-row:auto;}
-  .inv-layout{grid-template-columns:1fr;}
-}
-
-  
-/* ================= V3: PAINEL DE COMBATE INTEGRADO + 2º ANDAR ================= */
-#game-screen.combat-mode .main-stage-wrap{grid-template-columns:330px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 250px;}
-#game-screen.combat-mode #combat-panel{grid-column:2;grid-row:2;display:flex !important;flex-direction:row;gap:10px;padding:8px;overflow:hidden;align-self:stretch;}
-#game-screen.combat-mode #explore-panel{display:none !important;}
-#cp-left{flex:1.45;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:5px;}
-#cp-log{flex:1;min-width:0;display:flex;border-left:1px solid var(--bronze-d);padding-left:8px;}
-#cp-log .combat-log{flex:1;height:100%;max-height:none;margin:0;padding:4px 6px;overflow:auto;font-size:15px;background:#0d0b0c;border:1px solid var(--bronze-d);box-shadow:none;}
-.cp-title{font-size:14px;color:var(--gold);border-bottom:1px solid var(--bronze);padding-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;}
-.cp-title span{font-family:'VT323',monospace;font-size:13px;color:#8f8477;}
-#game-screen.combat-mode #combat-main-actions{flex-direction:row !important;gap:8px;align-items:flex-start;}
-#game-screen.combat-mode #combat-main-actions>*{flex:1;min-width:0;}
+/* ... existing code ... -->
+#game-screen.combat-mode #limb-buttons{grid-template-columns:repeat(3,1fr) !important;gap:3px;}
+#game-screen.combat-mode #limb-buttons button{padding:3px 4px;font-size:14px;line-height:1.08;}
+#game-screen.combat-mode #combat-main-actions button{padding:4px 6px;font-size:15px;}
 #game-screen.combat-mode .canvas-container{grid-row:1;}
 #game-screen[data-floor="2"] .canvas-container{box-shadow:0 0 0 3px #0d0b0c,0 0 0 4px #3a6a74,0 0 24px rgba(40,160,150,.25);}
 #game-screen[data-floor="2"] .room-title{color:#7ad0c0;}
 @media (max-width:1000px){#game-screen.combat-mode #combat-panel{grid-column:1;grid-row:auto;flex-direction:column;}}
-#game-screen.combat-mode .main-stage-wrap{grid-template-rows:minmax(0,1fr) 285px;}
-#game-screen.combat-mode #limb-buttons{grid-template-columns:repeat(3,1fr) !important;gap:3px;}
-#game-screen.combat-mode #limb-buttons button{padding:2px 3px;font-size:14px;line-height:1.05;}
-#game-screen.combat-mode #combat-main-actions button{padding:4px 6px;font-size:16px;}
-#game-screen.combat-mode #cp-left{overflow-y:auto;}
 
-</style>
+/* ================= V5: FLUXO DE COMBATE EM 2 PASSOS & TOOLTIP ================= */
+.combat-skills-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+}
+.grim-btn.basic-atk{
+  background:linear-gradient(180deg,#2c2630 0%,#18141c 100%);
+  border-color:#8c7a62;
+  color:#f5ead6;
+}
+.grim-btn.ultimate{
+  background:linear-gradient(180deg,#591a24 0%,#2b090f 100%);
+  border:1px solid #e0b048;
+  box-shadow:inset 0 0 8px rgba(224,176,72,.35);
+  color:#ffe399;
+  font-weight:bold;
+}
+.grim-btn.ultimate:hover:not(:disabled){
+  background:linear-gradient(180deg,#782230 0%,#3d0d16 100%);
+  border-color:#fff0b8;
+  color:#fff8dc;
+}
+.grim-btn.back-btn{
+  background:linear-gradient(180deg,#362c22 0%,#1c1610 100%);
+  border-color:#c8a97e;
+  color:#ffe6b8;
+  padding:2px 10px !important;
+  font-size:15px !important;
+}
+.target-step-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  background:#171216;
+  border:1px solid var(--bronze);
+  padding:3px 7px;
+  margin-bottom:4px;
+}
+#grim-tooltip{
+  position:fixed;
+  z-index:200;
+  pointer-events:none;
+  display:none;
+  max-width:290px;
+  background:linear-gradient(180deg,#1a1518 0%,#0b090b 100%);
+  border:1px solid #c8a97e;
+  box-shadow:inset 0 0 0 2px #0d0b0c, 0 6px 18px rgba(0,0,0,.95);
+  padding:7px 10px;
+  color:#e6d8c5;
+  font-family:'VT323',monospace;
+  font-size:15px;
+  line-height:1.2;
+}
+#grim-tooltip .tt-title{
+  font-family:'Cinzel',serif;
+  font-size:13px;
+  color:#f5d27a;
+  margin-bottom:3px;
+}
+#grim-tooltip .tt-cost{
+  font-size:13px;
+  color:#79a7cf;
+  margin-bottom:3px;
+}
+
+/* ================= V4: LOUCURA, RELÍQUIAS, EVENTOS E MILAGRES ================= */
+#game-screen.madness-active .canvas-container{
+  box-shadow:0 0 0 3px #0d0b0c,0 0 0 4px #7a265c,0 0 26px rgba(155,38,118,.38);
+}
+#game-screen.madness-active #combat-panel,
+#game-screen.madness-active #roster-wrap{
+  border-color:#8a2c68;
+}
+.madness-banner{
+  background:linear-gradient(90deg,#1a0a16,#38112b,#1a0a16);
+  border:1px solid #8a2c68;
+  color:#f0a8d8;
+  font-size:13px;
+  text-align:center;
+  padding:2px 6px;
+  margin-top:4px;
+  letter-spacing:.05em;
+}
+.relic-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:5px;
+}
+.relic-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:2px 6px;
+  font-size:13px;
+  background:#1f1912;
+  border:1px solid #a87f2d;
+  color:#f5d27a;
+  cursor:pointer;
+}
+.relic-chip:hover{
+  background:#2e2418;
+  border-color:#ffd88a;
+}
+.miracle-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:3px;
+}
+.grim-btn.miracle{
+  background:linear-gradient(180deg,#3d1638 0%,#1f0a1d 100%);
+  border-color:#a8388a;
+  color:#f7c8ec;
+  font-size:14px;
+  padding:3px 7px;
+}
+.grim-btn.miracle:hover:not(:disabled){
+  border-color:#ff8ae2;
+  color:#fff;
+}
+  </style>
 </head>
 <body>
 <div id="app">
@@ -747,7 +819,7 @@ h1,h2,h3,.cinzel,.room-title,.choice-title,.tab-btn,#modal-title{color:var(--gol
     </div>
 
     <div class="tab-bar">
-      <button class="tab-btn active" data-tab="0" onclick="switchCreationTab(0)">I. CLASSE (8)</button>
+      <button class="tab-btn active" data-tab="0" onclick="switchCreationTab(0)">I. CLASSE (13)</button>
       <button class="tab-btn" data-tab="1" onclick="switchCreationTab(1)">II. DÁDIVA / MALDIÇÃO (9)</button>
       <button class="tab-btn" data-tab="2" onclick="switchCreationTab(2)">III. FOBIA (9)</button>
     </div>
@@ -852,6 +924,8 @@ h1,h2,h3,.cinzel,.room-title,.choice-title,.tab-btn,#modal-title{color:var(--gol
           </div>
           <div id="hud-party-roster" class="party-roster"></div>
           <div id="hud-statuses" class="status-badges" style="margin-top:4px;"></div>
+          <div id="hud-madness-banner" class="madness-banner" style="display:none;">👁 SUSSURROS DA LOUCURA — MENTE CRÍTICA (&lt;25%)</div>
+          <div id="hud-relics" class="relic-strip"></div>
         </div>
 
         <!-- Narrative & Combat Log -->
@@ -1814,47 +1888,8 @@ function processEnemySpriteImage(img) {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
   if (!w || !h) return null;
-
-  const off = createOffscreen(w, h);
-  const octx = off.getContext('2d');
-  octx.drawImage(img, 0, 0);
-
-  const imgData = octx.getImageData(0, 0, w, h);
-  const data = imgData.data;
-  let minX = w, minY = h, maxX = 0, maxY = 0;
-  let foundVisible = false;
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const idx = (y * w + x) * 4;
-      const r = data[idx];
-      const g = data[idx + 1];
-      const b = data[idx + 2];
-      const a = data[idx + 3];
-
-      if (a > 0 && r < 15 && g < 15 && b < 15) {
-        data[idx + 3] = 0;
-      } else if (data[idx + 3] > 20) {
-        foundVisible = true;
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  octx.putImageData(imgData, 0, 0);
-
-  if (!foundVisible) {
-    return { canvas: off, w, h };
-  }
-
-  const cropW = Math.max(1, maxX - minX + 1);
-  const cropH = Math.max(1, maxY - minY + 1);
-  const cropped = createOffscreen(cropW, cropH);
-  const cctx = cropped.getContext('2d');
-  cctx.drawImage(off, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
-  return { canvas: cropped, w: cropW, h: cropH };
+  // Mantém a imagem PNG original intacta sem remover o fundo preto nem alterar pixels
+  return { canvas: img, img: img, w, h };
 }
 
 function preloadLocalSprites() {
@@ -5014,7 +5049,7 @@ function resolveCoinToss(playerPick) {
   const p = gameState.player;
   const chk = document.getElementById('use-lucky-coin-chk');
   const partyHasLuckyBoon = gameState.party.some(m => m.hp > 0 && m.boonId === 'lucky');
-  const partyHasLuckyRing = gameState.party.some(m => m.hp > 0 && m.accessory === 'anel_sorte');
+  const partyHasLuckyRing = gameState.party.some(m => m.hp > 0 && (m.accessory === 'anel_sorte' || m.accessory2 === 'anel_sorte'));
 
   let winChance = 0.50 + (partyHasLuckyRing ? 0.12 : 0);
   if (partyHasLuckyBoon) winChance += 0.15;
@@ -5424,7 +5459,11 @@ function openMapModal() {
     return `<div class="${cls}">${icon} ${label}</div>`;
   }).join('');
 
-  openModal('Mapa das 30 Salas Subterrâneas', `
+  const mapTitle = gameState.floor === 2
+    ? 'Mapa das 30 Salas — Catacumbas Profundas (2º Andar)'
+    : 'Mapa das 30 Salas Subterrâneas (1º Andar)';
+
+  openModal(mapTitle, `
     <div style="font-size:14px; color:#9c9184;">
       Vermelho: Posição Atual | 🛏: Cama de Save | 👤: Sobrevivente Recrutável
     </div>
@@ -5498,10 +5537,11 @@ function openBestiaryModal() {
 
     const spriteData = ENEMY_PROCESSED_SPRITES[tpl.spriteId];
     if (spriteData) {
+      const srcImg = spriteData.img || spriteData.canvas;
       const scale = Math.min(64 / spriteData.w, 64 / spriteData.h);
       const dw = Math.round(spriteData.w * scale);
       const dh = Math.round(spriteData.h * scale);
-      bctx.drawImage(spriteData.canvas, Math.round((72 - dw) / 2), Math.round((72 - dh) / 2), dw, dh);
+      bctx.drawImage(srcImg, Math.round((72 - dw) / 2), Math.round((72 - dh) / 2), dw, dh);
     } else {
       drawEnemyPortraitFallback(bctx, tpl.spriteId, 36, 38);
     }
@@ -5523,7 +5563,8 @@ function drawEnemyPortraitFallback(targetCtx, spriteId, cx, cy) {
     luva_pedreiro: ['#dedad0', '#1a1b20'],
     zoio_sombrio: ['#858a94', '#3a72d4'],
     davi_sombrio: ['#9a9fa8', '#242329'],
-    manoel_gomes: ['#2956b8', '#ffd24d']
+    manoel_gomes: ['#2956b8', '#ffd24d'],
+    caneta_eterna: ['#2a3aa8', '#c8962e']
   };
   const [c1, c2] = colMap[spriteId] || ['#6e6378', '#cfc5b8'];
   drawCelBlock(targetCtx, cx - 14, cy - 4, 28, 30, c1, c1, '#141117', '#08070a');
@@ -5779,6 +5820,11 @@ function getClassCloakColor(classId) {
     case 'mutilated': return '#5c4632';
     case 'nun': return '#736f69';
     case 'graverobber': return '#3b424f';
+    case 'blind_inquisitor': return '#5a1a22';
+    case 'blood_widow': return '#261829';
+    case 'executioner': return '#4d3a2c';
+    case 'mad_bard': return '#782652';
+    case 'alchemist': return '#2d4736';
     default: return '#524539';
   }
 }
@@ -6056,6 +6102,11 @@ function drawTopDownEnemy(x, y, enemyType, frame) {
     drawCelBlock(ctx, x + 7, y + 1 + bob, 10, 8, '#ad8f72', '#826952', '#4d3d2e', '#08070a');
     ctx.fillStyle = '#e0b048';
     ctx.fillRect(x + 17, y + 13 + bob, 3, 2);
+  } else if (enemyType === 'caneta_eterna') {
+    drawCelBlock(ctx, x + 7, y + 2 + bob, 10, 14, '#2a3aa8', '#16206a', '#0a1048', '#08070a');
+    drawCelBlock(ctx, x + 6, y - 2 + bob, 12, 5, '#c8962e', '#8a6a22', '#4a3810', '#08070a');
+    ctx.fillStyle = '#ff2a4a';
+    ctx.fillRect(x + 10, y + 7 + bob, 4, 4);
   } else {
     drawCelBlock(ctx, x + 5, y + 7 + bob, 14, 10, '#423d47', '#2b2730', '#17141c', '#08070a');
     drawCelBlock(ctx, x + 7, y + bob, 10, 8, '#b5a798', '#85796d', '#4f4740', '#08070a');
@@ -6154,9 +6205,9 @@ function drawCustomEnemySprite(en, cx, cy, t) {
     crate: { x: cx - 40, y: cy + 40 },
     giantFish: { x: cx - 38, y: cy + 28 }
   };
-
-  // Se o PNG local ./sprites/*.png foi carregado e teve fundo preto removido, desenha-o diretamente!
+  // Renderiza diretamente o arquivo PNG original de ./sprites/ preservando contornos e fundo preto
   if (spriteData) {
+    const srcImg = spriteData.img || spriteData.canvas;
     const targetH = en.isBoss ? 175 : (en.isMiniBoss ? 158 : 142);
     const scale = targetH / spriteData.h;
     const drawW = Math.round(spriteData.w * scale);
@@ -6164,7 +6215,7 @@ function drawCustomEnemySprite(en, cx, cy, t) {
     const drawX = Math.round(cx - drawW / 2);
     const drawY = Math.round(256 - drawH + (cy - 160));
 
-    ctx.drawImage(spriteData.canvas, drawX, drawY, drawW, drawH);
+    ctx.drawImage(srcImg, drawX, drawY, drawW, drawH);
 
     // Desenha marcas de mutilação sobre membros já destruídos
     Object.keys(en.limbs).forEach(lk => {
@@ -7093,7 +7144,6 @@ const ARCH_MAP = {
   caneta_azul_profana:C_, robalo_petrificado:M_, bracadeiras_proletario:M_
 };
 Object.keys(ARCH_MAP).forEach(id=>{ if(ITEMS_DB[id]) ITEMS_DB[id].arch = ARCH_MAP[id]; });
-/* Adaga ritual/bisturi/turíbulo: casters e híbridos; martial bloqueado (já via C_). Bisturi também híbrido. */
 
 const LOADOUT = {
   knight:{ helm:'elmo_rachado', offhand:'escudo_ferro' }, occultist:{ helm:'capuz_ritual', offhand:'grimorio_flamejante' },
@@ -7183,7 +7233,7 @@ getEffectiveMemberStats=function(m){
   const out={...r};
   out.atk=r.atk+(oh.atk||0)+(a2.atkBonus||0)+(w.unique?(w.magAtk||0):0)+Math.floor((oh.magAtk||0)*0.5);
   out.def=r.def+(oh.def||0)+(hm.def||0)+(a2.def||0);
-  out.magDef=r.magDef+(oh.magDef||0)+(hm.magDef||0)+(a2.magDef||0)+(a2.magDef?0:0);
+  out.magDef=r.magDef+(oh.magDef||0)+(hm.magDef||0)+(a2.magDef||0);
   out.spd=Math.max(1,r.spd+(hm.spdBonus||0)+(a2.spdBonus||0));
   out.acc=Math.min(0.98,r.acc+(a2.accBonus||0)+(oh.accBonus||0));
   out.crit=r.crit+(ar.critBonus||0)+(hm.critBonus||0)+(a2.critBonus||0);
@@ -7392,7 +7442,6 @@ CLASS_ART.alchemist = { bg:['#101a14','#0b120d','#2a4a34'], fig(D){
   D.e(32,16,6,7,'#9ad0c8');D.r(28,15,3,2,'#f0e040');D.r(34,15,3,2,'#f0e040');
   D.ln(29,10,32,18,'#0b0810');D.ln(32,18,35,22,'#0b0810');D.ln(36,11,34,16,'#0b0810');
   D.poly([[43,38],[57,33],[55,40],[60,46],[52,46],[44,44]],'#8a929c');D.r(55,41,1,6,'#4fae3a');D.e(56,48,1,1,'#4fae3a');}};
-Object.assign(ARCH_INFO,{});
 Object.assign(ARCH,{ blind_inquisitor:'hybrid', blood_widow:'caster', executioner:'martial', mad_bard:'caster', alchemist:'hybrid' });
 
 Object.assign(ITEMS_DB, {
@@ -7652,7 +7701,7 @@ function v3FreeTile(r,rnd,taken){
 function v3Taken(r){ const t=[]; if(r.campfire)t.push([r.campfire.x,r.campfire.y]); if(r.alchemyTable)t.push([r.alchemyTable.x,r.alchemyTable.y]);
   (r.props||[]).forEach(p=>t.push([p.x,p.y])); (r.enemies||[]).forEach(e=>t.push([e.x,e.y])); (r.chests||[]).forEach(c=>t.push([c.x,c.y])); (r.traps||[]).forEach(c=>t.push([c.x,c.y])); return t; }
 function v3Secrets(rnd,L,rooms){
-  const used=new Set([...L.E].filter(()=>false)); const chosen=[];
+  const chosen=[];
   const conn=(skip)=>{ const adj={}; L.E.forEach(k=>{ if(skip.has(k))return; const [a,b]=k.split('-').map(Number); (adj[a]=adj[a]||[]).push(b); (adj[b]=adj[b]||[]).push(a); });
     const seen=new Set([L.sc]),q=[L.sc]; while(q.length){const c=q.pop(); (adj[c]||[]).forEach(n=>{if(!seen.has(n)){seen.add(n);q.push(n);}});} return seen.size===30; };
   [9,11,29].forEach(id=>{ const r=L.byId[id]; if(!r)return; delete r.secretWest; delete r.secretSouth; delete r.secretEast;
@@ -7714,7 +7763,6 @@ const V3_F2_TPL = [
  [59,'Sala das Penas Quebradas','','stone','altar',1,'Milhares de penas negras cobrem o chão como neve.'],
  [60,'60. O Abismo da Caneta Eterna','Abismo / Chefe Nv. 35','throne','boss',0,'No Trono da Caneta Eterna, a tinta escreve o fim.']
 ];
-// camas: 44, 47, 55, 58 + a 5ª em 50 (Jardim)
 const V3_F2_BEDS=[44,47,50,55,58];
 function v3GenFloor2(seed){
   const rnd=mulberry32((seed^0x9e3779b9)>>>0), pick=a=>a[Math.floor(rnd()*a.length)], rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
@@ -7722,7 +7770,6 @@ function v3GenFloor2(seed){
   const GEAR=['espada_claymore','lanca_abissal','armadura_placas','manto_ocultista_supremo','broche_sangue','olho_astral','amuleto_maldicoes','anel_sorte','gancho_ferro','perna_mecanica','grimorio_flamejante','escudo_ferro','martelo_juizo','maca_ferro'];
   const rooms=V3_F2_TPL.map(t=>{ const fl=(t[4]||'').split(','); const r={ id:t[0], gx:0, gy:0, name:t[0]===60?t[1]:(t[0]+'. '+t[1]), tag:t[2], floor:t[3], exits:{}, desc:t[6],
     enemies:[], chests:[], props:[], bed:false, _n:t[5], _fl:fl }; return r; });
-  const byId={}; rooms.forEach(r=>byId[r.id]=r);
   const L=v3Layout(rnd,rooms,{spawnId:31,bossId:60,gateId:58}); const dist=v3Dist(rooms,31);
   rooms.forEach(r=>{ const fl=r._fl; r.bed=fl.includes('bed')||V3_F2_BEDS.includes(r.id); if(r.id===50) r.bed=true;
     r.traps=[]; const taken=[]; const T=()=>v3FreeTile(r,rnd,taken);
@@ -7761,7 +7808,6 @@ function v3SetFloor(f,seed){
   }else{
     const g2=v3GenFloor2(seed==null?1:seed); ROOMS_DATA.splice(0,ROOMS_DATA.length,...g2.rooms);
     const T2=v3Tiles2(); Object.keys(T2).forEach(k=>{ TILES[k]=T2[k]; });
-    // NPCs de floor 2: mantém posições calculadas na geração de floor 1 (mesma seed)
   }
   const gs=document.getElementById('game-screen'); if(gs) gs.dataset.floor=String(f);
 }
@@ -7806,7 +7852,7 @@ triggerVictory=function(){
 const _v3_ia=interactAhead;
 interactAhead=function(){
   if(gameState.mode==='EXPLORACAO_TOP_DOWN'&&!gameState.AGUARDANDO_COIN_TOSS){ const r=getCurrentRoom(), p=gameState.player;
-    if(r&&r.stairsOpen&&Math.hypot(p.px-420,p.py-180)<=52){ v3Descend(); return; } }
+    if(r&&r.stairsOpen&&Math.hypot(p.px-420,p.py-168)<=58){ v3Descend(); return; } }
   return _v3_ia.apply(this,arguments);
 };
 const _v3_cbs=completeBedSave;
@@ -7825,7 +7871,6 @@ loadFromBedSave=function(){
   if(d&&d.v3&&gameState.rooms) (d.v3.stairs||[]).forEach(id=>{ const r=gameState.rooms.find(x=>x.id===id); if(r) r.stairsOpen=true; });
   v3SetCap(MAX_PLAYER_LEVEL_FLOOR_1); updateHUD();
 };
-const _v3_ucs_label=document.querySelector('.tab-btn'); // rótulo da aba de classes
 document.querySelectorAll('.tab-btn').forEach(b=>{ b.textContent=b.textContent.replace('(8)','(13)'); });
 
 </script>
@@ -7856,7 +7901,6 @@ function v3MakeBackdrop(room,boss){
   const biome=room?room.floor:'stone', f2=V3.floor===2, P=v3Pal(biome,f2,boss), seed=(room?room.id:1);
   const cv=document.createElement('canvas'); cv.width=480; cv.height=360; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false; const D=mkD(g);
   const out={canvas:cv,torches:[{x:58,y:118},{x:422,y:118},{x:240,y:96}],puddles:[]};
-  // parede em bandas + fiadas de pedra
   D.r(0,0,480,80,P.w[2]); D.r(0,80,480,90,P.w[1]); D.r(0,170,480,82,P.w[0]);
   for(let row=0,y=0;y<250;row++,y+=20){ D.r(0,y,480,1,P.m); for(let x=(row%2)*20;x<480;x+=40) D.r(x,y,1,20,P.m); }
   for(let i=0;i<46;i++){ const x=Math.floor(v3Hash(seed,i,1)*470), y=Math.floor(v3Hash(seed,i,2)*230); D.r(x,y,8,3,shade(P.w[1],v3Hash(seed,i,3)<.5?.08:-.12)); }
@@ -7864,7 +7908,6 @@ function v3MakeBackdrop(room,boss){
     for(let i=0;i<7;i++){ D.e(120+i*40,60+((i*37)%110),6+(i%3)*3,4+(i%2)*3,'#3a2f50'); } }
   if(biome==='clockwork'){ [[110,110,46],[250,90,62],[390,130,40]].forEach(a=>{ D.disc(a[0],a[1],a[2],'#6a5238'); D.disc(a[0],a[1],a[2]-8,'#4a3826'); D.disc(a[0],a[1],8,'#8a6a40');
       for(let k=0;k<12;k++){ const an=k*Math.PI/6; D.ln(a[0]+Math.cos(an)*(a[2]-8),a[1]+Math.sin(an)*(a[2]-8),a[0]+Math.cos(an)*a[2],a[1]+Math.sin(an)*a[2],'#8a6a40',4); D.ln(a[0],a[1],a[0]+Math.cos(an)*(a[2]-10),a[1]+Math.sin(an)*(a[2]-10),'#2c241e',2); } }); }
-  // arcos góticos com vitrais quebrados
   const cols=['#a82a2a','#2a4aa8','#c8962e','#2a8a5a','#7a2aa8'];
   [100,240,380].forEach((cx,ai)=>{ if(biome==='abyss'&&ai===1) return; const top=34,w=84,h=216,hw=w/2;
     D.poly([[cx-hw,top+h],[cx-hw,top+h*.35],[cx-hw*.7,top+h*.14],[cx,top],[cx+hw*.7,top+h*.14],[cx+hw,top+h*.35],[cx+hw,top+h]],shade(P.w[2],-0.35));
@@ -7872,34 +7915,26 @@ function v3MakeBackdrop(room,boss){
     for(let r=0;r<6;r++)for(let c2=0;c2<4;c2++){ const x=cx-hw+12+c2*15, y=top+40+r*16; if(y>top+130) continue; const hh=v3Hash(seed,ai*30+r,c2);
       if(hh<0.28){ D.r(x,y,13,14,'#07060a'); continue; } D.r(x,y,13,14,cols[Math.floor(hh*5)%5]); D.r(x,y,13,2,shade(cols[Math.floor(hh*5)%5],.3)); }
     for(let c2=0;c2<5;c2++) D.r(cx-hw+11+c2*15,top+38,2,98,'#0b0910'); for(let r=0;r<7;r++) D.r(cx-hw+11,top+38+r*16,62,2,'#0b0910'); });
-  // brilho dramático atrás dos combatentes (bandas sólidas)
   const gl=P.g; [[200,120,.05],[150,95,.06],[105,70,.07],[62,46,.08]].forEach(b=>{ g.globalAlpha=b[2]; v3Ell(g,335,170,b[0],b[1],gl); }); g.globalAlpha=1;
   if(biome==='water'){ D.r(0,214,480,38,f2?'#1a4a5a':'#2c5a6a'); D.r(0,214,480,2,'#9ad8ea'); }
   if(biome==='blood'){ for(let i=0;i<14;i++){ const x=20+i*34; D.r(x,60,3,120+Math.floor(v3Hash(seed,i,9)*70),'#7a1018'); D.e(x+1,180+Math.floor(v3Hash(seed,i,9)*70),3,3,'#7a1018'); } }
   if(biome==='garden'){ for(let i=0;i<10;i++){ const x=10+i*50; D.ln(x,0,x+((i%2)?14:-12),90+(i*17)%80,'#2a5a30',3); D.ln(x+((i%2)?14:-12),90+(i*17)%80,x+4,150+(i*11)%60,'#3a7a40',2); D.e(x+4,150+(i*11)%60,4,3,'#4e8a3a'); } }
   if(f2){ for(let i=0;i<7;i++){ D.ln(10+i*70,0,10+i*70,60,'#52707a',5); D.r(4+i*70,56,13,5,'#3a525a'); D.p(10+i*70,30,'#50e0c0'); } D.r(0,18,480,6,'#3a525a'); D.r(0,19,480,1,'#6a98a4'); for(let x=8;x<480;x+=40) D.r(x,19,2,2,'#9ad8e8'); }
   if(biome==='throne'){ [[40,'#8a1c28'],[392,'#8a1c28']].forEach(d=>{ D.poly([[d[0],0],[d[0]+48,0],[d[0]+40,200],[d[0]+24,170],[d[0]+8,210]],d[1]); D.r(d[0],0,48,5,'#c8962e'); D.r(d[0]+6,6,4,180,shade(d[1],.2)); D.r(d[0]+32,6,4,170,shade(d[1],-.3)); }); }
-  // pilares com correntes
   [[0,'L'],[448,'R']].forEach(p=>{ const x=p[0]; D.b(x,0,32,252,shade(P.w[0],.1)); D.b(x-2,0,36,14,shade(P.w[0],.25)); D.b(x-2,232,36,20,shade(P.w[0],.2));
     for(let k=0;k<12;k++){ D.e(x+(k%2?10:20),20+k*11,3,5,'#7a8290'); } D.e(x+15,152,6,3,'#9aa1ac'); D.r(x+13,155,4,10,'#7a8290'); });
-  // tochas na parede (suportes; fogo é animado)
   out.torches.forEach(t=>{ D.b(t.x-3,t.y+4,6,22,'#4a4048'); D.b(t.x-8,t.y+2,16,5,'#6a6270'); });
-  // piso em perspectiva
   const rows=[250,262,277,296,322,360], tw=[30,38,50,68,96];
   for(let r=0;r<5;r++){ const y0=rows[r],y1=rows[r+1]; D.r(0,y0,480,y1-y0,P.f[r%2]);
     for(let x=-((r*17)%tw[r]);x<480;x+=tw[r]){ D.r(x,y0,1,y1-y0,P.m); if(((x/tw[r])|0)%2===0) D.r(x+1,y0+1,tw[r]-2,y1-y0-2,shade(P.f[r%2],.05)); } D.r(0,y0,480,1,P.m); }
   D.r(0,250,480,2,shade(P.w[0],.25));
-  // tapete carmesim rasgado
   D.poly([[150,360],[330,360],[290,252],[190,252]],P.cloth); D.poly([[165,360],[315,360],[280,252],[200,252]],shade(P.cloth,.15));
   D.ln(150,360,190,252,'#c8962e',2); D.ln(330,360,290,252,'#c8962e',2);
   for(let i=0;i<9;i++){ const yy=256+i*12, x0=190-(i*4.4)+((i%2)*3); D.poly([[x0,yy],[x0+8,yy+5],[x0-1,yy+9]],P.f[1]); const x1=290+(i*4.4)-((i%2)*3); D.poly([[x1,yy+4],[x1-9,yy+8],[x1+1,yy+12]],P.f[1]); }
-  // poças reflexivas
   const pud=biome==='water'?[[110,300,52,9],[260,276,40,6],[390,318,60,10],[60,340,40,7]]:[[120,300,42,7],[300,284,34,5],[400,330,48,8]];
   pud.forEach(p=>{ g.globalAlpha=.55; v3Ell(g,p[0],p[1],p[2],p[3],f2?'#2a5a6a':'#3a4a66'); g.globalAlpha=.4; v3Ell(g,p[0]-6,p[1]-1,p[2]*.6,p[3]*.5,'#a8c0e8'); g.globalAlpha=1; out.puddles.push({x:p[0],y:p[1],rx:p[2],ry:p[3]}); });
   if(biome==='blood'){ g.globalAlpha=.85; v3Ell(g,240,335,130,16,'#6a1018'); g.globalAlpha=.5; v3Ell(g,220,332,70,7,'#c43a3a'); g.globalAlpha=1; }
-  // feixes de luz dos vitrais
   [[100,'#e8c060'],[380,'#6a8ae8']].forEach(s=>{ g.globalAlpha=.08; D.poly([[s[0]-24,110],[s[0]+24,110],[s[0]+70,330],[s[0]-70,330]],s[1]); g.globalAlpha=1; });
-  // vinheta
   [[0,.45,30],[30,.3,30],[60,.15,40]].forEach(v=>{ g.globalAlpha=v[1]; g.fillStyle='#000'; g.fillRect(v[0],0,v[2],360); g.fillRect(480-v[0]-v[2],0,v[2],360); }); g.globalAlpha=.35; g.fillStyle='#000'; g.fillRect(0,0,480,18); g.globalAlpha=1;
   return out;
 }
@@ -7945,18 +7980,15 @@ drawCombatScene = function(t){
     if(p>=1.0){ gameState.combatAnim=null; anim=null; } }
   const boss=c.enemies.some(e=>e.isBoss), bd=v3Backdrop(getCurrentRoom(),boss);
   ctx.drawImage(bd.canvas,0,0);
-  // tochas animadas + reflexos nas poças
   bd.torches.forEach((tc,i)=>{ const fl=Math.round(Math.sin(t*14+i*2)*3), fl2=Math.round(Math.cos(t*11+i)*2);
     ctx.globalAlpha=0.13; v3Ell(ctx,tc.x,tc.y,46,56,boss?'#ff4a5a':(V3.floor===2?'#50e0c0':'#ffa040')); ctx.globalAlpha=1;
     ctx.fillStyle=boss?'#b82038':(V3.floor===2?'#1f9a88':'#e8731a'); ctx.fillRect(tc.x-5,tc.y-14-fl,10,18+fl);
     ctx.fillStyle=boss?'#ff6a7a':(V3.floor===2?'#7af0d8':'#ffb040'); ctx.fillRect(tc.x-3,tc.y-9-fl2,6,12+fl2);
     ctx.fillStyle='#fff2c0'; ctx.fillRect(tc.x-1,tc.y-4,2,6); });
   bd.puddles.forEach((p,i)=>{ ctx.globalAlpha=0.5; ctx.fillStyle=V3.floor===2?'#7af0d8':'#ffb040'; ctx.fillRect(p.x-2+Math.round(Math.sin(t*5+i)*3),p.y-1,4+Math.round(Math.abs(Math.sin(t*8+i))*3),2); ctx.globalAlpha=1; });
-  // party
   const order=gameState.party.map((m,i)=>i).sort((a,b)=>V3_PARTY_FEET[a].y-V3_PARTY_FEET[b].y);
   order.forEach(idx=>{ const m=gameState.party[idx], f=V3_PARTY_FEET[idx]||V3_PARTY_FEET[0];
     v3DrawPartyMember(m,idx,f.x+(idx===pIdx?pOff:0)+Math.round(m.recoilX||0),f.y,c.activePartyIdx===idx,t,idx===pIdx?curve:0); });
-  // inimigos
   const slots=c.enemies.length>1?[{x:300,y:150},{x:382,y:182}]:[{x:335,y:160}];
   c.enemies.forEach((en,idx)=>{ const slot=slots[idx]||{x:335,y:160}; const breath=en.hp>0?Math.round(Math.sin(t*2.8+idx)*2):0;
     if(en.recoilX>0) en.recoilX=Math.max(0,en.recoilX-1.2); const lunge=(idx===eIdx)?eOff:0; const cx=slot.x+lunge+Math.round(en.recoilX), cy=slot.y+breath;
@@ -8054,6 +8086,2594 @@ window.v3DrawRoomDecor=function(room,t){
 })();
 initCreationUI();
 
+</script>
+<script>
+/* ============================================================================
+   V4 — 1. EVENTOS NARRATIVOS  2. SUSSURROS DA LOUCURA  3. RITUAIS DE SANGUE  4. RELÍQUIAS EMPILHÁVEIS
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   4. RELÍQUIAS PASSIVAS EMPILHÁVEIS (ROGUELIKE)
+   ---------------------------------------------------------------------------- */
+const RELICS_DB = {
+  coroa_espinhos: {
+    id: 'coroa_espinhos',
+    icon: '👑',
+    name: 'Coroa de Espinhos',
+    desc: '+30% de Ataque Físico e +30% de Chance de Crítico (por acúmulo) sempre que o portador estiver com Sangramento (Bleed).'
+  },
+  moeda_viciada: {
+    id: 'moeda_viciada',
+    icon: '🪙',
+    name: 'Moeda Viciada',
+    desc: 'Garante automaticamente o acerto no primeiro Coin Toss de cada combate (+1 Coin Toss garantido por acúmulo).'
+  },
+  lanterna_almas: {
+    id: 'lanterna_almas',
+    icon: '🏮',
+    name: 'Lanterna de Almas',
+    desc: 'Restaura +15 segundos (por acúmulo) na durabilidade da tocha acesa sempre que o grupo derrotar um inimigo.'
+  },
+  coracao_pedra: {
+    id: 'coracao_pedra',
+    icon: '🫀',
+    name: 'Coração de Pedra',
+    desc: 'Impede a morte instantânea uma vez por combate (por acúmulo), deixando o personagem com 1 de HP.'
+  },
+  olho_profano: {
+    id: 'olho_profano',
+    icon: '🧿',
+    name: 'Olho de Vidro Profano',
+    desc: 'Revela visualmente armadilhas ocultas no piso e aumenta a chance de encontrar loot raro, moedas e relíquias.'
+  }
+};
+const RELIC_IDS = Object.keys(RELICS_DB);
+
+function getRelicCount(relicId) {
+  const p = gameState.player;
+  if (!p || !Array.isArray(p.relics)) return 0;
+  return p.relics.filter(r => r === relicId).length;
+}
+
+function grantRelic(relicId) {
+  const p = gameState.player;
+  const rel = RELICS_DB[relicId];
+  if (!p || !rel) return;
+  if (!Array.isArray(p.relics)) p.relics = [];
+  p.relics.push(relicId);
+  const count = getRelicCount(relicId);
+  playSfx && playSfx('craft');
+  addLog(`🏺 RELÍQUIA OCULTA OBTIDA: ${rel.icon} ${rel.name} (x${count})!`, 'gold');
+  spawnFloatingText(`${rel.icon} ${rel.name}!`, p.px, p.py - 18, '#ffd88a');
+  updateHUD();
+}
+
+function grantRandomRelic() {
+  const pick = RELIC_IDS[Math.floor(Math.random() * RELIC_IDS.length)];
+  grantRelic(pick);
+  return RELICS_DB[pick];
+}
+
+/* ----------------------------------------------------------------------------
+   3. ARMAS AMALDIÇOADAS DOS RITUAIS & MILAGRES PROIBIDOS DE AFINIDADE DIVINA
+   ---------------------------------------------------------------------------- */
+Object.assign(ITEMS_DB, {
+  lamina_fome: {
+    name: 'Lâmina Voraz da Fome',
+    type: 'weapon',
+    hands: 1,
+    atk: 28,
+    critBonus: 0.14,
+    element: 'occult',
+    unique: true,
+    cursedBloodWeapon: true,
+    desc: 'PACTO DE SANGUE — Lâmina viva que devora carne: +28 ATQ, +14% Crít, absorve HP ao golpear e sacia +12% Fome ao abater inimigos.'
+  },
+  foice_abismo: {
+    name: 'Foice do Deus Antigo',
+    type: 'weapon',
+    hands: 1,
+    atk: 26,
+    magAtk: 20,
+    critBonus: 0.20,
+    bleedChance: 0.55,
+    curseOnHit: true,
+    element: 'occult',
+    unique: true,
+    desc: 'PACTO DE SANGUE — Relíquia sacrificial: +26 ATQ, +20 Atq.Mág, +20% Crít, aplica Bleed e Cursed nos inimigos.'
+  },
+  grimorio_carne: {
+    name: 'Grimório de Carne Viva',
+    type: 'offhand',
+    magAtk: 24,
+    mindBonus: 30,
+    mindCostMult: 0.75,
+    unique: true,
+    desc: 'PACTO DE SANGUE — Foco costurado em pele humana: +24 Atq.Mág, +30 Mente Máx e −25% custo de Mente.'
+  }
+});
+
+const OLD_GODS = {
+  fome: {
+    id: 'fome',
+    name: 'Deus da Fome',
+    miracleName: 'Banquete de Carne',
+    cost: 18,
+    desc: 'Drena vitalidade do inimigo, cura 60% do dano no conjurador e restaura +25% Fome para todo o grupo.'
+  },
+  sombras: {
+    id: 'sombras',
+    name: 'Entidade das Sombras',
+    miracleName: 'Abraço do Abismo',
+    cost: 20,
+    desc: 'Tentáculos sombrios causam dano arcano massivo ignorando defesa e atordoam o alvo por 1 turno.'
+  },
+  caneta: {
+    id: 'caneta',
+    name: 'Soberano da Caneta',
+    miracleName: 'Sentença Escrita',
+    cost: 22,
+    desc: 'Escreve a ruína no alvo: alto dano oculto, aplica Cursed + Bleed e deixa o inimigo Vulnerável.'
+  }
+};
+
+function ensureV4PlayerState() {
+  const p = gameState.player;
+  if (!p) return;
+  if (!Array.isArray(p.relics)) p.relics = [];
+  if (!p.divineAffinity) p.divineAffinity = { fome: 0, sombras: 0, caneta: 0 };
+}
+
+/* ----------------------------------------------------------------------------
+   1. EVENTOS ALEATÓRIOS E ENCONTROS NARRATIVOS NAS 60 SALAS
+   ---------------------------------------------------------------------------- */
+const ROOM_EVENT_TYPES = [
+  'profane_well',
+  'explorer_corpse',
+  'gambling_table',
+  'weeping_statue',
+  'abandoned_shrine',
+  'riddle_coffer'
+];
+
+const RIDDLE_BANK = [
+  {
+    q: '“Quanto mais você tira de mim, maior eu me torno nas profundezas. O que sou eu?”',
+    options: [
+      { text: 'O Abismo / O Buraco na Pedra', correct: true },
+      { text: 'A Chama da Tocha', correct: false },
+      { text: 'A Lâmina de Ferro', correct: false }
+    ]
+  },
+  {
+    q: '“Não tenho boca, mas grito nas catacumbas; não tenho pulmões, mas apago sua luz. Quem sou eu?”',
+    options: [
+      { text: 'O Vento Gélido do Vazio', correct: true },
+      { text: 'O Guardião do Engradado', correct: false },
+      { text: 'O Sino Rachado', correct: false }
+    ]
+  },
+  {
+    q: '“Alimento-me de memórias, cresço no escuro e transformo aliados em sombras. O que sou?”',
+    options: [
+      { text: 'A Loucura (Sanidade Perdida)', correct: true },
+      { text: 'A Fome da Carne', correct: false },
+      { text: 'A Moeda da Sorte', correct: false }
+    ]
+  },
+  {
+    q: '“Tenho olhos brancos que nada veem, mas meu grito ecoa por toda a masmorra. Quem sou?”',
+    options: [
+      { text: 'O Profeta do Bora Bill', correct: true },
+      { text: 'O Cavaleiro Exilado', correct: false },
+      { text: 'O Carrasqueiro', correct: false }
+    ]
+  }
+];
+
+function generateFloorWeakPointHint(floorNum) {
+  const floorTemplates = floorNum === 2
+    ? ['caneta_eterna', 'colosso_barba_branca', 'pescador_abismo', 'pequeno_torcedor', 'atacante_rubronegro', 'zoio_sombrio']
+    : ['manoel_gomes', 'pequeno_torcedor', 'colosso_barba_branca', 'pescador_abismo', 'fanta_devourer', 'buscador_ucranianas', 'luva_pedreiro', 'davi_sombrio'];
+  const pickKey = floorTemplates[Math.floor(Math.random() * floorTemplates.length)];
+  const tpl = ENEMY_TEMPLATES[pickKey];
+  if (!tpl || !tpl.limbs[tpl.weakPoint]) return '“Desconfie das sombras... todo monstro esconde uma falha longe da cabeça.”';
+  return `“Anotação manchada de sangue: Enfrentei ${tpl.displayName}... não desperdice golpes na cabeça! O ponto fraco dele é: ${tpl.limbs[tpl.weakPoint].name.toUpperCase()}!”`;
+}
+
+function populateRoomEvents(rooms, floorNum) {
+  if (!Array.isArray(rooms)) return;
+  rooms.forEach((r, idx) => {
+    if (r.id === 20 || r.id === 60) return;
+    // Garante Altares de Deuses Antigos nas salas santuário / ocultas
+    if ([13, 15, 26, 30, 40, 44, 56, 59].includes(r.id)) {
+      r.oldGodAltar = true;
+    }
+    // Distribui eventos narrativos aleatórios em ~55% das salas dos 2 andares
+    if (r.roomEvent) return;
+    if ((idx + floorNum) % 2 === 0 || r.bed || r.id === 1) {
+      const evType = ROOM_EVENT_TYPES[(r.id * 7 + floorNum * 3 + Math.floor(Math.random() * 3)) % ROOM_EVENT_TYPES.length];
+      let ex = 5, ey = 9;
+      if (r.floor === 'abyss') { ex = 15; ey = 7; }
+      else if (r.floor === 'narrow') { ex = 10; ey = 8; }
+      else if (r.bed) { ex = 5; ey = 9; }
+      r.roomEvent = {
+        type: evType,
+        x: ex,
+        y: ey,
+        resolved: false,
+        riddleIdx: Math.floor(Math.random() * RIDDLE_BANK.length)
+      };
+    }
+  });
+}
+
+function openRoomEventModal(room) {
+  const ev = room.roomEvent;
+  if (!ev) return;
+  const p = gameState.player;
+  ensureV4PlayerState();
+
+  if (ev.resolved) {
+    addLog('Este encontro já foi concluído e apenas silêncio resta aqui.', 'system');
+    return;
+  }
+
+  if (ev.type === 'profane_well') {
+    openModal('🕳 O Poço dos Desejos Profanos', `
+      <p style="font-size:16px; color:#cfc5b8; margin-top:0;">
+        Um poço circular de pedra negra emana um brilho frio e metálico. Dizem que atirar uma <b>Moeda da Sorte</b> nas águas escuras cobra um preço imprevisível...
+      </p>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="grim-btn gold" ${p.luckyCoins <= 0 ? 'disabled' : ''} onclick="resolveWellEvent('coin')">
+          🪙 Jogar 1 Moeda da Sorte no Poço (Você tem: ${p.luckyCoins})
+        </button>
+        <button class="grim-btn" onclick="resolveWellEvent('drink')">
+          💧 Beber da água estagnada do poço (+25% Fome, +15 HP, risco de Infecção)
+        </button>
+        <button class="grim-btn" onclick="closeModal()">Afastar-se do poço</button>
+      </div>
+    `);
+  } else if (ev.type === 'explorer_corpse') {
+    openModal('💀 O Corpo do Antigo Explorador', `
+      <p style="font-size:16px; color:#cfc5b8; margin-top:0;">
+        Um aventureiro caído segura um diário de couro rasgado e uma mochila entreaberta contra o peito.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="grim-btn gold" onclick="resolveExplorerEvent()">
+          📜 Ler o Diário Rasgado e Vasculhar Suprimentos
+        </button>
+        <button class="grim-btn" onclick="closeModal()">Deixar os mortos em paz</button>
+      </div>
+    `);
+  } else if (ev.type === 'gambling_table') {
+    const hasBagItem = p.inventory.length > 0;
+    openModal('🎲 A Mesa de Apostas Sombria', `
+      <p style="font-size:16px; color:#cfc5b8; margin-top:0;">
+        Um vulto encapuzado bate uma moeda antiga sobre a mesa de madeira podre: <i>“Cara ou Coroa, viajante... dobre sua fortuna ou entregue sua sanidade.”</i>
+      </p>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="grim-btn gold" ${p.luckyCoins < 1 ? 'disabled' : ''} onclick="resolveGamblingEvent('coin')">
+          🪙 Apostar 1 Moeda da Sorte (Vitória: +2 Moedas &amp; 1 Relíquia Oculta | Derrota: −1 Moeda &amp; −12 Mente)
+        </button>
+        <button class="grim-btn blood" ${p.souls < 2 ? 'disabled' : ''} onclick="resolveGamblingEvent('souls')">
+          👻 Apostar 2 Almas (Vitória: +5 Almas &amp; Elixir Alquímico | Derrota: −2 Almas &amp; Amaldiçoado)
+        </button>
+        <button class="grim-btn" ${!hasBagItem ? 'disabled' : ''} onclick="resolveGamblingEvent('item')">
+          🎒 Apostar um Item da Mochila (Vitória: Duplica o item &amp; 1 Relíquia | Derrota: Perde o item)
+        </button>
+        <button class="grim-btn" onclick="closeModal()">Recusar a aposta</button>
+      </div>
+    `);
+  } else if (ev.type === 'weeping_statue') {
+    openModal('🗿 Estátua que Chora Sangue', `
+      <p style="font-size:16px; color:#cfc5b8; margin-top:0;">
+        Uma escultura de mármore rachado verte lágrimas espessas de sangue quente sobre uma bacia de pedra.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="grim-btn blood" onclick="resolveStatueEvent('drink')">
+          🩸 Beber as lágrimas carmesins (+30 HP, +15% Fome, Coin Toss para evitar Maldição)
+        </button>
+        <button class="grim-btn gold" onclick="resolveStatueEvent('vial')">
+          🧪 Coletar o sangue sagrado em um frasco (+1 Elixir Purificador)
+        </button>
+        <button class="grim-btn" onclick="closeModal()">Ignorar a estátua</button>
+      </div>
+    `);
+  } else if (ev.type === 'abandoned_shrine') {
+    openModal('🕯 Altar Abandonado', `
+      <p style="font-size:16px; color:#cfc5b8; margin-top:0;">
+        Velas apagadas cercam oferendas empoeiradas deixadas por peregrinos esquecidos.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="grim-btn" onclick="resolveShrineEvent('pray')">
+          🙏 Rezar em silêncio (Restaura +22 Mente ao grupo e dissipa Pânico)
+        </button>
+        <button class="grim-btn gold" onclick="resolveShrineEvent('loot')">
+          🖐 Saquear as oferendas antigas (Coin Toss: Relíquia Oculta vs Emboscada)
+        </button>
+        <button class="grim-btn" onclick="closeModal()">Sair</button>
+      </div>
+    `);
+  } else if (ev.type === 'riddle_coffer') {
+    const riddle = RIDDLE_BANK[ev.riddleIdx % RIDDLE_BANK.length];
+    const optsHtml = riddle.options.map((o, i) => `
+      <button class="grim-btn" style="text-align:left; justify-content:flex-start;" onclick="resolveRiddleEvent(${i})">
+        🔑 ${o.text}
+      </button>
+    `).join('');
+    openModal('📦 Cofre Selado com Enigma', `
+      <p style="font-size:16px; color:#f5d27a; font-style:italic; margin-top:0;">${riddle.q}</p>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        ${optsHtml}
+        <button class="grim-btn" onclick="closeModal()">Deixar trancado</button>
+      </div>
+    `);
+  }
+}
+
+function resolveWellEvent(choice) {
+  const room = getCurrentRoom();
+  const ev = room && room.roomEvent;
+  if (!ev) return;
+  const p = gameState.player;
+  closeModal();
+
+  if (choice === 'coin') {
+    if (p.luckyCoins <= 0) return;
+    p.luckyCoins--;
+    ev.resolved = true;
+    playSfx && playSfx('coin');
+    const roll = Math.random();
+    if (roll < 0.38) {
+      // Abençoa a arma equipada (+6 ATQ e +10% Crítico)
+      p.baseAtk += 6;
+      p.crit += 0.10;
+      addLog('✨ O Poço brilha em ouro antigo! Sua arma foi abençoada (+6 ATQ e +10% Crítico permanente)!', 'gold');
+      grantRelic('moeda_viciada');
+    } else if (roll < 0.72) {
+      // Regenera membros mutilados e cura o grupo
+      gameState.party.forEach(m => {
+        m.arms = 2;
+        m.legs = 2;
+        if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + 35);
+      });
+      addLog('🩸 Águas milagrosas emergem do poço! Membros mutilados foram regenerados e +35 HP restaurado!', 'gold');
+    } else {
+      // Invoca emboscada imediata
+      addLog('⚠ As águas fervem em sangue! Uma criatura salta do poço em emboscada!', 'blood');
+      const ambush = {
+        type: 'pescador_abismo',
+        name: 'Aparição do Poço Profano',
+        level: Math.max(4, p.level + 1),
+        uid: `well_${Date.now()}`,
+        px: p.px + 28,
+        py: p.py,
+        facingAngle: Math.PI,
+        patrolTimer: 0,
+        alerted: true,
+        alive: true,
+        looted: false
+      };
+      room.enemyStates.push(ambush);
+      startCombat([ambush], true);
+    }
+  } else if (choice === 'drink') {
+    ev.resolved = true;
+    p.hunger = Math.min(100, (p.hunger ?? 100) + 25);
+    p.hp = Math.min(p.maxHp, p.hp + 15);
+    if (!p.immuneInfection && Math.random() < 0.5) {
+      p.statuses.infection = 1;
+      addLog('☣ Você bebe a água do poço (+25% Fome, +15 HP), mas contrai Infecção!', 'blood');
+    } else {
+      addLog('💧 A água gelada sacia sua sede (+25% Fome, +15 HP).', 'gold');
+    }
+  }
+  updateHUD();
+}
+
+function resolveExplorerEvent() {
+  const room = getCurrentRoom();
+  const ev = room && room.roomEvent;
+  if (!ev) return;
+  ev.resolved = true;
+  const p = gameState.player;
+
+  // Penalidade de Tanatofobia se houver
+  gameState.party.forEach(m => {
+    if (m.hp > 0 && m.phobiaId === 'thanatophobia') {
+      changeMemberMind(m, -5);
+      addLog(`${m.shortName} (Tanatofobia): Examinar o cadáver abala sua sanidade (-5 Mente).`, 'mind');
+    }
+  });
+
+  const hint = generateFloorWeakPointHint(gameState.floor || 1);
+  const supplyPool = ['bandagem', 'carne_seca', 'oleo_tocha', 'especiarias', 'alcool', 'vinho_antigo'];
+  const loot1 = supplyPool[Math.floor(Math.random() * supplyPool.length)];
+  const loot2 = supplyPool[Math.floor(Math.random() * supplyPool.length)];
+  p.inventory.push(loot1, loot2);
+
+  addLog(`📜 Diário do Explorador: ${hint}`, 'gold');
+  addLog(`🎒 Suprimentos coletados: +1 ${ITEMS_DB[loot1].name} e +1 ${ITEMS_DB[loot2].name}.`, 'system');
+
+  const eyeBonus = getRelicCount('olho_profano') * 0.15;
+  if (Math.random() < 0.35 + eyeBonus) {
+    grantRandomRelic();
+  }
+
+  openModal('📜 Diário do Antigo Explorador', `
+    <p style="font-size:16px; color:#f5d27a; font-style:italic; background:#0d0b0f; border:1px solid #4a3b28; padding:10px;">
+      ${hint}
+    </p>
+    <p style="font-size:15px; color:#cfc5b8;">
+      Você recolheu <b>${ITEMS_DB[loot1].name}</b> e <b>${ITEMS_DB[loot2].name}</b> da mochila do explorador.
+    </p>
+    <div style="text-align:right;">
+      <button class="grim-btn gold" onclick="closeModal()">Guardar Anotações</button>
+    </div>
+  `);
+  updateHUD();
+}
+
+function resolveGamblingEvent(betType) {
+  const room = getCurrentRoom();
+  const ev = room && room.roomEvent;
+  if (!ev) return;
+  const p = gameState.player;
+  closeModal();
+
+  if (betType === 'coin') {
+    if (p.luckyCoins < 1) return;
+    p.luckyCoins -= 1;
+    ev.resolved = true;
+    triggerCoinToss('🎲 APOSTA SOMBRIA (1 Moeda): Escolha Cara ou Coroa!', (won) => {
+      if (won) {
+        p.luckyCoins += 2;
+        addLog('🎉 VOCÊ VENCEU A APOSTA! +2 Moedas da Sorte e uma Relíquia Oculta!', 'gold');
+        grantRandomRelic();
+      } else {
+        changeMemberMind(p, -12);
+        addLog('💀 VOCÊ PERDEU A APOSTA! O vulto ri nas sombras (−1 Moeda, −12 Mente).', 'blood');
+      }
+      updateHUD();
+    });
+  } else if (betType === 'souls') {
+    if (p.souls < 2) return;
+    p.souls -= 2;
+    ev.resolved = true;
+    triggerCoinToss('👻 APOSTA DE ALMAS (2 Almas): Escolha Cara ou Coroa!', (won) => {
+      if (won) {
+        p.souls += 5;
+        p.inventory.push('elixir_sangue');
+        addLog('🎉 VITÓRIA PROFANA! +5 Almas e +1 Elixir Alquímico!', 'gold');
+      } else {
+        inflictMemberStatus(p, null, 'cursed');
+        addLog('☠ DERROTA! Você perdeu 2 Almas e foi AMALDIÇOADO!', 'blood');
+      }
+      updateHUD();
+    });
+  } else if (betType === 'item') {
+    if (p.inventory.length === 0) return;
+    const idx = Math.floor(Math.random() * p.inventory.length);
+    const wageredId = p.inventory[idx];
+    ev.resolved = true;
+    triggerCoinToss(`🎒 APOSTA DE ITEM (${ITEMS_DB[wageredId].name}): Escolha Cara ou Coroa!`, (won) => {
+      if (won) {
+        p.inventory.push(wageredId);
+        addLog(`🎉 VITÓRIA! O apostador duplicou ${ITEMS_DB[wageredId].name} e entregou uma Relíquia!`, 'gold');
+        grantRandomRelic();
+      } else {
+        const curIdx = p.inventory.indexOf(wageredId);
+        if (curIdx !== -1) p.inventory.splice(curIdx, 1);
+        addLog(`💀 DERROTA! O vulto tomou seu item (${ITEMS_DB[wageredId].name}) e desapareceu!`, 'blood');
+      }
+      updateHUD();
+    });
+  }
+}
+
+function resolveStatueEvent(choice) {
+  const room = getCurrentRoom();
+  const ev = room && room.roomEvent;
+  if (!ev) return;
+  const p = gameState.player;
+  ev.resolved = true;
+  closeModal();
+
+  if (choice === 'drink') {
+    p.hp = Math.min(p.maxHp, p.hp + 30);
+    p.hunger = Math.min(100, (p.hunger ?? 100) + 15);
+    triggerCoinToss('🩸 Lágrimas Carmesins (+30 HP, +15% Fome): Escolha Cara ou Coroa para resistir à maldição!', (won) => {
+      if (won) {
+        addLog('✨ O sangue fortalece suas veias sem efeitos colaterais!', 'gold');
+      } else {
+        inflictMemberStatus(p, null, 'cursed');
+        addLog('☠ O sangue profano amaldiçoa seu corpo!', 'blood');
+      }
+      updateHUD();
+    });
+  } else {
+    p.inventory.push('elixir_purificador');
+    playSfx && playSfx('craft');
+    addLog('🧪 Você recolheu as lágrimas carmesins em um frasco (+1 Elixir Purificador)!', 'gold');
+    updateHUD();
+  }
+}
+
+function resolveShrineEvent(choice) {
+  const room = getCurrentRoom();
+  const ev = room && room.roomEvent;
+  if (!ev) return;
+  const p = gameState.player;
+  ev.resolved = true;
+  closeModal();
+
+  if (choice === 'pray') {
+    gameState.party.forEach(m => {
+      if (m.hp > 0) {
+        m.statuses.panic = 0;
+        changeMemberMind(m, 22);
+      }
+    });
+    addLog('🙏 Uma paz breve acalma o grupo (+22 Mente e remove Pânico).', 'mind');
+    updateHUD();
+  } else {
+    triggerCoinToss('🖐 Saquear Oferendas: Escolha Cara ou Coroa para evitar a ira do altar!', (won) => {
+      if (won) {
+        p.luckyCoins += 1;
+        addLog('✨ Você recolhe +1 Moeda da Sorte e uma Relíquia Oculta!', 'gold');
+        grantRandomRelic();
+      } else {
+        changeMemberMind(p, -15);
+        inflictMemberStatus(p, null, 'cursed');
+        addLog('☠ Uma sombra pune sua ganância (−15 Mente e Amaldiçoado)!', 'blood');
+      }
+      updateHUD();
+    });
+  }
+}
+
+function resolveRiddleEvent(optIdx) {
+  const room = getCurrentRoom();
+  const ev = room && room.roomEvent;
+  if (!ev) return;
+  const riddle = RIDDLE_BANK[ev.riddleIdx % RIDDLE_BANK.length];
+  const chosen = riddle.options[optIdx];
+  ev.resolved = true;
+  closeModal();
+
+  if (chosen && chosen.correct) {
+    playSfx && playSfx('coin');
+    addLog('🔑 ENIGMA RESOLVIDO! O cofre se abre revelando uma Relíquia Oculta!', 'gold');
+    grantRandomRelic();
+  } else {
+    playSfx && playSfx('hit');
+    gameState.party.forEach(m => { if (m.hp > 0) changeMemberMind(m, -14); });
+    inflictMemberStatus(gameState.player, null, 'infection');
+    addLog('💥 RESPOSTA ERRADA! Gás tóxico escapa do cofre (−14 Mente no grupo e Infecção)!', 'blood');
+    updateHUD();
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   3. RITUAIS DE SANGUE E SACRIFÍCIO DE MEMBROS (ALTARES DE DEUSES ANTIGOS)
+   ---------------------------------------------------------------------------- */
+let selectedBloodAltarMemberIdx = 0;
+let selectedPatronGod = 'fome';
+
+function openOldGodAltarModal(memberIdx = selectedBloodAltarMemberIdx, patron = selectedPatronGod) {
+  ensureV4PlayerState();
+  selectedBloodAltarMemberIdx = memberIdx < gameState.party.length ? memberIdx : 0;
+  selectedPatronGod = patron;
+
+  const p = gameState.player;
+  const member = gameState.party[selectedBloodAltarMemberIdx];
+  const deadMembers = gameState.party.filter(m => m.hp <= 0);
+  const canSacrificeArm = member.hp > 0 && member.arms >= 2;
+  const canSacrificeHp = member.hp > 0 && member.maxHp >= 40;
+
+  const memberTabs = gameState.party.map((m, idx) => `
+    <button class="grim-btn ${idx === selectedBloodAltarMemberIdx ? 'gold' : ''}" style="padding:3px 8px; font-size:14px;"
+            onclick="openOldGodAltarModal(${idx}, '${selectedPatronGod}')">
+      ${m.shortName} (${m.hp <= 0 ? 'MORTO' : `HP ${m.hp}/${m.maxHp} · ${m.arms}B`})
+    </button>
+  `).join('');
+
+  const godTabs = Object.values(OLD_GODS).map(g => {
+    const aff = p.divineAffinity[g.id] || 0;
+    return `
+      <button class="grim-btn ${g.id === selectedPatronGod ? 'blood' : ''}" style="flex:1; padding:4px 6px; font-size:14px;"
+              onclick="openOldGodAltarModal(${selectedBloodAltarMemberIdx}, '${g.id}')">
+        ${g.name} (Afinidade: ${aff})
+      </button>
+    `;
+  }).join('');
+
+  const activeGod = OLD_GODS[selectedPatronGod];
+
+  openModal('🩸 Altar dos Deuses Antigos — Oferenda de Carne', `
+    <p style="font-size:15px; color:#cfc5b8; margin-top:0;">
+      Escolha o membro que fará a oferenda, a divindade abissal para aumentar <b>Afinidade</b> (desbloqueando Milagres Proibidos em combate) e a recompensa do pacto:
+    </p>
+    <div style="font-size:13px; color:#9e8e74; margin-bottom:4px;">1. Sacrificante:</div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">${memberTabs}</div>
+
+    <div style="font-size:13px; color:#9e8e74; margin-bottom:4px;">2. Entidade Patrona (Milagre: <b style="color:#f7c8ec;">${activeGod.miracleName}</b>):</div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:4px;">${godTabs}</div>
+    <div style="font-size:13px; color:#a69b8e; margin-bottom:10px;">${activeGod.desc}</div>
+
+    <div style="font-size:13px; color:#9e8e74; margin-bottom:4px;">3. Pacto de Carne (Sacrifica 1 Braço ou 25% do HP Máx permanente):</div>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <button class="grim-btn blood" ${!canSacrificeArm ? 'disabled' : ''} onclick="executeBloodSacrifice('arm', 'weapon')">
+        🗡 Sacrificar BRAÇO de ${member.shortName} ➔ Forjar Arma Amaldiçoada Extrema (+1 Afinidade)
+      </button>
+      <button class="grim-btn blood" ${!canSacrificeHp ? 'disabled' : ''} onclick="executeBloodSacrifice('hp', 'weapon')">
+        🩸 Sacrificar 25% HP MÁX de ${member.shortName} ➔ Forjar Arma Amaldiçoada Extrema (+1 Afinidade)
+      </button>
+      <button class="grim-btn" ${!canSacrificeHp ? 'disabled' : ''} onclick="executeBloodSacrifice('hp', 'purify')">
+        ✨ Sacrificar 25% HP MÁX de ${member.shortName} ➔ Purificar Todas as Maldições &amp; +50 Mente (+1 Afinidade)
+      </button>
+      ${deadMembers.length > 0 ? `
+        <button class="grim-btn gold" ${!canSacrificeArm ? 'disabled' : ''} onclick="executeBloodSacrifice('arm', 'resurrect')">
+          ⚰ Sacrificar BRAÇO de ${member.shortName} ➔ Ressuscitar ${deadMembers[0].name} (+1 Afinidade)
+        </button>
+        <button class="grim-btn gold" ${!canSacrificeHp ? 'disabled' : ''} onclick="executeBloodSacrifice('hp', 'resurrect')">
+          ⚰ Sacrificar 25% HP MÁX de ${member.shortName} ➔ Ressuscitar ${deadMembers[0].name} (+1 Afinidade)
+        </button>
+      ` : ''}
+    </div>
+  `);
+}
+
+function executeBloodSacrifice(costType, rewardType) {
+  ensureV4PlayerState();
+  const p = gameState.player;
+  const member = gameState.party[selectedBloodAltarMemberIdx];
+  if (!member || member.hp <= 0) return;
+
+  if (costType === 'arm') {
+    if (member.arms < 2) return;
+    member.arms = 1;
+    member.prostheticArm = false;
+    const wpn = ITEMS_DB[member.weapon];
+    if (wpn && wpn.hands === 2) {
+      p.inventory.push(member.weapon);
+      member.weapon = 'bisturi';
+    }
+    addLog(`🗡 OFERENDA DE CARNE: ${member.shortName} decepa o próprio braço sobre o altar!`, 'blood');
+  } else {
+    if (member.maxHp < 40) return;
+    const loss = Math.floor(member.maxHp * 0.25);
+    member.maxHp -= loss;
+    member.hp = Math.min(member.hp, member.maxHp);
+    addLog(`🩸 OFERENDA DE VITALIDADE: ${member.shortName} sacrifica −${loss} HP Máximo permanente!`, 'blood');
+  }
+
+  playSfx && playSfx('dismember');
+  gameState.screenShake = 10;
+
+  // Aumenta Afinidade Divina e desbloqueia Milagre Proibido
+  const god = OLD_GODS[selectedPatronGod];
+  p.divineAffinity[god.id] = (p.divineAffinity[god.id] || 0) + 1;
+  const affLevel = p.divineAffinity[god.id];
+  addLog(`👁 Afinidade com ${god.name} subiu para Nível ${affLevel}! Milagre desbloqueado: ${god.miracleName}!`, 'mind');
+
+  if (rewardType === 'weapon') {
+    const cursedPool = ['lamina_fome', 'foice_abismo', 'grimorio_carne'];
+    const chosenWpn = cursedPool[(affLevel - 1) % cursedPool.length];
+    p.inventory.push(chosenWpn);
+    addLog(`⚔ O altar materializa uma relíquia sangrenta: ${ITEMS_DB[chosenWpn].name}!`, 'gold');
+  } else if (rewardType === 'purify') {
+    gameState.party.forEach(m => {
+      m.statuses = { bleed: 0, cursed: 0, burn: 0, infection: 0, fracture: 0, panic: 0 };
+      if (m.hp > 0) changeMemberMind(m, 50);
+    });
+    addLog('✨ Todas as maldições e aflições do grupo foram purificadas (+50 Mente)!', 'gold');
+  } else if (rewardType === 'resurrect') {
+    const fallen = gameState.party.find(m => m.hp <= 0);
+    if (fallen) {
+      fallen.hp = Math.max(1, Math.floor(fallen.maxHp * 0.65));
+      fallen.mind = Math.max(20, Math.floor(fallen.maxMind * 0.60));
+      fallen.statuses = { bleed: 0, cursed: 0, burn: 0, infection: 0, fracture: 0, panic: 0 };
+      addLog(`⚰ ${fallen.name} retorna da morte respirando cinzas e sangue!`, 'gold');
+    }
+  }
+
+  closeModal();
+  updateHUD();
+}
+
+function useDivineMiracle(godId) {
+  if (gameState.mode !== 'COMBATE_TURNO' || !gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
+  const c = gameState.combat;
+  if (c.activePartyIdx < 0) return;
+
+  ensureV4PlayerState();
+  const p = gameState.player;
+  const aff = p.divineAffinity[godId] || 0;
+  if (aff <= 0) return;
+
+  const god = OLD_GODS[godId];
+  const member = gameState.party[c.activePartyIdx];
+  const enemy = getActiveCombatEnemy();
+  if (!enemy) return;
+
+  const cost = member.boonId === 'profane' ? Math.ceil(god.cost * 0.7) : god.cost;
+  if (member.mind < cost) {
+    addLog(`${member.shortName} não tem Mente suficiente para invocar ${god.miracleName}!`, 'mind');
+    return;
+  }
+
+  changeMemberMind(member, -cost);
+  const targetLimb = enemy.limbs.torso && !enemy.limbs.torso.severed ? 'torso' : Object.keys(enemy.limbs)[0];
+  const affMult = 1 + (aff - 1) * 0.25;
+
+  triggerAttackAnimation('party', c.activePartyIdx, targetLimb, c.selectedEnemyIdx, 'magic', '#e056fd', () => {
+    const wasVuln = enemy.vulnerable;
+    const vm = wasVuln ? 1.5 : 1.0;
+    if (wasVuln) enemy.vulnerable = false;
+
+    if (godId === 'fome') {
+      const dmg = Math.floor((28 + member.level * 2) * affMult * vm);
+      addLog(`🩸 MILAGRE DO DEUS DA FOME: ${member.shortName} invoca ${god.miracleName}!`, 'blood');
+      applyDamageToEnemy(member, enemy, targetLimb, dmg, wasVuln, false);
+      const heal = Math.floor(dmg * 0.60);
+      member.hp = Math.min(member.maxHp, member.hp + heal);
+      gameState.party.forEach(m => {
+        if (m.hp > 0) m.hunger = Math.min(100, (m.hunger ?? 100) + 25);
+      });
+      addLog(`🍖 ${member.shortName} absorve +${heal} HP e o grupo recupera +25% Fome!`, 'gold');
+    } else if (godId === 'sombras') {
+      const dmg = Math.floor((36 + member.level * 2.5) * affMult * vm);
+      addLog(`👁 MILAGRE DAS SOMBRAS: ${member.shortName} libera ${god.miracleName}!`, 'mind');
+      applyDamageToEnemy(member, enemy, targetLimb, dmg, true, false);
+      if (!enemy.enraged) {
+        enemy.stunned = 1;
+        addLog(`${enemy.name} foi engolido pela escuridão e ficou atordoado!`, 'gold');
+      }
+    } else if (godId === 'caneta') {
+      const dmg = Math.floor((32 + member.level * 2.2) * affMult * vm);
+      addLog(`🔵 MILAGRE DO SOBERANO: ${member.shortName} proclama ${god.miracleName}!`, 'mind');
+      applyDamageToEnemy(member, enemy, targetLimb, dmg, wasVuln, false);
+      applyEnemyBleed(enemy);
+      enemy.cursed = 4;
+      enemy.vulnerable = true;
+      addLog(`✍ O destino foi escrito: ${enemy.name} sofre Cursed, Bleed e está VULNERÁVEL!`, 'gold');
+    }
+  });
+
+  setTimeout(() => {
+    if (gameState.combat && !gameState.AGUARDANDO_COIN_TOSS) {
+      finishMemberTurnStatuses(member);
+    }
+  }, 420);
+}
+
+/* ----------------------------------------------------------------------------
+   2. SISTEMA DE "SUSSURROS DA LOUCURA" (ALUCINAÇÕES VISUAIS, AUDITIVAS E UI)
+   ---------------------------------------------------------------------------- */
+const MADNESS_PHRASES = [
+  'Desista',
+  'Ele está atrás de você',
+  'Não há saída',
+  'Sua carne apodrece',
+  'Eles riem de você',
+  'Apenas sangue',
+  'Você já morreu aqui',
+  'Não confie neles'
+];
+
+function isMadnessActive() {
+  const p = gameState.player;
+  if (!p || p.hp <= 0) return false;
+  return (p.mind / p.maxMind) < 0.25;
+}
+
+let phantomSpawnTimer = 0;
+function updateMadnessExploration(dt) {
+  const room = getCurrentRoom();
+  const p = gameState.player;
+  if (!room || !p) return;
+
+  if (!isMadnessActive()) {
+    gameState.phantomMapGhosts = [];
+    room.fakeDoorDir = null;
+    return;
+  }
+
+  // Cria uma porta falsa alucinatória na parede da sala se ainda não houver
+  if (!room.fakeDoorDir) {
+    const possible = ['N', 'S', 'E', 'W'].filter(d => !room.exits[d]);
+    if (possible.length > 0) {
+      room.fakeDoorDir = possible[Math.floor(Math.random() * possible.length)];
+    }
+  }
+
+  // Checa se o jogador caminhou até a porta falsa
+  if (room.fakeDoorDir) {
+    let hitFake = false;
+    if (room.fakeDoorDir === 'N' && p.py <= 26 && Math.abs(p.px - 240) < 28) hitFake = true;
+    if (room.fakeDoorDir === 'S' && p.py >= 334 && Math.abs(p.px - 240) < 28) hitFake = true;
+    if (room.fakeDoorDir === 'W' && p.px <= 26 && Math.abs(p.py - 180) < 28) hitFake = true;
+    if (room.fakeDoorDir === 'E' && p.px >= 454 && Math.abs(p.py - 180) < 28) hitFake = true;
+
+    if (hitFake) {
+      room.fakeDoorDir = null;
+      playSfx && playSfx('heartbeat');
+      spawnBloodParticles(p.px, p.py, 10);
+      spawnFloatingText('MIRAGEM...', p.px, p.py - 14, '#e07aff');
+      addLog('👁 SUSSURROS DA LOUCURA: A passagem dissolve-se em fumaça negra — não havia porta alguma!', 'mind');
+    }
+  }
+
+  // Spawna vultos fantasmas que perseguem o jogador no mapa
+  if (!Array.isArray(gameState.phantomMapGhosts)) gameState.phantomMapGhosts = [];
+  phantomSpawnTimer += dt;
+  if (phantomSpawnTimer >= 5.5 && gameState.phantomMapGhosts.length < 2) {
+    phantomSpawnTimer = 0;
+    const pool = ['zoio_sombrio', 'bora_bill', 'manoel_gomes', 'pequeno_torcedor'];
+    gameState.phantomMapGhosts.push({
+      type: pool[Math.floor(Math.random() * pool.length)],
+      px: (p.px > 240 ? 60 : 420),
+      py: (p.py > 180 ? 60 : 300),
+      life: 12
+    });
+  }
+
+  for (let i = gameState.phantomMapGhosts.length - 1; i >= 0; i--) {
+    const gh = gameState.phantomMapGhosts[i];
+    gh.life -= dt;
+    const dx = p.px - gh.px;
+    const dy = p.py - gh.py;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 4) {
+      gh.px += (dx / dist) * 68 * dt;
+      gh.py += (dy / dist) * 68 * dt;
+    }
+    if (dist < 20) {
+      playSfx && playSfx('heartbeat');
+      for (let k = 0; k < 14; k++) {
+        gameState.particles.push({
+          x: gh.px, y: gh.py,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.8) * 4,
+          life: 24,
+          color: '#2a1836',
+          size: 3
+        });
+      }
+      spawnFloatingText('ALUCINAÇÃO!', gh.px, gh.py - 14, '#e07aff');
+      addLog('💨 O vulto que avançava contra você desfez-se em fumaça negra! Era uma alucinação...', 'mind');
+      gameState.phantomMapGhosts.splice(i, 1);
+      continue;
+    }
+    if (gh.life <= 0) {
+      gameState.phantomMapGhosts.splice(i, 1);
+    }
+  }
+}
+
+// Áudio perturbador (sussurros graves filtrados + batimentos irregulares) quando Sanidade < 25%
+let madnessAudioTimer = 0;
+function updateMadnessAudio(dt) {
+  if (!audioEnabled || !audioCtx || !masterGainNode || !isMadnessActive()) return;
+  madnessAudioTimer -= dt;
+  if (madnessAudioTimer > 0) return;
+
+  madnessAudioTimer = 2.6 + Math.random() * 2.8;
+  const now = audioCtx.currentTime;
+
+  // Batimento cardíaco irregular
+  playSfx('heartbeat');
+
+  // Sussurro grave sintetizado (ruído filtrado em formante vocal sombrio)
+  const bufSize = Math.floor(audioCtx.sampleRate * 0.9);
+  const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+  }
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(320, now);
+  filter.frequency.linearRampToValueAtTime(640, now + 0.45);
+  filter.frequency.linearRampToValueAtTime(260, now + 0.9);
+  filter.Q.value = 6.5;
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.18, now + 0.25);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(masterGainNode);
+  noise.start(now);
+}
+
+/* ----------------------------------------------------------------------------
+   HOOKS INTEGRADOS NOS SISTEMAS EXISTENTES (PRESERVANDO TODA A BASE)
+   ---------------------------------------------------------------------------- */
+
+// 1. Popula eventos narrativos e altares na geração procedural dos 2 andares
+const _v4_gen1 = v3GenFloor1;
+v3GenFloor1 = function(seed) {
+  const res = _v4_gen1.apply(this, arguments);
+  populateRoomEvents(res.rooms, 1);
+  return res;
+};
+
+const _v4_gen2 = v3GenFloor2;
+v3GenFloor2 = function(seed) {
+  const res = _v4_gen2.apply(this, arguments);
+  populateRoomEvents(res.rooms, 2);
+  return res;
+};
+
+const _v4_snd = startNewDungeon;
+startNewDungeon = function() {
+  _v4_snd.apply(this, arguments);
+  ensureV4PlayerState();
+  populateRoomEvents(gameState.rooms, gameState.floor || 1);
+  updateHUD();
+};
+
+// 2. Relíquia Coroa de Espinhos (+30% ATQ Físico e Crítico por acúmulo quando com Bleed)
+const _v4_gems = getEffectiveMemberStats;
+getEffectiveMemberStats = function(m) {
+  const s = _v4_gems.apply(this, arguments);
+  const thorns = getRelicCount('coroa_espinhos');
+  if (thorns > 0 && m && m.statuses && m.statuses.bleed > 0) {
+    s.atk = Math.floor(s.atk * (1 + 0.30 * thorns));
+    s.crit = Math.min(0.98, s.crit + 0.30 * thorns);
+  }
+  return s;
+};
+
+// 3. Relíquia Moeda Viciada (Garante o primeiro Coin Toss de cada combate)
+const _v4_rct = resolveCoinToss;
+resolveCoinToss = function(playerPick) {
+  if (!gameState.AGUARDANDO_COIN_TOSS) return;
+  const riggedCount = getRelicCount('moeda_viciada');
+  if (
+    gameState.mode === 'COMBATE_TURNO' &&
+    gameState.combat &&
+    riggedCount > 0 &&
+    (gameState.combat.riggedCoinsUsed || 0) < riggedCount
+  ) {
+    gameState.combat.riggedCoinsUsed = (gameState.combat.riggedCoinsUsed || 0) + 1;
+    playSfx && playSfx('coin');
+    document.getElementById('coin-buttons').style.display = 'none';
+    const resText = document.getElementById('coin-result-text');
+    resText.textContent = playerPick === 'CARA' ? '☀ CARA! (MOEDA VICIADA)' : '☽ COROA! (MOEDA VICIADA)';
+    resText.style.color = '#7ed97e';
+    addLog('🪙 Moeda Viciada: O peso oculto força o destino a seu favor!', 'gold');
+
+    setTimeout(() => {
+      document.getElementById('coin-overlay').classList.remove('active');
+      resText.style.color = '#f2d184';
+      gameState.AGUARDANDO_COIN_TOSS = false;
+      updateHUD();
+      if (gameState.coinCallback) {
+        const cb = gameState.coinCallback;
+        gameState.coinCallback = null;
+        cb(true);
+      }
+    }, 550);
+    return;
+  }
+  return _v4_rct.apply(this, arguments);
+};
+
+// 4. Relíquia Lanterna de Almas (+15s de tocha ao derrotar inimigo) & Drop de Relíquias em Mini-Bosses
+const _v4_hsed = handleSingleEnemyDown;
+handleSingleEnemyDown = function(enemy) {
+  if (enemy && enemy.isPhantom) return;
+  const first = !enemy.xpAwarded;
+  _v4_hsed.apply(this, arguments);
+  if (!first) return;
+
+  const lanterns = getRelicCount('lanterna_almas');
+  if (lanterns > 0 && gameState.player) {
+    const bonusSec = 15 * lanterns;
+    gameState.player.torchSeconds = Math.min(TORCH_MAX_SECONDS, gameState.player.torchSeconds + bonusSec);
+    addLog(`🏮 Lanterna de Almas absorve a centelha do caído (+${bonusSec}s de Tocha)!`, 'gold');
+  }
+
+  // Mini-Bosses e Bosses também concedem uma Relíquia Oculta
+  if (enemy.isBoss || enemy.isMiniBoss || V3_MINI.includes(enemy.type)) {
+    grantRandomRelic();
+  }
+};
+
+// 5. Relíquia Coração de Pedra (Evita morte instantânea 1x por combate por acúmulo)
+const _v4_adpm = applyDamageToPartyMember;
+applyDamageToPartyMember = function(enemy, targetIdx, rawDmg, statusInflicted, isSpecial, armorPierce) {
+  const member = gameState.party[targetIdx];
+  const wasAlive = member && member.hp > 0;
+  const res = _v4_adpm.apply(this, arguments);
+
+  if (wasAlive && member && member.hp <= 0 && gameState.combat) {
+    const stoneHearts = getRelicCount('coracao_pedra');
+    const used = gameState.combat.stoneHeartsUsed || 0;
+    if (stoneHearts > used) {
+      gameState.combat.stoneHeartsUsed = used + 1;
+      member.hp = 1;
+      playSfx && playSfx('craft');
+      spawnFloatingText('🫀 CORAÇÃO DE PEDRA! (1 HP)', 110, 130, '#ffd88a');
+      addLog(`🫀 Coração de Pedra racha no peito de ${member.shortName}, impedindo a morte (1 HP)!`, 'gold');
+      updateHUD();
+    }
+  }
+  return res;
+};
+
+// 6. Lâmina Voraz da Fome (Drena HP e sacia Fome) & Inimigos Fantasmas da Loucura em Combate
+const _v4_sc = startCombat;
+startCombat = function(enemyStatesList, enemyFirstStrike) {
+  _v4_sc.apply(this, arguments);
+  const c = gameState.combat;
+  if (!c) return;
+  c.riggedCoinsUsed = 0;
+  c.stoneHeartsUsed = 0;
+
+  // Se estiver em Loucura (< 25% Mente) e houver espaço, cria um Clone Fantasma ilusório!
+  if (isMadnessActive() && c.enemies.length === 1 && !c.enemies[0].isBoss) {
+    const realEn = c.enemies[0];
+    const ghostLimbs = {};
+    Object.keys(realEn.limbs).forEach(k => {
+      ghostLimbs[k] = { ...realEn.limbs[k], hp: 1, maxHp: 1, severed: false };
+    });
+    c.enemies.push({
+      ...realEn,
+      name: `${realEn.name}?`,
+      isPhantom: true,
+      hp: 1,
+      maxHp: 1,
+      limbs: ghostLimbs,
+      limbCoords: {},
+      xpReward: 0,
+      telegraphingSpecial: null,
+      markedTargetIdx: -1
+    });
+    addLog('👁 SUSSURROS DA LOUCURA: Uma segunda silhueta sombria surge ao lado do inimigo...', 'mind');
+    renderTurnTimeline();
+    renderCombatControls();
+  }
+};
+
+const _v4_pal = playerAttackLimb;
+playerAttackLimb = function(limbKey) {
+  const c = gameState.combat;
+  const enemy = c && getActiveCombatEnemy();
+  if (enemy && enemy.isPhantom && !gameState.AGUARDANDO_COIN_TOSS && c.activePartyIdx >= 0) {
+    const member = gameState.party[c.activePartyIdx];
+    triggerAttackAnimation('party', c.activePartyIdx, limbKey, c.selectedEnemyIdx, 'slash', '#c8a0ff', () => {
+      enemy.hp = 0;
+      playSfx && playSfx('heartbeat');
+      spawnFloatingText('ILUSÃO DISSIPADA!', 360, 145, '#e07aff');
+      addLog(`💨 ALUCINAÇÃO! O golpe de ${member.shortName} atravessa fumaça negra — o inimigo era fruto da loucura!`, 'mind');
+      renderTurnTimeline();
+      renderCombatControls();
+    });
+    setTimeout(() => {
+      if (gameState.combat && !gameState.AGUARDANDO_COIN_TOSS) finishMemberTurnStatuses(member);
+    }, 420);
+    return;
+  }
+  return _v4_pal.apply(this, arguments);
+};
+
+const _v4_ade = applyDamageToEnemy;
+applyDamageToEnemy = function(attacker, enemy, limbKey, dmg, isCrit, isPhysical) {
+  if (enemy && enemy.isPhantom) {
+    enemy.hp = 0;
+    spawnFloatingText('ILUSÃO DISSIPADA!', 360, 145, '#e07aff');
+    addLog(`💨 ALUCINAÇÃO! A habilidade dissipa o vulto ilusório em fumaça negra!`, 'mind');
+    return;
+  }
+  const wasAlive = enemy && enemy.hp > 0;
+  const res = _v4_ade.apply(this, arguments);
+  if (attacker && attacker.weapon === 'lamina_fome' && dmg > 0) {
+    const leech = Math.max(2, Math.floor(dmg * 0.18));
+    attacker.hp = Math.min(attacker.maxHp, attacker.hp + leech);
+    if (wasAlive && enemy.hp <= 0) {
+      attacker.hunger = Math.min(100, (attacker.hunger ?? 100) + 12);
+      addLog(`🗡 Lâmina Voraz da Fome devora a essência (+${leech} HP, +12% Fome)!`, 'blood');
+    }
+  }
+  return res;
+};
+
+// 7. Interface Distorcida & Milagres Proibidos nos Controles de Combate
+const _v4_rcc = renderCombatControls;
+renderCombatControls = function() {
+  _v4_rcc.apply(this, arguments);
+  const c = gameState.combat;
+  if (!c) return;
+  const isLocked = gameState.AGUARDANDO_COIN_TOSS || c.activePartyIdx < 0;
+  const activeMember = gameState.party[Math.max(0, c.activePartyIdx)];
+
+  // Injeta barra de Milagres Proibidos desbloqueados por Afinidade Divina
+  ensureV4PlayerState();
+  const aff = gameState.player.divineAffinity || {};
+  const unlockedGods = Object.keys(OLD_GODS).filter(gid => (aff[gid] || 0) > 0);
+  let miracleWrap = document.getElementById('combat-miracle-bar');
+  if (!miracleWrap) {
+    miracleWrap = document.createElement('div');
+    miracleWrap.id = 'combat-miracle-bar';
+    miracleWrap.className = 'miracle-bar';
+    const mainActions = document.getElementById('combat-main-actions');
+    if (mainActions) mainActions.appendChild(miracleWrap);
+  }
+  if (unlockedGods.length > 0) {
+    miracleWrap.style.display = 'flex';
+    miracleWrap.innerHTML = unlockedGods.map(gid => {
+      const g = OLD_GODS[gid];
+      const cost = activeMember.boonId === 'profane' ? Math.ceil(g.cost * 0.7) : g.cost;
+      const disabled = isLocked || activeMember.mind < cost;
+      return `<button class="grim-btn miracle" ${disabled ? 'disabled' : ''} onclick="useDivineMiracle('${gid}')">
+        🩸 ${g.miracleName} (${cost})
+      </button>`;
+    }).join('');
+  } else {
+    miracleWrap.style.display = 'none';
+  }
+
+  // Sussurros da Loucura: distorce rótulos dos botões quando Sanidade < 25%
+  if (isMadnessActive()) {
+    const scramble = (orig) => Math.random() < 0.55
+      ? MADNESS_PHRASES[Math.floor(Math.random() * MADNESS_PHRASES.length)]
+      : orig;
+    const talkBtn = document.getElementById('btn-combat-talk');
+    const defBtn = document.getElementById('btn-combat-defend');
+    const fleeBtn = document.getElementById('btn-combat-flee');
+    if (talkBtn) talkBtn.textContent = `👁 ${scramble('Conversar')}`;
+    if (defBtn) defBtn.textContent = scramble('Defender (+5 Mente)');
+    if (fleeBtn) fleeBtn.textContent = scramble('Fugir');
+  }
+};
+
+// 8. Interação no Mapa com Eventos Narrativos e Altares de Deuses Antigos
+const _v4_ia = interactAhead;
+interactAhead = function() {
+  if (gameState.mode === 'EXPLORACAO_TOP_DOWN' && !gameState.AGUARDANDO_COIN_TOSS) {
+    const p = gameState.player;
+    const room = getCurrentRoom();
+    if (room) {
+      if (room.roomEvent && !room.roomEvent.resolved) {
+        const distEv = Math.hypot(p.px - (room.roomEvent.x * 24 + 12), p.py - (room.roomEvent.y * 24 + 12));
+        if (distEv <= 40) {
+          openRoomEventModal(room);
+          return;
+        }
+      }
+      if (room.oldGodAltar && Math.hypot(p.px - (10 * 24), p.py - (4.5 * 24)) <= 42) {
+        openOldGodAltarModal();
+        return;
+      }
+    }
+  }
+  return _v4_ia.apply(this, arguments);
+};
+
+// 9. Atualização contínua da Loucura + Desenho visual de Eventos, Altares, Armadilhas Reveladas e Fantasmas
+const _v4_ue = updateExploration;
+updateExploration = function(dt) {
+  _v4_ue.apply(this, arguments);
+  updateMadnessExploration(dt);
+  updateMadnessAudio(dt);
+};
+
+const _v4_des = drawExplorationScene;
+drawExplorationScene = function(t) {
+  _v4_des.apply(this, arguments);
+  const room = getCurrentRoom();
+  const p = gameState.player;
+  if (!room || !p) return;
+
+  // Destaca visualmente armadilhas ocultas se possuir Olho de Vidro Profano
+  if (getRelicCount('olho_profano') > 0 && room.traps) {
+    room.traps.forEach(tr => {
+      if (tr.triggered) return;
+      const tx = tr.x * 24 + 3;
+      const ty = tr.y * 24 + 3;
+      ctx.strokeStyle = Math.sin(t * 8) > 0 ? '#e07aff' : '#ffd24d';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(tx + 0.5, ty + 0.5, 17, 17);
+    });
+  }
+
+  // Desenha Evento Narrativo da sala (Poço, Cadáver com Diário, Mesa de Apostas, Estátua, Cofre)
+  if (room.roomEvent && !room.roomEvent.resolved) {
+    const ev = room.roomEvent;
+    const ex = ev.x * 24 + 2;
+    const ey = ev.y * 24 + 2;
+    const bob = Math.round(Math.sin(t * 4) * 1);
+
+    if (ev.type === 'profane_well') {
+      drawCelBlock(ctx, ex, ey + 2, 20, 18, '#5c546e', '#3a3447', '#1c1824', '#08070a');
+      drawCelBlock(ctx, ex + 4, ey + 6, 12, 10, '#2a6f8a', '#164254', '#0a2029', '#051014');
+    } else if (ev.type === 'explorer_corpse') {
+      drawCelBlock(ctx, ex + 2, ey + 9, 18, 9, '#5e4938', '#3d2f24', '#211812', '#08070a');
+      drawCelBlock(ctx, ex + 6, ey + 6, 8, 7, '#cfc5b8', '#9c9184', '#5c544b', '#08070a');
+      ctx.fillStyle = '#f5d27a';
+      ctx.fillRect(ex + 13, ey + 12, 5, 4);
+    } else if (ev.type === 'gambling_table') {
+      drawCelBlock(ctx, ex, ey + 6, 20, 12, '#6e472b', '#4a2e1a', '#26170c', '#08070a');
+      ctx.fillStyle = '#ffd24d';
+      ctx.fillRect(ex + 8, ey + 8, 4, 4);
+    } else if (ev.type === 'weeping_statue') {
+      drawCelBlock(ctx, ex + 5, ey, 10, 19, '#9e99a6', '#6e6a75', '#3d3a42', '#08070a');
+      ctx.fillStyle = '#c42020';
+      ctx.fillRect(ex + 8, ey + 6, 4, 8);
+    } else if (ev.type === 'abandoned_shrine') {
+      drawCelBlock(ctx, ex + 2, ey + 4, 16, 14, '#7a6342', '#4a3b28', '#261d12', '#08070a');
+    } else if (ev.type === 'riddle_coffer') {
+      drawCelBlock(ctx, ex + 2, ey + 5, 16, 13, '#4a3a6e', '#2d2247', '#171126', '#08070a');
+      ctx.fillStyle = '#c8a0ff';
+      ctx.fillRect(ex + 8, ey + 9, 4, 4);
+    }
+
+    // Indicador '?' dourado flutuante
+    drawCelBlock(ctx, ex + 5, ey - 10 + bob, 10, 10, '#f5d27a', '#b88a2e', '#594214', '#08070a');
+    ctx.fillStyle = '#08070a';
+    ctx.font = 'bold 10px VT323, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('?', ex + 10, ey - 2 + bob);
+  }
+
+  // Aura púrpura nos Altares de Deuses Antigos
+  if (room.oldGodAltar) {
+    ctx.save();
+    ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 5);
+    v3Ell(ctx, 10 * 24, 4.4 * 24, 22, 14, '#b050ff');
+    ctx.restore();
+  }
+
+  // Porta falsa ilusória durante Sussurros da Loucura
+  if (isMadnessActive() && room.fakeDoorDir) {
+    ctx.save();
+    ctx.globalAlpha = 0.65 + 0.25 * Math.sin(t * 10);
+    ctx.fillStyle = '#1b1126';
+    if (room.fakeDoorDir === 'N') ctx.fillRect(9 * 24, 0, 48, 22);
+    if (room.fakeDoorDir === 'S') ctx.fillRect(9 * 24, 14 * 24 + 2, 48, 22);
+    if (room.fakeDoorDir === 'W') ctx.fillRect(0, 7 * 24, 22, 48);
+    if (room.fakeDoorDir === 'E') ctx.fillRect(19 * 24 + 2, 7 * 24, 22, 48);
+    ctx.restore();
+  }
+
+  // Inimigos Fantasmas perseguindo no mapa durante a Loucura
+  if (isMadnessActive() && Array.isArray(gameState.phantomMapGhosts)) {
+    gameState.phantomMapGhosts.forEach(gh => {
+      ctx.save();
+      ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 12);
+      drawTopDownEnemy(gh.px - 12, gh.py - 12, gh.type, Math.floor(t * 6) % 2);
+      ctx.restore();
+    });
+  }
+};
+
+// Desenho translúcido de Inimigos Fantasmas na arena de combate
+const _v4_dces = drawCustomEnemySprite;
+drawCustomEnemySprite = function(en, cx, cy, t) {
+  if (en && en.isPhantom) {
+    ctx.save();
+    ctx.globalAlpha = 0.48 + 0.18 * Math.sin(t * 14);
+    try { ctx.filter = 'hue-rotate(250deg) saturate(1.4)'; } catch (e) {}
+    _v4_dces.apply(this, arguments);
+    ctx.filter = 'none';
+    ctx.restore();
+    return;
+  }
+  return _v4_dces.apply(this, arguments);
+};
+
+// Minimapa com salas fantasma e portas falsas durante a Loucura
+const _v4_rhm = renderHudMinimap;
+renderHudMinimap = function(t) {
+  _v4_rhm.apply(this, arguments);
+  if (!isMadnessActive() || gameState.mode !== 'EXPLORACAO_TOP_DOWN') return;
+  const cur = getCurrentRoom();
+  if (!cur) return;
+
+  const cellW = 14, cellH = 14, gapX = 5, gapY = 5, offX = 5, offY = 5;
+  const rx = offX + cur.gx * (cellW + gapX);
+  const ry = offY + cur.gy * (cellH + gapY);
+  const flicker = Math.sin(t * 12) > 0;
+
+  if (flicker) {
+    miniCtx.fillStyle = '#3d1638';
+    miniCtx.strokeStyle = '#d953b8';
+    // Desenha salas e corredores fantasmas piscando
+    if (cur.gx < 5) {
+      miniCtx.fillRect(rx + cellW, ry + 5, gapX, 4);
+      miniCtx.fillRect(rx + cellW + gapX, ry, cellW, cellH);
+      miniCtx.strokeRect(rx + cellW + gapX + 0.5, ry + 0.5, cellW - 1, cellH - 1);
+    }
+    if (cur.gy < 4) {
+      miniCtx.fillRect(rx + 5, ry + cellH, 4, gapY);
+      miniCtx.fillRect(rx, ry + cellH + gapY, cellW, cellH);
+      miniCtx.strokeRect(rx + 0.5, ry + cellH + gapY + 0.5, cellW - 1, cellH - 1);
+    }
+  }
+};
+
+// 10. Atualização da HUD (Banner da Loucura + Barra de Relíquias + Seção de Relíquias no Inventário)
+const _v4_uh = updateHUD;
+updateHUD = function() {
+  _v4_uh.apply(this, arguments);
+  ensureV4PlayerState();
+  const p = gameState.player;
+  if (!p) return;
+
+  const gs = document.getElementById('game-screen');
+  const mad = isMadnessActive();
+  if (gs) gs.classList.toggle('madness-active', mad);
+
+  const madBanner = document.getElementById('hud-madness-banner');
+  if (madBanner) {
+    madBanner.style.display = mad ? 'block' : 'none';
+    if (mad) {
+      madBanner.textContent = `👁 ${MADNESS_PHRASES[Math.floor(Date.now() / 1800) % MADNESS_PHRASES.length].toUpperCase()}`;
+    }
+  }
+
+  const relicStrip = document.getElementById('hud-relics');
+  if (relicStrip) {
+    const counts = {};
+    (p.relics || []).forEach(rid => { counts[rid] = (counts[rid] || 0) + 1; });
+    const entries = Object.entries(counts);
+    relicStrip.innerHTML = entries.map(([rid, qty]) => {
+      const r = RELICS_DB[rid];
+      if (!r) return '';
+      return `<span class="relic-chip" title="${r.name}: ${r.desc}" onclick="if(!gameState.AGUARDANDO_COIN_TOSS) openInventoryModal();">
+        ${r.icon} ${r.name}${qty > 1 ? ` x${qty}` : ''}
+      </span>`;
+    }).join('');
+  }
+};
+
+const _v4_oim = openInventoryModal;
+openInventoryModal = function() {
+  _v4_oim.apply(this, arguments);
+  ensureV4PlayerState();
+  const p = gameState.player;
+  const body = document.getElementById('modal-body');
+  if (!body || !p) return;
+
+  const counts = {};
+  (p.relics || []).forEach(rid => { counts[rid] = (counts[rid] || 0) + 1; });
+  const entries = Object.entries(counts);
+
+  const relicHtml = entries.length === 0
+    ? '<div style="color:#857b70; font-size:14px;">Nenhuma relíquia oculta coletada ainda.</div>'
+    : entries.map(([rid, qty]) => {
+        const r = RELICS_DB[rid];
+        return `<div class="inv-item unique-item" style="margin-bottom:4px;">
+          <div>
+            <div class="nm">${r.icon} ${r.name} ${qty > 1 ? `(x${qty} Acumulada)` : ''}</div>
+            <div class="ds">${r.desc}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+  const div = document.createElement('div');
+  div.style.marginTop = '10px';
+  div.innerHTML = `<div class="sec-title">🏺 Relíquias Passivas Ocultas (${p.relics.length})</div>${relicHtml}`;
+  body.appendChild(div);
+};
+
+// 11. Persistência de Relíquias, Afinidade Divina e Eventos no Save da Cama
+const _v4_cbs = completeBedSave;
+completeBedSave = function() {
+  const res = _v4_cbs.apply(this, arguments);
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (d) {
+      d.v4 = {
+        relics: gameState.player.relics || [],
+        divineAffinity: gameState.player.divineAffinity || { fome: 0, sombras: 0, caneta: 0 },
+        roomEvents: gameState.rooms.map(r => ({ id: r.id, roomEvent: r.roomEvent || null, oldGodAltar: !!r.oldGodAltar }))
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+    }
+  } catch (e) {}
+  return res;
+};
+
+const _v4_lfbs = loadFromBedSave;
+loadFromBedSave = function() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+  _v4_lfbs.apply(this, arguments);
+  ensureV4PlayerState();
+  if (d && d.v4) {
+    gameState.player.relics = Array.isArray(d.v4.relics) ? d.v4.relics : [];
+    gameState.player.divineAffinity = d.v4.divineAffinity || { fome: 0, sombras: 0, caneta: 0 };
+    if (Array.isArray(d.v4.roomEvents) && gameState.rooms) {
+      d.v4.roomEvents.forEach(savedEv => {
+        const r = gameState.rooms.find(x => x.id === savedEv.id);
+        if (r) {
+          r.roomEvent = savedEv.roomEvent;
+          r.oldGodAltar = savedEv.oldGodAltar;
+        }
+      });
+    }
+  }
+  updateHUD();
+};
+</script>
+<script>
+/* ============================================================================
+   V5 — 1 ATAQUE COMUM DINÂMICO + 4 HABILIDADES DE CLASSE + 1 ESPECIAL + FLUXO EM 2 PASSOS
+   ============================================================================ */
+
+// 1. Tooltip Flutuante Dark Fantasy para Habilidades, Membros e Relíquias
+(function initGrimTooltip() {
+  const tt = document.createElement('div');
+  tt.id = 'grim-tooltip';
+  document.body.appendChild(tt);
+
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest('[data-tt-title]');
+    if (!el) {
+      tt.style.display = 'none';
+      return;
+    }
+    const title = el.getAttribute('data-tt-title') || '';
+    const cost = el.getAttribute('data-tt-cost') || '';
+    const desc = el.getAttribute('data-tt-desc') || '';
+    tt.innerHTML = `
+      <div class="tt-title">${title}</div>
+      ${cost ? `<div class="tt-cost">${cost}</div>` : ''}
+      <div>${desc}</div>
+    `;
+    tt.style.display = 'block';
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (tt.style.display !== 'block') return;
+    const pad = 12;
+    const rect = tt.getBoundingClientRect();
+    let left = e.clientX + pad;
+    let top = e.clientY - rect.height - 8;
+    if (left + rect.width > window.innerWidth - 8) left = e.clientX - rect.width - pad;
+    if (top < 8) top = e.clientY + pad;
+    tt.style.left = `${Math.max(6, left)}px`;
+    tt.style.top = `${Math.max(6, top)}px`;
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest('[data-tt-title]')) {
+      tt.style.display = 'none';
+    }
+  });
+})();
+
+// 2. Ataque Comum Dinâmico Conforme a Arma Equipada na Mão Principal
+function getDynamicBasicAttack(member) {
+  const wpnId = member.weapon;
+  const wpn = ITEMS_DB[wpnId];
+  const noUsableArms = (member.arms < 1 && !member.prostheticArm);
+
+  if (!wpn || noUsableArms) {
+    return {
+      id: 'basic_unarmed',
+      name: 'Soco Desarmado',
+      cost: 0,
+      targetType: 'enemy_limb',
+      mult: 0.65,
+      accBonus: 0.04,
+      critBonus: 0,
+      style: 'slash',
+      color: '#cfc5b8',
+      isPhysical: true,
+      desc: 'Golpe improvisado com os punhos nus (65% ATQ). Não custa Mente.'
+    };
+  }
+
+  if (wpnId === 'besta_pesada') {
+    return {
+      id: 'basic_crossbow',
+      name: 'Disparo de Besta',
+      cost: 0,
+      targetType: 'enemy_limb',
+      mult: 1.05,
+      accBonus: 0.06,
+      critBonus: 0.08,
+      style: 'ranged',
+      color: '#f5e6c8',
+      isPhysical: true,
+      desc: `Dispara um virote perfurante com ${wpn.name} (+6% Precisão, +8% Crítico). Não custa Mente.`
+    };
+  }
+
+  if (['espada_longa', 'espada_bastarda', 'espada_claymore', 'lamina_fome'].includes(wpnId)) {
+    return {
+      id: 'basic_sword',
+      name: 'Corte de Espada',
+      cost: 0,
+      targetType: 'enemy_limb',
+      mult: 1.0,
+      accBonus: 0.03,
+      critBonus: 0.03,
+      style: 'slash',
+      color: '#e6eef8',
+      isPhysical: true,
+      desc: `Talho preciso com ${wpn.name} (100% ATQ). Não custa Mente.`
+    };
+  }
+
+  if (['lamina_serrilhada', 'adaga_envenenada', 'bisturi', 'garra_enxertada'].includes(wpnId)) {
+    return {
+      id: 'basic_blade',
+      name: 'Estocada Rápida',
+      cost: 0,
+      targetType: 'enemy_limb',
+      mult: 0.95,
+      accBonus: 0.08,
+      critBonus: 0.10,
+      style: 'slash',
+      color: '#d9e8f5',
+      isPhysical: true,
+      desc: `Perfuração veloz com ${wpn.name} (+8% Precisão, +10% Crítico). Não custa Mente.`
+    };
+  }
+
+  if (['maca_ferro', 'martelo_juizo', 'robalo_petrificado'].includes(wpnId)) {
+    return {
+      id: 'basic_blunt',
+      name: 'Golpe Contundente',
+      cost: 0,
+      targetType: 'enemy_limb',
+      mult: 1.05,
+      accBonus: 0,
+      critBonus: 0,
+      style: 'slash',
+      color: '#f2c94c',
+      isPhysical: true,
+      desc: `Impacto esmagador com ${wpn.name} (105% ATQ, chance de atordoar). Não custa Mente.`
+    };
+  }
+
+  if (['adaga_ritual', 'turibulo', 'calice_ritual', 'alaude_ossos', 'caneta_azul_profana', 'pena_eterna'].includes(wpnId)) {
+    return {
+      id: 'basic_arcane',
+      name: 'Golpe de Foco Arcano',
+      cost: 0,
+      targetType: 'enemy_limb',
+      mult: 1.0,
+      accBonus: 0.05,
+      critBonus: 0.04,
+      style: 'magic',
+      color: '#c8a0ff',
+      isPhysical: false,
+      desc: `Canaliza energia sombria através de ${wpn.name} (dano híbrido/oculto). Não custa Mente.`
+    };
+  }
+
+  return {
+    id: 'basic_heavy',
+    name: 'Talho Brutal',
+    cost: 0,
+    targetType: 'enemy_limb',
+    mult: 1.08,
+    accBonus: -0.02,
+    critBonus: 0.05,
+    style: 'slash',
+    color: '#ff8a8a',
+    isPhysical: true,
+    desc: `Golpe pesado com ${wpn.name} (108% ATQ). Não custa Mente.`
+  };
+}
+
+// 3. Estrutura Completa de 4 Habilidades de Classe + 1 Especial (Ultimate) para as 13 Classes
+const CLASS_MOVESETS = {
+  knight: {
+    skills: [
+      { id: 'kn_estocada', name: 'Estocada Perfurante', cost: 12, targetType: 'enemy_limb', style: 'slash', color: '#e6eef8',
+        desc: 'Perfura frestas da armadura, ignorando 75% da defesa do alvo (1.35x ATQ).' },
+      { id: 'kn_postura', name: 'Postura de Escudo', cost: 10, targetType: 'ally', style: 'magic', color: '#8fb08f',
+        desc: 'Protege o aliado: +6 DEF por 2 turnos e prepara contra-ataque.' },
+      { id: 'kn_guarda', name: 'Golpe de Guarda', cost: 14, targetType: 'enemy_limb', style: 'slash', color: '#f5d27a',
+        desc: 'Pancada com o pomo da espada (1.3x ATQ) com 55% de chance de atordoar (Stun).' },
+      { id: 'kn_vertical', name: 'Corte Vertical', cost: 15, targetType: 'enemy_limb', style: 'slash', color: '#ff6b6b',
+        desc: 'Corte descendente brutal (1.4x ATQ; sobe para 2.0x se mirar nos Braços).' }
+    ],
+    ultimate: {
+      id: 'kn_ult', name: 'Execução Real', cost: 32, targetType: 'enemy_limb', style: 'slash', color: '#ffd24d',
+      desc: 'ESPECIAL: Golpe soberano com crítico garantido (2.6x ATQ) que dilacera o membro atingido.'
+    }
+  },
+  occultist: {
+    skills: [
+      { id: 'oc_chama', name: 'Chama Negra', cost: 14, targetType: 'enemy_limb', style: 'magic', color: '#ff6b35',
+        desc: 'Incendeia o membro com fogo profano (30 dano de fogo + Burn por 3 turnos).' },
+      { id: 'oc_podridao', name: 'Toque da Podridão', cost: 13, targetType: 'enemy_limb', style: 'magic', color: '#7adf5a',
+        desc: 'Necrosa o tecido vivo, causando 22 dano oculto e aplicando Poison severo.' },
+      { id: 'oc_sifao', name: 'Sifão de Mente', cost: 8, targetType: 'enemy_limb', style: 'magic', color: '#79a7cf',
+        desc: 'Drena a psique do inimigo (18 dano) e restaura +22 Mente para a Ocultista.' },
+      { id: 'oc_maldicao', name: 'Maldição do Sangue', cost: 16, targetType: 'enemy_limb', style: 'magic', color: '#b050ff',
+        desc: 'Grava runas de sangue no alvo, aplicando Cursed e reduzindo seu Ataque em -25%.' }
+    ],
+    ultimate: {
+      id: 'oc_ult', name: 'Ritual do Abismo', cost: 36, targetType: 'enemy_limb', style: 'magic', color: '#e056fd',
+      desc: 'ESPECIAL: Invoca o abismo antigo: 58 dano arcano + Burn, Poison e Cursed simultâneos.'
+    }
+  },
+  flagellant: {
+    skills: [
+      { id: 'fl_arterial', name: 'Corte Arterial', cost: 12, targetType: 'enemy_limb', style: 'slash', color: '#d92626',
+        desc: 'Rasga veias profundas (1.3x ATQ) e garante Bleed severo por 4 turnos.' },
+      { id: 'fl_extase', name: 'Êxtase da Dor', cost: 10, targetType: 'ally', style: 'magic', color: '#ff6b6b',
+        desc: 'Converte cicatrizes em vigor: cura 28 HP e concede +25% ATQ por 2 turnos.' },
+      { id: 'fl_chicote', name: 'Chicote de Espinhos', cost: 14, targetType: 'enemy_limb', style: 'slash', color: '#e04848',
+        desc: 'Golpe duplo dilacerante (2x 0.85x ATQ) com +20% de chance de crítico.' },
+      { id: 'fl_transfusao', name: 'Transfusão Sombria', cost: 12, hpCost: 12, targetType: 'ally', style: 'magic', color: '#c42020',
+        desc: 'Paga 12 HP próprios para curar 32 HP de um aliado e estancar Bleed.' }
+    ],
+    ultimate: {
+      id: 'fl_ult', name: 'Martírio Carmesim', cost: 30, targetType: 'enemy_limb', style: 'magic', color: '#ff3838',
+      desc: 'ESPECIAL: Libera toda a dor acumulada: dano extremo proporcional ao HP perdido + Bleed.'
+    }
+  },
+  witchhunter: {
+    skills: [
+      { id: 'wh_cabeca', name: 'Tiro na Cabeça', cost: 15, targetType: 'enemy_limb', style: 'ranged', color: '#f5d27a',
+        desc: 'Disparo de alta precisão (+35% chance de acerto) com 1.9x ATQ e crítico letal.' },
+      { id: 'wh_incendiario', name: 'Virote Incendiário', cost: 14, targetType: 'enemy_limb', style: 'ranged', color: '#ff7a1a',
+        desc: 'Virote embebido em óleo: 1.35x ATQ e aplica Burn por 3 turnos.' },
+      { id: 'wh_imobilizar', name: 'Disparo Imobilizador', cost: 13, targetType: 'enemy_limb', style: 'ranged', color: '#9cd1ff',
+        desc: 'Perfura tendões (1.25x ATQ), reduzindo a Velocidade do inimigo e aplicando Bleed.' },
+      { id: 'wh_marca', name: 'Marca do Inquisidor', cost: 12, targetType: 'enemy_limb', style: 'ranged', color: '#ffd24d',
+        desc: 'Exposição tática: causa 1.1x ATQ e deixa o inimigo Vulnerável ao próximo ataque.' }
+    ],
+    ultimate: {
+      id: 'wh_ult', name: 'Chuva de Virotes Prateados', cost: 34, targetType: 'enemy_limb', style: 'ranged', color: '#ffffff',
+      desc: 'ESPECIAL: Rajada implacável de 3 virotes perfurantes seguidos com alto índice crítico.'
+    }
+  },
+  plaguedoctor: {
+    skills: [
+      { id: 'pd_incisao', name: 'Incisão Cirúrgica', cost: 12, targetType: 'enemy_limb', style: 'slash', color: '#cfd5dc',
+        desc: 'Corte anatômico preciso (+25% Crítico, 1.35x ATQ) e aplica Bleed.' },
+      { id: 'pd_vapor', name: 'Vapor Tóxico', cost: 16, targetType: 'enemy_limb', style: 'magic', color: '#7adf5a',
+        desc: 'Libera nuvem alquímica que atinge todos os inimigos e aplica Poison.' },
+      { id: 'pd_cauterizar', name: 'Cauterizar', cost: 14, targetType: 'ally', style: 'magic', color: '#ffd34a',
+        desc: 'Tratamento de campo: restaura 26 HP e cura Bleed e Infection do aliado.' },
+      { id: 'pd_extracao', name: 'Extração', cost: 15, targetType: 'enemy_limb', style: 'slash', color: '#ff6b6b',
+        desc: 'Disseca membros debilitados: causa 2.2x ATQ se o membro já estiver ferido.' }
+    ],
+    ultimate: {
+      id: 'pd_ult', name: 'Peste Negra Concentrada', cost: 34, targetType: 'enemy_limb', style: 'magic', color: '#50e080',
+      desc: 'ESPECIAL: Injeta toxina letal (48 dano), estilhaça armadura (-4 DEF) e aplica Poison + Bleed.'
+    }
+  },
+  mutilated: {
+    skills: [
+      { id: 'mu_furia', name: 'Fúria Cega', cost: 14, targetType: 'enemy_limb', style: 'slash', color: '#e04848',
+        desc: 'Desfere dois golpes brutais consecutivos (2x 1.15x ATQ) com menor precisão.' },
+      { id: 'mu_quebra', name: 'Quebra-Crânio', cost: 15, targetType: 'enemy_limb', style: 'slash', color: '#f5d27a',
+        desc: 'Golpe esmagador (1.5x ATQ) com 60% de chance de atordoar (Stun).' },
+      { id: 'mu_grito', name: 'Grito de Guerra', cost: 12, targetType: 'ally', style: 'magic', color: '#ff9e7a',
+        desc: 'Rugido indomável: dissipa Panic e concede +25% ATQ ao aliado por 2 turnos.' },
+      { id: 'mu_retaliacao', name: 'Golpe de Retaliação', cost: 13, targetType: 'enemy_limb', style: 'slash', color: '#ff5252',
+        desc: 'Ataque feroz (1.35x ATQ; sobe para 2.1x ATQ se estiver abaixo de 60% HP).' }
+    ],
+    ultimate: {
+      id: 'mu_ult', name: 'Carnificina Implacável', cost: 32, targetType: 'enemy_limb', style: 'slash', color: '#ff3838',
+      desc: 'ESPECIAL: Série selvagem de 3 golpes pesados que destroem qualquer defesa.'
+    }
+  },
+  nun: {
+    skills: [
+      { id: 'nu_exorcismo', name: 'Exorcismo', cost: 15, targetType: 'enemy_limb', style: 'magic', color: '#f5d27a',
+        desc: 'Chama sagrada (26 dano; ×2.4 contra mortos-vivos, espectros e chefes).' },
+      { id: 'nu_prece', name: 'Prece Restauradora', cost: 16, targetType: 'ally', style: 'magic', color: '#a8d0ff',
+        desc: 'Restaura 28 HP e +14 Mente ao aliado escolhido.' },
+      { id: 'nu_incenso', name: 'Incenso Purificador', cost: 14, targetType: 'ally', style: 'magic', color: '#e8e1d2',
+        desc: 'Dissipa Cursed, Panic e Poison do aliado e concede +5 Def. Mágica.' },
+      { id: 'nu_estigma', name: 'Estigma de Luz', cost: 13, targetType: 'enemy_limb', style: 'magic', color: '#fff4c0',
+        desc: 'Clarão abençoado (20 dano) que ofusca o inimigo e reduz sua precisão.' }
+    ],
+    ultimate: {
+      id: 'nu_ult', name: 'Juízo Celestial Profano', cost: 35, targetType: 'enemy_limb', style: 'magic', color: '#ffd878',
+      desc: 'ESPECIAL: Coluna de luz negra (52 dano sagrado) que cura 22 HP de toda a party.'
+    }
+  },
+  graverobber: {
+    skills: [
+      { id: 'gr_traicoeiro', name: 'Golpe Traiçoeiro', cost: 12, targetType: 'enemy_limb', style: 'slash', color: '#cfd5dc',
+        desc: 'Ignora 100% da defesa física do inimigo (1.55x ATQ) com +20% Crítico.' },
+      { id: 'gr_veneno', name: 'Lâmina Envenenada', cost: 13, targetType: 'enemy_limb', style: 'slash', color: '#7adf5a',
+        desc: 'Corte furtivo (1.2x ATQ) que aplica Poison e Bleed simultaneamente.' },
+      { id: 'gr_fumaca', name: 'Bomba de Fumaça', cost: 14, targetType: 'ally', style: 'magic', color: '#9aa1ac',
+        desc: 'Envolve o aliado em sombras: +4 VEL e alta esquiva por 2 turnos.' },
+      { id: 'gr_saque', name: 'Saque Oportunista', cost: 10, targetType: 'enemy_limb', style: 'slash', color: '#e0b048',
+        desc: 'Golpe ágil (1.15x ATQ) com chance de roubar Moeda da Sorte ou suprimento.' }
+    ],
+    ultimate: {
+      id: 'gr_ult', name: 'Assassinato nas Sombras', cost: 30, targetType: 'enemy_limb', style: 'slash', color: '#c8a0ff',
+      desc: 'ESPECIAL: Execução silenciosa pelas costas (2.8x ATQ, ignora armadura, crítico garantido).'
+    }
+  },
+  blind_inquisitor: {
+    skills: [
+      { id: 'bi_sentenca', name: 'Sentença Cega', cost: 14, targetType: 'enemy_limb', style: 'magic', color: '#f5d27a',
+        desc: 'Golpe guiado pela fé que ignora evasão (acerto garantido; ×2.2 contra mortos-vivos).' },
+      { id: 'bi_penitencia', name: 'Martelo da Penitência', cost: 15, targetType: 'enemy_limb', style: 'slash', color: '#e0b048',
+        desc: 'Impacto bento (1.45x ATQ) com 55% de chance de Stun e redução de defesa.' },
+      { id: 'bi_vigilia', name: 'Vigília Sem Olhos', cost: 12, targetType: 'ally', style: 'magic', color: '#e8c878',
+        desc: 'Remove Panic e concede +20% de Precisão e Crítico ao aliado por 2 turnos.' },
+      { id: 'bi_purgatorio', name: 'Chama do Purgatório', cost: 16, targetType: 'enemy_limb', style: 'magic', color: '#ff7a1a',
+        desc: 'Fogo sagrado (28 dano) que aplica Burn no membro atingido.' }
+    ],
+    ultimate: {
+      id: 'bi_ult', name: 'Sentença Divina', cost: 35, targetType: 'enemy_limb', style: 'magic', color: '#fff4c0',
+      desc: 'ESPECIAL: Veredito absoluto: 56 dano sagrado (acerto garantido) e Stun no inimigo.'
+    }
+  },
+  blood_widow: {
+    skills: [
+      { id: 'bw_lanca', name: 'Lança Carmesim', cost: 8, hpCost: 10, targetType: 'enemy_limb', style: 'magic', color: '#c42020',
+        desc: 'Sacrifica 10 HP: projétil de sangue (32 dano) que aplica Bleed e cura 50% do dano.' },
+      { id: 'bw_veu', name: 'Véu de Luto', cost: 12, targetType: 'ally', style: 'magic', color: '#b050ff',
+        desc: 'Protege o aliado com névoa fúnebre (+6 Def. Mágica e +20 Mente).' },
+      { id: 'bw_beijo', name: 'Beijo Vampírico', cost: 14, targetType: 'enemy_limb', style: 'magic', color: '#ff4d4d',
+        desc: 'Drena vitalidade (26 dano oculto) e cura 75% do dano na Viúva.' },
+      { id: 'bw_coagulo', name: 'Coágulo Explosivo', cost: 15, targetType: 'enemy_limb', style: 'magic', color: '#a81818',
+        desc: 'Detona o sangue do alvo (24 dano; dobra para 48 se o inimigo tiver Bleed).' }
+    ],
+    ultimate: {
+      id: 'bw_ult', name: 'Banquete da Viúva Eterna', cost: 26, hpCost: 15, targetType: 'enemy_limb', style: 'magic', color: '#ff2a4a',
+      desc: 'ESPECIAL: Paga 15 HP para drenar 45 HP do alvo, aplicar Bleed e curar 25 HP em todo o grupo.'
+    }
+  },
+  executioner: {
+    skills: [
+      { id: 'ex_guilhotina', name: 'Guilhotina', cost: 15, targetType: 'enemy_limb', style: 'slash', color: '#e04848',
+        desc: 'Golpe de execução (2.8x ATQ em membros já feridos; 1.5x intactos) com crítico garantido.' },
+      { id: 'ex_decapitar', name: 'Golpe Decapitador', cost: 18, targetType: 'enemy_limb', style: 'slash', color: '#ff3838',
+        desc: 'Talho colossal (1.8x ATQ) com chance aumentada de decepar o membro na hora.' },
+      { id: 'ex_presenca', name: 'Presença Aterradora', cost: 12, targetType: 'enemy_limb', style: 'magic', color: '#9c9184',
+        desc: 'Intimidação silenciosa: aplica Panic no inimigo e reduz sua Defesa em -3.' },
+      { id: 'ex_amolar', name: 'Amolar Lâmina', cost: 10, targetType: 'ally', style: 'magic', color: '#cfd5dc',
+        desc: 'Prepara o aço: concede +35% ATQ e +20% Crítico ao aliado por 2 turnos.' }
+    ],
+    ultimate: {
+      id: 'ex_ult', name: 'Guilhotina Suprema', cost: 34, targetType: 'enemy_limb', style: 'slash', color: '#ff5252',
+      desc: 'ESPECIAL: Descida implacável do machado (3.2x ATQ, ignora defesa, crítico garantido).'
+    }
+  },
+  mad_bard: {
+    skills: [
+      { id: 'mb_cancao', name: 'Canção do Abismo', cost: 16, targetType: 'ally', style: 'magic', color: '#b050ff',
+        desc: 'Melodia hipnótica que restaura +28 Mente e dissipa Panic do aliado.' },
+      { id: 'mb_acorde', name: 'Acorde Dissonante', cost: 14, targetType: 'enemy_limb', style: 'magic', color: '#e07aff',
+        desc: 'Onda sonora estridente (24 dano psíquico) que aplica Panic no inimigo.' },
+      { id: 'mb_balada', name: 'Balada Frenética', cost: 15, targetType: 'ally', style: 'magic', color: '#f2d26a',
+        desc: 'Ritmo acelerado: +4 VEL e +15% Crítico para o aliado por 3 turnos.' },
+      { id: 'mb_sussurro', name: 'Sussurro Enlouquecedor', cost: 13, targetType: 'enemy_limb', style: 'magic', color: '#9cd1ff',
+        desc: 'Aplica Cursed e reduz a Defesa Mágica e Precisão do alvo.' }
+    ],
+    ultimate: {
+      id: 'mb_ult', name: 'Sinfonia da Loucura', cost: 36, targetType: 'enemy_limb', style: 'magic', color: '#d8a6ff',
+      desc: 'ESPECIAL: Concerto insano (42 dano psíquico, Stun e Panic no inimigo + 18 Mente no grupo).'
+    }
+  },
+  alchemist: {
+    skills: [
+      { id: 'al_corrosivo', name: 'Frasco Corrosivo', cost: 14, targetType: 'enemy_limb', style: 'magic', color: '#7adf5a',
+        desc: 'Ácido concentrado (24 dano): derrete armadura (-4 DEF) e aplica Burn.' },
+      { id: 'al_nuvem', name: 'Nuvem Venenosa', cost: 15, targetType: 'enemy_limb', style: 'magic', color: '#50e080',
+        desc: 'Gás mutagênico (22 dano) que aplica Poison grave por 4 turnos.' },
+      { id: 'al_soro', name: 'Soro Mutagênico', cost: 16, targetType: 'ally', style: 'magic', color: '#c8ff90',
+        desc: 'Injeta composto revitalizante: cura 26 HP e concede +25% ATQ e +3 VEL.' },
+      { id: 'al_garra', name: 'Garra Ácida', cost: 12, targetType: 'enemy_limb', style: 'slash', color: '#9ad0c8',
+        desc: 'Rasga com reagentes (1.35x ATQ), aplicando Poison e Bleed.' }
+    ],
+    ultimate: {
+      id: 'al_ult', name: 'Catalisador Apocalíptico', cost: 35, targetType: 'enemy_limb', style: 'magic', color: '#a8f080',
+      desc: 'ESPECIAL: Detona três compostos juntos: 54 dano químico + Burn, Poison e quebra de defesa.'
+    }
+  }
+};
+
+// Suporte a Poison contínuo nos inimigos
+function applyEnemyPoison(enemy, turns = 4) {
+  if (!enemy) return;
+  enemy.poison = Math.max(enemy.poison || 0, turns);
+  addLog(`☠ ${enemy.name} foi ENVENENADO (Poison por ${enemy.poison} turnos)!`, 'mind');
+}
+
+const _v5_et_poison = enemyTurn;
+enemyTurn = function(enemy, enemyIdx) {
+  if (enemy && enemy.poison > 0 && enemy.hp > 0) {
+    const pDmg = Math.max(5, Math.floor(enemy.maxHp * 0.06));
+    enemy.hp = Math.max(0, enemy.hp - pDmg);
+    enemy.poison--;
+    addLog(`☠ ${enemy.name} sofre ${pDmg} de dano por Veneno (Poison)!`, 'mind');
+    if (enemy.hp <= 0) {
+      handleSingleEnemyDown(enemy);
+      finishEnemyTurnAndAdvance();
+      return;
+    }
+  }
+  return _v5_et_poison.apply(this, arguments);
+};
+
+// Buffs temporários em aliados (ATQ / DEF / VEL / Crítico)
+const _v5_gems_buffs = getEffectiveMemberStats;
+getEffectiveMemberStats = function(m) {
+  const s = _v5_gems_buffs.apply(this, arguments);
+  if (m && m.tempAtkMult && m.tempAtkTurns > 0) {
+    s.atk = Math.floor(s.atk * m.tempAtkMult);
+  }
+  if (m && m.tempDefBonus && m.tempDefTurns > 0) {
+    s.def += m.tempDefBonus;
+  }
+  if (m && m.tempSpdBonus && m.tempSpdTurns > 0) {
+    s.spd += m.tempSpdBonus;
+  }
+  if (m && m.tempCritBonus && m.tempCritTurns > 0) {
+    s.crit = Math.min(0.98, s.crit + m.tempCritBonus);
+  }
+  return s;
+};
+
+const _v5_fmts = finishMemberTurnStatuses;
+finishMemberTurnStatuses = function(member) {
+  if (member) {
+    if (member.tempAtkTurns > 0) { member.tempAtkTurns--; if (member.tempAtkTurns === 0) member.tempAtkMult = 1; }
+    if (member.tempDefTurns > 0) { member.tempDefTurns--; if (member.tempDefTurns === 0) member.tempDefBonus = 0; }
+    if (member.tempSpdTurns > 0) { member.tempSpdTurns--; if (member.tempSpdTurns === 0) member.tempSpdBonus = 0; }
+    if (member.tempCritTurns > 0) { member.tempCritTurns--; if (member.tempCritTurns === 0) member.tempCritBonus = 0; }
+  }
+  return _v5_fmts.apply(this, arguments);
+};
+
+// 4. Novo Fluxo de Combate em 2 Passos na Barra Inferior:
+//    Passo 1: Ação / Habilidade (1 Ataque Comum + 4 Habilidades + 1 Especial)
+//    Passo 2: Parte do Corpo do Inimigo (ou Aliado) + Botão "← Voltar"
+const _v5_sc = startCombat;
+startCombat = function(enemyStatesList, enemyFirstStrike) {
+  _v5_sc.apply(this, arguments);
+  if (gameState.combat) {
+    gameState.combat.step = 'ACTION';
+    gameState.combat.pendingAction = null;
+    renderCombatControls();
+  }
+};
+
+const _v5_ant = advanceToNextCombatTurn;
+advanceToNextCombatTurn = function() {
+  if (gameState.combat) {
+    gameState.combat.step = 'ACTION';
+    gameState.combat.pendingAction = null;
+  }
+  return _v5_ant.apply(this, arguments);
+};
+
+function getEffectiveActionCost(member, action) {
+  if (!action || !action.cost) return 0;
+  let cost = action.cost;
+  if (member.boonId === 'profane') cost = Math.ceil(cost * 0.7);
+  const wMult = ((ITEMS_DB[member.weapon] || {}).mindCostMult || 1) * ((ITEMS_DB[member.offhand] || {}).mindCostMult || 1);
+  return Math.max(1, Math.round(cost * wMult));
+}
+
+function selectCombatAction(actionObj) {
+  if (gameState.mode !== 'COMBATE_TURNO' || !gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
+  const c = gameState.combat;
+  if (c.activePartyIdx < 0) return;
+
+  const member = gameState.party[c.activePartyIdx];
+  const cost = getEffectiveActionCost(member, actionObj);
+  if (member.mind < cost) {
+    addLog(`${member.shortName} não tem Mente suficiente (${cost} Mente necessária)!`, 'mind');
+    return;
+  }
+  if (actionObj.hpCost && member.hp <= actionObj.hpCost + 2) {
+    addLog(`${member.shortName} não possui HP suficiente para sacrificar (${actionObj.hpCost} HP)!`, 'blood');
+    return;
+  }
+
+  c.pendingAction = { ...actionObj, finalCost: cost };
+  c.step = 'TARGET';
+  document.getElementById('grim-tooltip').style.display = 'none';
+  renderCombatControls();
+}
+
+function cancelCombatTargetSelection() {
+  if (!gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
+  gameState.combat.step = 'ACTION';
+  gameState.combat.pendingAction = null;
+  document.getElementById('grim-tooltip').style.display = 'none';
+  renderCombatControls();
+}
+
+function selectCombatEnemyTarget(idx) {
+  if (!gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
+  if (gameState.combat.enemies[idx] && gameState.combat.enemies[idx].hp > 0) {
+    gameState.combat.selectedEnemyIdx = idx;
+    renderCombatControls();
+  }
+}
+
+function executeCombatTargetOnLimb(limbKey) {
+  if (gameState.mode !== 'COMBATE_TURNO' || !gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
+  const c = gameState.combat;
+  if (c.activePartyIdx < 0 || !c.pendingAction) return;
+
+  const member = gameState.party[c.activePartyIdx];
+  const enemy = getActiveCombatEnemy();
+  const action = c.pendingAction;
+  if (!enemy || !action) return;
+
+  // Consome custo somente ao confirmar o alvo no Passo 2
+  if (action.finalCost > 0) {
+    changeMemberMind(member, -action.finalCost);
+  }
+  if (action.hpCost > 0) {
+    member.hp = Math.max(1, member.hp - action.hpCost);
+    member.flashTimer = 6;
+  }
+
+  c.step = 'ACTION';
+  c.pendingAction = null;
+  document.getElementById('grim-tooltip').style.display = 'none';
+
+  // Caso seja clone ilusório da Loucura
+  if (enemy.isPhantom) {
+    triggerAttackAnimation('party', c.activePartyIdx, limbKey, c.selectedEnemyIdx, action.style || 'slash', '#c8a0ff', () => {
+      enemy.hp = 0;
+      playSfx && playSfx('heartbeat');
+      spawnFloatingText('ILUSÃO DISSIPADA!', 360, 145, '#e07aff');
+      addLog(`💨 ALUCINAÇÃO! ${action.name} atravessa fumaça negra — o inimigo era fruto da loucura!`, 'mind');
+      renderTurnTimeline();
+      renderCombatControls();
+    });
+    setTimeout(() => {
+      if (gameState.combat && !gameState.AGUARDANDO_COIN_TOSS) finishMemberTurnStatuses(member);
+    }, 420);
+    return;
+  }
+
+  const limb = enemy.limbs[limbKey];
+  const stats = getEffectiveMemberStats(member);
+  const wpn = ITEMS_DB[member.weapon] || {};
+
+  // Ataque Comum Dinâmico
+  if (action.id && action.id.startsWith('basic_')) {
+    const hitChance = Math.min(0.98, Math.max(0.18, getLimbHitChance(member, enemy, limbKey) + (action.accBonus || 0)));
+    triggerAttackAnimation('party', c.activePartyIdx, limbKey, c.selectedEnemyIdx, action.style, action.color, () => {
+      const coords = enemy.limbCoords[limbKey] || { x: 340, y: 155 };
+      if (Math.random() > hitChance) {
+        addLog(`${member.shortName} usa ${action.name} em ${limb.name}, mas erra o golpe!`, 'system');
+        spawnFloatingText('ERROU', coords.x, coords.y - 10, '#9c9184');
+        return;
+      }
+
+      const wasVulnerable = enemy.vulnerable;
+      const isCrit = wasVulnerable || (Math.random() < (stats.crit + (action.critBonus || 0)));
+      let dmg = Math.max(4, Math.floor((stats.atk * action.mult) - Math.floor(enemy.def * 0.5) + Math.floor(Math.random() * 5)));
+      if (['head', 'bucketHead'].includes(limbKey)) dmg = Math.floor(dmg * 1.45);
+      if (member.unlockedSkills && member.unlockedSkills.includes('corte_profundo')) {
+        dmg = Math.floor(dmg * 1.20);
+        if (Math.random() < 0.12) applyEnemyBleed(enemy);
+      }
+      if (isCrit) dmg = Math.floor(dmg * 1.65);
+      if (wasVulnerable) {
+        dmg = Math.floor(dmg * 1.55);
+        enemy.vulnerable = false;
+        addLog(`💥 GOLPE EM ALVO VULNERÁVEL! Dano devastador de ${dmg}!`, 'gold');
+      }
+
+      if (wpn.bleedChance && Math.random() < wpn.bleedChance) applyEnemyBleed(enemy);
+      if (wpn.infectChance && Math.random() < wpn.infectChance) applyEnemyPoison(enemy, 3);
+      if ((wpn.stunBonus || action.id === 'basic_blunt') && Math.random() < (wpn.stunBonus || 0.15) && !enemy.enraged) {
+        enemy.stunned = 1;
+        addLog(`${action.name} atordoa ${enemy.name} com o impacto!`, 'gold');
+      }
+
+      addLog(`${member.shortName} ataca ${limb.name} com ${action.name}!`, 'system');
+      applyDamageToEnemy(member, enemy, limbKey, dmg, isCrit, action.isPhysical);
+
+      if (isCrit && member.phobiaId === 'astraphobia') {
+        member.stunned = 1;
+        playSfx('heartbeat');
+        addLog(`${member.shortName} (Astrafobia): O clarão crítico o atordoa por 1 turno!`, 'mind');
+      }
+    });
+
+    setTimeout(() => {
+      if (gameState.combat && !gameState.AGUARDANDO_COIN_TOSS) finishMemberTurnStatuses(member);
+    }, 420);
+    return;
+  }
+
+  // Execução das 4 Habilidades de Classe e 1 Habilidade Especial (Ultimate)
+  triggerAttackAnimation('party', c.activePartyIdx, limbKey, c.selectedEnemyIdx, action.style || 'slash', action.color || '#e04848', () => {
+    const coords = enemy.limbCoords[limbKey] || { x: 340, y: 155 };
+    const guaranteedHit = ['bi_sentenca', 'bi_ult', 'ex_guilhotina', 'ex_ult', 'gr_ult', 'kn_ult', 'oc_sifao'].includes(action.id);
+    const extraAcc = action.id === 'wh_cabeca' ? 0.35 : (action.id === 'pd_incisao' ? 0.15 : 0.08);
+    const hitChance = Math.min(0.99, getLimbHitChance(member, enemy, limbKey) + extraAcc);
+
+    const wasVulnerable = enemy.vulnerable;
+    if (!guaranteedHit && !wasVulnerable && Math.random() > hitChance) {
+      addLog(`${member.shortName} dispara ${action.name} contra ${limb.name}, mas o alvo desvia!`, 'system');
+      spawnFloatingText('ERROU', coords.x, coords.y - 10, '#9c9184');
+      return;
+    }
+
+    const vm = wasVulnerable ? 1.55 : 1.0;
+    if (wasVulnerable) enemy.vulnerable = false;
+
+    const aid = action.id;
+    addLog(`⚡ ${member.shortName} executa ${action.name} em ${limb.name}!`, 'gold');
+
+    // Cavaleiro Exilado
+    if (aid === 'kn_estocada') {
+      const dmg = Math.max(8, Math.floor((stats.atk * 1.35 - Math.floor(enemy.def * 0.12)) * vm));
+      applyDamageToEnemy(member, enemy, limbKey, dmg, wasVulnerable, true);
+    } else if (aid === 'kn_guarda') {
+      const dmg = Math.floor(stats.atk * 1.30 * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, wasVulnerable, true);
+      if (Math.random() < 0.55 && !enemy.enraged) { enemy.stunned = 1; addLog(`${enemy.name} foi atordoado pelo Golpe de Guarda!`, 'gold'); }
+    } else if (aid === 'kn_vertical') {
+      const armBonus = (limbKey === 'rightArm' || limbKey === 'leftArm') ? 2.0 : 1.4;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * armBonus * vm), wasVulnerable, true);
+    } else if (aid === 'kn_ult') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 2.6 * vm), true, true);
+    }
+
+    // Ocultista Pagã
+    else if (aid === 'oc_chama') {
+      const dmg = Math.floor((member.boonId === 'cursed' ? 12 : 30) * (member.boonId === 'charred' ? 1.25 : 1) * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, wasVulnerable, false);
+      enemy.burn = 3;
+    } else if (aid === 'oc_podridao') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(22 * vm), wasVulnerable, false);
+      applyEnemyPoison(enemy, 4);
+    } else if (aid === 'oc_sifao') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(18 * vm), wasVulnerable, false);
+      changeMemberMind(member, 22);
+      addLog(`🔮 ${member.shortName} absorve +22 Mente do alvo!`, 'mind');
+    } else if (aid === 'oc_maldicao') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(16 * vm), wasVulnerable, false);
+      enemy.cursed = 3;
+      enemy.atk = Math.max(2, Math.floor(enemy.atk * 0.75));
+      addLog(`☠ ${enemy.name} foi amaldiçoado (-25% ATQ)!`, 'mind');
+    } else if (aid === 'oc_ult') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(58 * vm), true, false);
+      enemy.burn = 3;
+      enemy.cursed = 3;
+      applyEnemyPoison(enemy, 4);
+    }
+
+    // Flagelado
+    else if (aid === 'fl_arterial') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.30 * vm), wasVulnerable, true);
+      applyEnemyBleed(enemy);
+      enemy.bleed = 4;
+    } else if (aid === 'fl_chicote') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 0.85 * vm), Math.random() < stats.crit + 0.2, true);
+      if (enemy.hp > 0) applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 0.85), Math.random() < stats.crit + 0.2, true);
+    } else if (aid === 'fl_ult') {
+      const missingRatio = 1 + ((member.maxHp - member.hp) / member.maxHp) * 1.6;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.8 * missingRatio * vm), true, true);
+      applyEnemyBleed(enemy);
+    }
+
+    // Caçador de Bruxas
+    else if (aid === 'wh_cabeca') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.9 * vm), true, true);
+    } else if (aid === 'wh_incendiario') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.35 * vm), wasVulnerable, false);
+      enemy.burn = 3;
+    } else if (aid === 'wh_imobilizar') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.25 * vm), wasVulnerable, true);
+      enemy.spd = Math.max(1, enemy.spd - 4);
+      applyEnemyBleed(enemy);
+      renderTurnTimeline();
+    } else if (aid === 'wh_marca') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.1 * vm), wasVulnerable, true);
+      enemy.vulnerable = true;
+      addLog(`🎯 ${enemy.name} foi marcado e está VULNERÁVEL ao próximo golpe!`, 'gold');
+    } else if (aid === 'wh_ult') {
+      for (let i = 0; i < 3; i++) {
+        if (enemy.hp <= 0) break;
+        applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.15 * (i === 0 ? vm : 1)), Math.random() < stats.crit + 0.25, true);
+      }
+    }
+
+    // Médico da Peste
+    else if (aid === 'pd_incisao') {
+      const isCrit = wasVulnerable || Math.random() < (stats.crit + 0.25);
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.35 * (isCrit ? 1.5 : 1) * vm), isCrit, true);
+      applyEnemyBleed(enemy);
+    } else if (aid === 'pd_vapor') {
+      c.enemies.forEach(en => {
+        if (en.hp > 0) {
+          const tLimb = en.limbs.torso && !en.limbs.torso.severed ? 'torso' : Object.keys(en.limbs)[0];
+          applyDamageToEnemy(member, en, tLimb, Math.floor(20 * vm), wasVulnerable, false);
+          applyEnemyPoison(en, 4);
+        }
+      });
+    } else if (aid === 'pd_extracao') {
+      const wounded = limb.hp < limb.maxHp;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * (wounded ? 2.2 : 1.3) * vm), wounded || wasVulnerable, true);
+    } else if (aid === 'pd_ult') {
+      enemy.def = Math.max(0, enemy.def - 4);
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(48 * vm), true, false);
+      applyEnemyPoison(enemy, 5);
+      applyEnemyBleed(enemy);
+    }
+
+    // Mercenário Mutilado
+    else if (aid === 'mu_furia') {
+      for (let i = 0; i < 2; i++) {
+        if (enemy.hp <= 0) break;
+        if (Math.random() < 0.78 || wasVulnerable) {
+          applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.15 * (i === 0 ? vm : 1)), wasVulnerable && i === 0, true);
+        } else {
+          addLog(`Golpe ${i + 1} da Fúria Cega errou!`, 'system');
+        }
+      }
+    } else if (aid === 'mu_quebra') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.5 * vm), wasVulnerable, true);
+      if (Math.random() < 0.60 && !enemy.enraged) { enemy.stunned = 1; addLog(`${enemy.name} ficou atordoado!`, 'gold'); }
+    } else if (aid === 'mu_retaliacao') {
+      const mult = (member.hp / member.maxHp) < 0.60 ? 2.1 : 1.35;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * mult * vm), mult > 2 || wasVulnerable, true);
+    } else if (aid === 'mu_ult') {
+      for (let i = 0; i < 3; i++) {
+        if (enemy.hp <= 0) break;
+        applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.15 * (i === 0 ? vm : 1)), i === 2 || wasVulnerable, true);
+      }
+    }
+
+    // Freira Apóstata
+    else if (aid === 'nu_exorcismo') {
+      const mult = (enemy.category === 'undead' || enemy.isBoss) ? 2.4 : 1.4;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(22 * mult * vm), true, false);
+    } else if (aid === 'nu_estigma') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(20 * vm), wasVulnerable, false);
+      enemy.evasionBoost = Math.max(-0.20, (enemy.evasionBoost || 0) - 0.15);
+    } else if (aid === 'nu_ult') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(52 * vm), true, false);
+      gameState.party.forEach(m => { if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + 22); });
+      addLog('✨ Luz sagrada restaura +22 HP para todo o grupo!', 'gold');
+    }
+
+    // Ladrão de Túmulos
+    else if (aid === 'gr_traicoeiro') {
+      const dmg = Math.floor((stats.atk * 1.55 + Math.floor(enemy.def * 0.5)) * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, true, true);
+    } else if (aid === 'gr_veneno') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.20 * vm), wasVulnerable, true);
+      applyEnemyPoison(enemy, 4);
+      applyEnemyBleed(enemy);
+    } else if (aid === 'gr_saque') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.15 * vm), wasVulnerable, true);
+      if (Math.random() < 0.45) {
+        gameState.player.luckyCoins += 1;
+        addLog('🪙 Saque Oportunista: Você afanou +1 Moeda da Sorte!', 'gold');
+      } else {
+        gameState.player.inventory.push('bandagem');
+        addLog('🎒 Saque Oportunista: Você roubou +1 Bandagens Limpas!', 'gold');
+      }
+    } else if (aid === 'gr_ult') {
+      const dmg = Math.floor((stats.atk * 2.8 + Math.floor(enemy.def * 0.5)) * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, true, true);
+    }
+
+    // Inquisidor Cego
+    else if (aid === 'bi_sentenca') {
+      const mult = (enemy.category === 'undead' || enemy.isBoss) ? 2.2 : 1.5;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor((stats.atk + 14) * mult * 0.72 * vm), true, false);
+    } else if (aid === 'bi_penitencia') {
+      enemy.def = Math.max(0, enemy.def - 2);
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.45 * vm), wasVulnerable, true);
+      if (Math.random() < 0.55 && !enemy.enraged) enemy.stunned = 1;
+    } else if (aid === 'bi_purgatorio') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(28 * vm), wasVulnerable, false);
+      enemy.burn = 3;
+    } else if (aid === 'bi_ult') {
+      const mult = (enemy.category === 'undead' || enemy.isBoss) ? 2.8 : 1.9;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(30 * mult * vm), true, false);
+      if (!enemy.enraged) enemy.stunned = 1;
+    }
+
+    // Viúva de Sangue
+    else if (aid === 'bw_lanca') {
+      const dmg = Math.floor(32 * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, wasVulnerable, false);
+      applyEnemyBleed(enemy);
+      const heal = Math.floor(dmg * 0.5);
+      member.hp = Math.min(member.maxHp, member.hp + heal);
+      addLog(`🩸 ${member.shortName} drena +${heal} HP!`, 'gold');
+    } else if (aid === 'bw_beijo') {
+      const dmg = Math.floor(26 * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, wasVulnerable, false);
+      const heal = Math.floor(dmg * 0.75);
+      member.hp = Math.min(member.maxHp, member.hp + heal);
+      addLog(`💋 ${member.shortName} absorve +${heal} HP!`, 'gold');
+    } else if (aid === 'bw_coagulo') {
+      const mult = enemy.bleed > 0 ? 2.0 : 1.0;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(24 * mult * vm), enemy.bleed > 0 || wasVulnerable, false);
+    } else if (aid === 'bw_ult') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(46 * vm), true, false);
+      applyEnemyBleed(enemy);
+      gameState.party.forEach(m => { if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + 25); });
+      addLog('🩸 Banquete Carmesim restaura +25 HP para todo o grupo!', 'gold');
+    }
+
+    // Carrasqueiro
+    else if (aid === 'ex_guilhotina') {
+      const wounded = limb.hp < limb.maxHp;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * (wounded ? 2.8 : 1.5) * vm), true, true);
+    } else if (aid === 'ex_decapitar') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.8 * vm), wasVulnerable, true);
+      if (!limb.severed && limb.hp <= limb.maxHp * 0.35 && Math.random() < 0.45) {
+        applyDamageToEnemy(member, enemy, limbKey, limb.hp, true, true);
+      }
+    } else if (aid === 'ex_presenca') {
+      enemy.panicTurns = 2;
+      enemy.def = Math.max(0, enemy.def - 3);
+      addLog(`😱 ${enemy.name} entra em Pânico e perde -3 DEF!`, 'mind');
+    } else if (aid === 'ex_ult') {
+      const dmg = Math.floor((stats.atk * 3.2 + Math.floor(enemy.def * 0.5)) * vm);
+      applyDamageToEnemy(member, enemy, limbKey, dmg, true, true);
+    }
+
+    // Bardo Louco
+    else if (aid === 'mb_acorde') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(24 * vm), wasVulnerable, false);
+      enemy.panicTurns = 2;
+      addLog(`🎶 ${enemy.name} sofre Pânico com a dissonância!`, 'mind');
+    } else if (aid === 'mb_sussurro') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(18 * vm), wasVulnerable, false);
+      enemy.cursed = 3;
+      enemy.magDef = Math.max(0, enemy.magDef - 3);
+    } else if (aid === 'mb_ult') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(42 * vm), true, false);
+      enemy.panicTurns = 3;
+      if (!enemy.enraged) enemy.stunned = 1;
+      gameState.party.forEach(m => { if (m.hp > 0) changeMemberMind(m, 18); });
+      addLog('🎼 Sinfonia da Loucura restaura +18 Mente para o grupo!', 'mind');
+    }
+
+    // Alquimista Mutante
+    else if (aid === 'al_corrosivo') {
+      if (limb) limb.armored = false;
+      enemy.def = Math.max(0, enemy.def - 4);
+      enemy.burn = 3;
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(24 * vm), wasVulnerable, false);
+    } else if (aid === 'al_nuvem') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(22 * vm), wasVulnerable, false);
+      applyEnemyPoison(enemy, 4);
+    } else if (aid === 'al_garra') {
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(stats.atk * 1.35 * vm), wasVulnerable, true);
+      applyEnemyPoison(enemy, 3);
+      applyEnemyBleed(enemy);
+    } else if (aid === 'al_ult') {
+      enemy.def = Math.max(0, enemy.def - 5);
+      enemy.burn = 3;
+      applyEnemyPoison(enemy, 5);
+      applyDamageToEnemy(member, enemy, limbKey, Math.floor(54 * vm), true, false);
+    }
+  });
+
+  setTimeout(() => {
+    if (gameState.combat && !gameState.AGUARDANDO_COIN_TOSS) finishMemberTurnStatuses(member);
+  }, 420);
+}
+
+function executeCombatTargetOnAlly(allyIdx) {
+  if (gameState.mode !== 'COMBATE_TURNO' || !gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
+  const c = gameState.combat;
+  if (c.activePartyIdx < 0 || !c.pendingAction) return;
+
+  const member = gameState.party[c.activePartyIdx];
+  const ally = gameState.party[allyIdx];
+  const action = c.pendingAction;
+  if (!ally || ally.hp <= 0 || !action) return;
+
+  if (action.finalCost > 0) changeMemberMind(member, -action.finalCost);
+  if (action.hpCost > 0) {
+    member.hp = Math.max(1, member.hp - action.hpCost);
+    member.flashTimer = 6;
+  }
+
+  c.step = 'ACTION';
+  c.pendingAction = null;
+  document.getElementById('grim-tooltip').style.display = 'none';
+  playSfx && playSfx('craft');
+
+  const aid = action.id;
+  addLog(`✨ ${member.shortName} aplica ${action.name} em ${ally.shortName}!`, 'gold');
+
+  if (aid === 'kn_postura') {
+    ally.tempDefBonus = 6;
+    ally.tempDefTurns = 2;
+    ally.defending = true;
+    addLog(`🛡 ${ally.shortName} ganha +6 DEF e postura defensiva por 2 turnos!`, 'gold');
+  } else if (aid === 'fl_extase') {
+    ally.hp = Math.min(ally.maxHp, ally.hp + 28);
+    ally.tempAtkMult = 1.25;
+    ally.tempAtkTurns = 2;
+    addLog(`🩸 ${ally.shortName} recupera +28 HP e ganha +25% ATQ por 2 turnos!`, 'blood');
+  } else if (aid === 'fl_transfusao') {
+    ally.hp = Math.min(ally.maxHp, ally.hp + 32);
+    ally.statuses.bleed = 0;
+    addLog(`🩸 ${ally.shortName} recebe +32 HP e tem seu Sangramento estancado!`, 'gold');
+  } else if (aid === 'pd_cauterizar') {
+    ally.hp = Math.min(ally.maxHp, ally.hp + 26);
+    ally.statuses.bleed = 0;
+    ally.statuses.infection = 0;
+    ally.infectionTick = 0;
+    addLog(`🔥 ${ally.shortName} recupera +26 HP e é curado de Bleed e Infection!`, 'gold');
+  } else if (aid === 'mu_grito') {
+    ally.statuses.panic = 0;
+    ally.tempAtkMult = 1.25;
+    ally.tempAtkTurns = 2;
+    addLog(`⚔ ${ally.shortName} livra-se do Pânico e ganha +25% ATQ!`, 'gold');
+  } else if (aid === 'nu_prece') {
+    ally.hp = Math.min(ally.maxHp, ally.hp + 28);
+    changeMemberMind(ally, 14);
+    addLog(`🙏 ${ally.shortName} restaura +28 HP e +14 Mente!`, 'gold');
+  } else if (aid === 'nu_incenso') {
+    ally.statuses.cursed = 0;
+    ally.statuses.panic = 0;
+    ally.statuses.infection = 0;
+    ally.tempDefBonus = 4;
+    ally.tempDefTurns = 2;
+    addLog(`🕯 ${ally.shortName} é purificado de maldições e pânico (+4 DEF)!`, 'gold');
+  } else if (aid === 'gr_fumaca') {
+    ally.tempSpdBonus = 4;
+    ally.tempSpdTurns = 2;
+    ally.defending = true;
+    renderTurnTimeline();
+    addLog(`💨 ${ally.shortName} desaparece na fumaça (+4 VEL e evasão)!`, 'gold');
+  } else if (aid === 'bi_vigilia') {
+    ally.statuses.panic = 0;
+    ally.tempCritBonus = 0.20;
+    ally.tempCritTurns = 2;
+    addLog(`👁 ${ally.shortName} recebe visão interior (+20% Crítico e imunidade a Pânico)!`, 'gold');
+  } else if (aid === 'bw_veu') {
+    ally.tempDefBonus = 4;
+    ally.tempDefTurns = 2;
+    changeMemberMind(ally, 20);
+    addLog(`🖤 ${ally.shortName} recebe +4 DEF e +20 Mente pelo Véu de Luto!`, 'mind');
+  } else if (aid === 'ex_amolar') {
+    ally.tempAtkMult = 1.35;
+    ally.tempAtkTurns = 2;
+    ally.tempCritBonus = 0.20;
+    ally.tempCritTurns = 2;
+    addLog(`🪓 ${ally.shortName} está com a lâmina afiada (+35% ATQ, +20% Crítico)!`, 'gold');
+  } else if (aid === 'mb_cancao') {
+    ally.statuses.panic = 0;
+    changeMemberMind(ally, 28);
+    addLog(`🎶 ${ally.shortName} recupera +28 Mente e dissipa o Pânico!`, 'mind');
+  } else if (aid === 'mb_balada') {
+    ally.tempSpdBonus = 4;
+    ally.tempSpdTurns = 3;
+    ally.tempCritBonus = 0.15;
+    ally.tempCritTurns = 3;
+    renderTurnTimeline();
+    addLog(`🎵 ${ally.shortName} acelera ao ritmo da balada (+4 VEL, +15% Crítico)!`, 'gold');
+  } else if (aid === 'al_soro') {
+    ally.hp = Math.min(ally.maxHp, ally.hp + 26);
+    ally.tempAtkMult = 1.25;
+    ally.tempAtkTurns = 2;
+    ally.tempSpdBonus = 3;
+    ally.tempSpdTurns = 2;
+    renderTurnTimeline();
+    addLog(`🧪 ${ally.shortName} recebe o Soro Mutagênico (+26 HP, +25% ATQ, +3 VEL)!`, 'gold');
+  }
+
+  updateHUD();
+  finishMemberTurnStatuses(member);
+}
+
+// Sobrescreve renderCombatControls para o Fluxo em 2 Passos (Passo 1: Ações -> Passo 2: Alvos + Voltar)
+renderCombatControls = function() {
+  const c = gameState.combat;
+  if (!c) return;
+  const enemy = getActiveCombatEnemy();
+  if (!enemy) return;
+
+  const isLocked = gameState.AGUARDANDO_COIN_TOSS || c.activePartyIdx < 0;
+  const activeMember = gameState.party[Math.max(0, c.activePartyIdx)];
+  const step = c.step || 'ACTION';
+
+  // Cabeçalho do inimigo ativo
+  const targetTabs = document.getElementById('enemy-target-tabs');
+  if (c.enemies.length > 1) {
+    targetTabs.style.display = 'flex';
+    targetTabs.innerHTML = c.enemies.map((en, idx) => `
+      <button class="grim-btn ${idx === c.selectedEnemyIdx ? 'blood' : ''}" style="flex:1; padding:3px 6px; font-size:14px;"
+        ${en.hp <= 0 || isLocked ? 'disabled' : ''} onclick="selectCombatEnemyTarget(${idx})">
+        Alvo: ${en.name} (Nv.${en.level}) ${en.hp <= 0 ? '[MORTO]' : ''}
+      </button>
+    `).join('');
+  } else {
+    targetTabs.style.display = 'none';
+  }
+
+  document.getElementById('enemy-name-hud').innerHTML =
+    `${enemy.name} <span style="color:#d4a64a;">(Nv. ${enemy.level})</span> ${enemy.vulnerable ? '<span class="status-pill vuln">VULNERÁVEL</span>' : ''} ${enemy.enraged ? '<span class="status-pill enraged">ENFURECIDO</span>' : ''}`;
+  document.getElementById('enemy-hp-hud').textContent = `HP: ${Math.max(0, enemy.hp)}/${enemy.maxHp}`;
+
+  const mainActions = document.getElementById('combat-main-actions');
+  if (!mainActions) return;
+
+  // PASSO 1: Escolha da Ação / Habilidade (1 Ataque Comum + 4 Habilidades + 1 Especial + Táticos)
+  if (step === 'ACTION' || isLocked) {
+    const basicAtk = getDynamicBasicAttack(activeMember);
+    const moveset = CLASS_MOVESETS[activeMember.classId] || { skills: [], ultimate: null };
+
+    const allOffensiveButtons = [];
+
+    // 1. Ataque Comum Dinâmico
+    allOffensiveButtons.push(`
+      <button class="grim-btn basic-atk" ${isLocked ? 'disabled' : ''}
+        data-tt-title="⚔ ${basicAtk.name} (Ataque Comum)"
+        data-tt-cost="Custo: 0 Mente"
+        data-tt-desc="${basicAtk.desc}"
+        onclick='selectCombatAction(${JSON.stringify(basicAtk).replace(/'/g, "&apos;")})'>
+        ⚔ ${basicAtk.name}
+      </button>
+    `);
+
+    // 2. 4 Habilidades Normais de Classe
+    moveset.skills.forEach(sk => {
+      const fCost = getEffectiveActionCost(activeMember, sk);
+      const noMind = activeMember.mind < fCost;
+      const noHp = sk.hpCost && activeMember.hp <= sk.hpCost + 2;
+      const costLabel = sk.hpCost ? `${fCost} Mente + ${sk.hpCost} HP` : `${fCost} Mente`;
+      allOffensiveButtons.push(`
+        <button class="grim-btn" ${isLocked || noMind || noHp ? 'disabled' : ''}
+          data-tt-title="${sk.name}"
+          data-tt-cost="Custo: ${costLabel} | Alvo: ${sk.targetType === 'ally' ? 'Aliado' : 'Membro do Inimigo'}"
+          data-tt-desc="${sk.desc}"
+          onclick='selectCombatAction(${JSON.stringify(sk).replace(/'/g, "&apos;")})'>
+          ${sk.name} (${fCost})
+        </button>
+      `);
+    });
+
+    // 3. 1 Habilidade Especial (Ultimate da Classe)
+    if (moveset.ultimate) {
+      const ult = moveset.ultimate;
+      const uCost = getEffectiveActionCost(activeMember, ult);
+      const noMind = activeMember.mind < uCost;
+      const noHp = ult.hpCost && activeMember.hp <= ult.hpCost + 2;
+      const costLabel = ult.hpCost ? `${uCost} Mente + ${ult.hpCost} HP` : `${uCost} Mente`;
+      allOffensiveButtons.push(`
+        <button class="grim-btn ultimate" ${isLocked || noMind || noHp ? 'disabled' : ''}
+          data-tt-title="★ ${ult.name} (ESPECIAL)"
+          data-tt-cost="Custo: ${costLabel}"
+          data-tt-desc="${ult.desc}"
+          onclick='selectCombatAction(${JSON.stringify(ult).replace(/'/g, "&apos;")})'>
+          ★ ${ult.name} (${uCost})
+        </button>
+      `);
+    }
+
+    // Milagres Proibidos desbloqueados por Afinidade Divina
+    ensureV4PlayerState();
+    const aff = gameState.player.divineAffinity || {};
+    const unlockedGods = Object.keys(OLD_GODS).filter(gid => (aff[gid] || 0) > 0);
+    const miraclesHtml = unlockedGods.length > 0 ? `
+      <div class="miracle-bar" style="margin-top:3px;">
+        ${unlockedGods.map(gid => {
+          const g = OLD_GODS[gid];
+          const cost = activeMember.boonId === 'profane' ? Math.ceil(g.cost * 0.7) : g.cost;
+          return `<button class="grim-btn miracle" ${isLocked || activeMember.mind < cost ? 'disabled' : ''}
+            data-tt-title="🩸 ${g.miracleName} (Milagre Abissal)"
+            data-tt-cost="Custo: ${cost} Mente"
+            data-tt-desc="${g.desc}"
+            onclick="useDivineMiracle('${gid}')">
+            🩸 ${g.miracleName} (${cost})
+          </button>`;
+        }).join('')}
+      </div>
+    ` : '';
+
+    const scramble = (orig) => (isMadnessActive() && Math.random() < 0.55)
+      ? MADNESS_PHRASES[Math.floor(Math.random() * MADNESS_PHRASES.length)]
+      : orig;
+
+    mainActions.style.flexDirection = 'column';
+    mainActions.innerHTML = `
+      <div class="combat-skills-grid">
+        ${allOffensiveButtons.join('')}
+      </div>
+      ${miraclesHtml}
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:4px;">
+        <button id="btn-combat-talk" class="grim-btn gold" ${isLocked ? 'disabled' : ''} onclick="openCombatTalkModal()">💬 ${scramble('Conversar')}</button>
+        <button id="btn-combat-items" class="grim-btn" ${isLocked ? 'disabled' : ''} onclick="openCombatItems()">🎒 ${scramble('Itens')}</button>
+        <button id="btn-combat-defend" class="grim-btn" ${isLocked ? 'disabled' : ''} onclick="combatDefend()">🛡 ${scramble('Defender')}</button>
+        <button id="btn-combat-flee" class="grim-btn" ${isLocked ? 'disabled' : ''} onclick="combatFlee()">🏃 ${scramble('Fugir')}</button>
+      </div>
+    `;
+    return;
+  }
+
+  // PASSO 2: Seleção da Parte do Corpo do Inimigo (ou Aliado) + Botão "← Voltar"
+  const pending = c.pendingAction;
+  if (pending && pending.targetType === 'ally') {
+    const allyBtns = gameState.party.map((m, idx) => {
+      if (m.hp <= 0) return '';
+      return `
+        <button class="grim-btn limb-btn"
+          data-tt-title="Aplicar ${pending.name} em ${m.name}"
+          data-tt-cost="HP ${m.hp}/${m.maxHp} | Mente ${Math.round(m.mind)}/${m.maxMind}"
+          data-tt-desc="${pending.desc}"
+          onclick="executeCombatTargetOnAlly(${idx})">
+          <span>${m.shortName} (Nv.${m.level})</span>
+          <span style="font-size:12px; color:#8fb08f;">HP ${m.hp}/${m.maxHp} · Mente ${Math.round(m.mind)}</span>
+        </button>
+      `;
+    }).join('');
+
+    mainActions.style.flexDirection = 'column';
+    mainActions.innerHTML = `
+      <div class="target-step-header">
+        <span style="font-size:15px; color:#f5d27a;">✨ Escolha o aliado para: <b>${pending.name}</b></span>
+        <button class="grim-btn back-btn" onclick="cancelCombatTargetSelection()">← Voltar</button>
+      </div>
+      <div id="limb-buttons" class="limb-grid">${allyBtns}</div>
+    `;
+    return;
+  }
+
+  // Seleção de Parte do Corpo do Inimigo
+  const order = Object.keys(enemy.limbs);
+  const limbBtnsHtml = order.map(k => {
+    const l = enemy.limbs[k];
+    const basePct = getLimbHitChance(activeMember, enemy, k);
+    const extraAcc = pending.accBonus || (pending.id === 'wh_cabeca' ? 0.35 : 0);
+    const guaranteed = ['bi_sentenca', 'bi_ult', 'ex_guilhotina', 'ex_ult', 'gr_ult', 'kn_ult', 'oc_sifao'].includes(pending.id);
+    const pct = guaranteed ? 100 : Math.round(Math.min(0.99, basePct + extraAcc) * 100);
+    return `
+      <button class="grim-btn limb-btn ${l.severed ? 'severed' : ''}"
+        ${l.severed ? 'disabled' : ''}
+        data-tt-title="Mirar em: ${l.name}"
+        data-tt-cost="Acerto: ${pct}% | Integridade: ${l.hp}/${l.maxHp}"
+        data-tt-desc="Executar ${pending.name} nesta parte do corpo."
+        onclick="executeCombatTargetOnLimb('${k}')">
+        <span>${l.name} ${l.severed ? '' : `[${pct}%]`}</span>
+        <span style="font-size:12px; color:#a69888;">
+          ${l.severed ? 'DESTRUÍDO' : `HP ${l.hp}/${l.maxHp}`}
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  mainActions.style.flexDirection = 'column';
+  mainActions.innerHTML = `
+    <div class="target-step-header">
+      <span style="font-size:15px; color:#f5d27a;">🎯 Escolha o membro alvo para: <b>${pending.name}</b></span>
+      <button class="grim-btn back-btn" onclick="cancelCombatTargetSelection()">← Voltar</button>
+    </div>
+    <div id="limb-buttons" class="limb-grid">${limbBtnsHtml}</div>
+  `;
+};
+
+// Atalho ESC durante o Passo 2 do combate também aciona o botão "← Voltar"
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !gameState.AGUARDANDO_COIN_TOSS && gameState.mode === 'COMBATE_TURNO' && gameState.combat && gameState.combat.step === 'TARGET') {
+    e.preventDefault();
+    cancelCombatTargetSelection();
+  }
+});
 </script>
 </body>
 </html>
