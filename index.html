@@ -709,7 +709,29 @@ h1,h2,h3,.cinzel,.room-title,.choice-title,.tab-btn,#modal-title{color:var(--gol
   .inv-layout{grid-template-columns:1fr;}
 }
 
-  </style>
+  
+/* ================= V3: PAINEL DE COMBATE INTEGRADO + 2º ANDAR ================= */
+#game-screen.combat-mode .main-stage-wrap{grid-template-columns:330px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 250px;}
+#game-screen.combat-mode #combat-panel{grid-column:2;grid-row:2;display:flex !important;flex-direction:row;gap:10px;padding:8px;overflow:hidden;align-self:stretch;}
+#game-screen.combat-mode #explore-panel{display:none !important;}
+#cp-left{flex:1.45;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:5px;}
+#cp-log{flex:1;min-width:0;display:flex;border-left:1px solid var(--bronze-d);padding-left:8px;}
+#cp-log .combat-log{flex:1;height:100%;max-height:none;margin:0;padding:4px 6px;overflow:auto;font-size:15px;background:#0d0b0c;border:1px solid var(--bronze-d);box-shadow:none;}
+.cp-title{font-size:14px;color:var(--gold);border-bottom:1px solid var(--bronze);padding-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;}
+.cp-title span{font-family:'VT323',monospace;font-size:13px;color:#8f8477;}
+#game-screen.combat-mode #combat-main-actions{flex-direction:row !important;gap:8px;align-items:flex-start;}
+#game-screen.combat-mode #combat-main-actions>*{flex:1;min-width:0;}
+#game-screen.combat-mode .canvas-container{grid-row:1;}
+#game-screen[data-floor="2"] .canvas-container{box-shadow:0 0 0 3px #0d0b0c,0 0 0 4px #3a6a74,0 0 24px rgba(40,160,150,.25);}
+#game-screen[data-floor="2"] .room-title{color:#7ad0c0;}
+@media (max-width:1000px){#game-screen.combat-mode #combat-panel{grid-column:1;grid-row:auto;flex-direction:column;}}
+#game-screen.combat-mode .main-stage-wrap{grid-template-rows:minmax(0,1fr) 285px;}
+#game-screen.combat-mode #limb-buttons{grid-template-columns:repeat(3,1fr) !important;gap:3px;}
+#game-screen.combat-mode #limb-buttons button{padding:2px 3px;font-size:14px;line-height:1.05;}
+#game-screen.combat-mode #combat-main-actions button{padding:4px 6px;font-size:16px;}
+#game-screen.combat-mode #cp-left{overflow-y:auto;}
+
+</style>
 </head>
 <body>
 <div id="app">
@@ -2173,7 +2195,7 @@ function playSfx(type) {
    ============================================================================ */
 const SAVE_KEY = 'abismo_fome_bed_save_v4';
 const BESTIARY_KEY = 'abismo_fome_bestiary_v1';
-const MAX_PLAYER_LEVEL_FLOOR_1 = 15;
+let MAX_PLAYER_LEVEL_FLOOR_1 = 15;
 const TORCH_MAX_SECONDS = 180; // 3 minutos = 180 segundos
 
 let selectedClassIdx = 0;
@@ -2334,7 +2356,7 @@ function grantMemberXp(member, amount) {
       member.level = MAX_PLAYER_LEVEL_FLOOR_1;
       member.xp = 0;
       member.nextXp = 0;
-      addLog(`⭐ LEVEL UP! ${member.shortName} alcançou o Nível 15 — MAX (Andar 1)!`, 'gold');
+      addLog(`⭐ LEVEL UP! ${member.shortName} alcançou o Nível ${MAX_PLAYER_LEVEL_FLOOR_1} — MAX!`, 'gold');
     } else {
       member.nextXp = getRequiredXpForNextLevel(member.level);
       addLog(`⭐ LEVEL UP! ${member.shortName} subiu para o Nível ${member.level}! (+${hpGain} HP, +${mindGain} Mente, +2 ATQ, +1 DEF)`, 'gold');
@@ -2420,7 +2442,7 @@ function startNewDungeon() {
   const phobia = PHOBIAS[selectedPhobiaIdx];
 
   const SAFE_SPAWN_ROOMS = [1, 4, 9, 15, 22, 28, 30];
-  const spawnRoomId = SAFE_SPAWN_ROOMS[Math.floor(Math.random() * SAFE_SPAWN_ROOMS.length)];
+  const spawnRoomId = window.V3_SPAWN_ID || SAFE_SPAWN_ROOMS[Math.floor(Math.random() * SAFE_SPAWN_ROOMS.length)];
 
   const leader = createCharacterEntity(cls, boon, phobia, true);
   let luckyCoins = 1 + (boon.id === 'lucky' ? 3 : 0);
@@ -3811,7 +3833,7 @@ function buildCombatEnemyInstance(enemyState, idx, enemyFirstStrike) {
     spriteId: tpl.spriteId,
     category: tpl.category,
     isBoss: !!tpl.isBoss,
-    xpReward: Math.round((tpl.xpBase || 40) * (1 + lvl * 0.14)),
+    xpReward: Math.round((tpl.xpBase || 40) * (1 + lvl * 0.14) * 1.28),
     weakPoint: tpl.weakPoint,
     vulnerable: false,
     hp: scaledHp,
@@ -5359,7 +5381,7 @@ function openInventoryModal() {
     <div style="background:#0d0b0f; border:1px solid #332c36; padding:8px; margin-bottom:8px; font-size:15px;">
       <div style="display:flex; justify-content:space-between; color:#e6d8c5; font-weight:bold; margin-bottom:3px;">
         <span>${member.name} — Nível ${member.level}</span>
-        <span style="color:#d4a64a;">${member.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? 'MAX (Andar 1)' : `XP: ${member.xp}/${member.nextXp}`}</span>
+        <span style="color:#d4a64a;">${member.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? ('MAX (Nv.' + MAX_PLAYER_LEVEL_FLOOR_1 + ')') : `XP: ${member.xp}/${member.nextXp}`}</span>
       </div>
       <div><b>Anatomia:</b> Braços ${armDesc} | Pernas ${legDesc}</div>
       <div><b>Arma:</b> <span style="color:#d4a64a;">${wpn.name}</span> (+${wpn.atk} ATQ)</div>
@@ -5398,7 +5420,7 @@ function openMapModal() {
     const hasNpc = gameState.npcs.some(n => n.roomId === r.id);
     const cls = `map-cell ${r.visited ? 'visited' : ''} ${isCur ? 'current' : ''} ${r.bed ? 'bed' : ''}`;
     const label = r.visited ? r.name : `${r.id}. ???`;
-    const icon = r.bed ? '🛏' : (r.id === 20 ? '👑' : (hasNpc && r.visited ? '👤' : ''));
+    const icon = r.bed ? '🛏' : ((r.id === 20 || r.id === 60) ? '👑' : (hasNpc && r.visited ? '👤' : ''));
     return `<div class="${cls}">${icon} ${label}</div>`;
   }).join('');
 
@@ -5580,7 +5602,7 @@ function updateHUD() {
     const hpPct = Math.max(0, (m.hp / m.maxHp) * 100);
     const mindPct = Math.max(0, (m.mind / m.maxMind) * 100);
     const hungerPct = Math.max(0, Math.min(100, m.hunger ?? 100));
-    const xpLabel = m.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? 'MAX (Andar 1)' : `XP ${m.xp}/${m.nextXp}`;
+    const xpLabel = m.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? ('MAX (Nv.' + MAX_PLAYER_LEVEL_FLOOR_1 + ')') : `XP ${m.xp}/${m.nextXp}`;
     const limbWarn = `${m.arms < 2 ? (m.prostheticArm ? '🦾' : '🚫💪') : ''}${m.legs < 2 ? (m.prostheticLeg ? '🦿' : '🚫🦵') : ''}`;
     return `
       <div class="party-card ${isTurn ? 'active-turn' : ''} ${m.hp <= 0 ? 'dead' : ''}"
@@ -5723,7 +5745,7 @@ function renderHudMinimap(t) {
       miniCtx.fillStyle = '#62b5e5';
       miniCtx.fillRect(rx + 5, ry + 9, 4, 3);
     }
-    if (r.id === 20 && visibleIds.has(20)) {
+    if ((r.id === 20 || r.id === 60) && visibleIds.has(r.id)) {
       miniCtx.fillStyle = '#e03636';
       miniCtx.fillRect(rx + 4, ry + 4, 6, 6);
     }
@@ -5786,6 +5808,7 @@ function drawExplorationScene(t) {
     }
   }
 
+  if (window.v3DrawRoomDecor) window.v3DrawRoomDecor(room, t);
   if (room.props) {
     room.props.forEach(pr => {
       const px = pr.x * TILE;
@@ -6800,12 +6823,12 @@ function mkD(g){
   };
   return D;
 }
-function makeSprite(art){
+function makeSprite(art,noBg){
   const F=document.createElement('canvas');F.width=F.height=64;const f=F.getContext('2d');f.imageSmoothingEnabled=false;
   const bg=art.bg||['#1b1620','#120f14','#3a2f40'];
-  f.fillStyle=bg[0];f.fillRect(0,0,64,64);
-  if(art.floor!==false){f.fillStyle=bg[1];f.fillRect(0,52,64,12);f.fillStyle=bg[2];f.fillRect(0,52,64,1);}
-  if(art.back)art.back(mkD(f));
+  if(!noBg){f.fillStyle=bg[0];f.fillRect(0,0,64,64);}
+  if(!noBg&&art.floor!==false){f.fillStyle=bg[1];f.fillRect(0,52,64,12);f.fillStyle=bg[2];f.fillRect(0,52,64,1);}
+  if(!noBg&&art.back)art.back(mkD(f));
   const L=document.createElement('canvas');L.width=L.height=64;const g=L.getContext('2d');g.imageSmoothingEnabled=false;
   art.fig(mkD(g));
   const id=g.getImageData(0,0,64,64),d=id.data,o=new Uint8ClampedArray(d);
@@ -7177,7 +7200,7 @@ useInventoryItem=function(idx,target){
 const _v2_ihs=handleSingleEnemyDown;
 handleSingleEnemyDown=function(enemy){
   const first=!enemy.xpAwarded; _v2_ihs(enemy); if(!first)return;
-  if(!enemy.uniqueGiven&&UNIQUE_DROPS[enemy.type]){
+  if(!enemy.uniqueGiven&&UNIQUE_DROPS[enemy.type]&&!(enemy.enemyState&&enemy.enemyState.elite)){
     enemy.uniqueGiven=true;
     UNIQUE_DROPS[enemy.type].forEach(id=>{ gameState.player.inventory.push(id); addLog(`💎 LOOT ÚNICO GARANTIDO: ${ITEMS_DB[id].name}!`,'gold'); });
   }
@@ -7327,6 +7350,708 @@ updateHUD=function(){
   }catch(e){ console.warn(e); }
 };
 installOrnaments();
+initCreationUI();
+
+</script>
+<script>
+/* =====================================================================
+   V3-A — +5 CLASSES (13 no total): sprites, itens, proficiência e habilidades
+   ===================================================================== */
+const V3_NEW_IDS = ['blind_inquisitor','blood_widow','executioner','mad_bard','alchemist'];
+CLASS_ART.blind_inquisitor = { bg:['#1a1618','#100d0e','#4a3a3a'], fig(D){
+  human(D,{robe:'#5a1a22',skin:'#d0b8a4',noFace:true});
+  D.r(30,26,4,30,'#c8a050');D.r(31,29,2,8,'#e8c878');D.r(29,31,6,2,'#e8c878');D.r(23,25,18,2,'#c8a050');
+  D.e(32,13,8,8,'#5a1a22');D.poly([[24,13],[40,13],[42,22],[22,22]],'#5a1a22');D.e(32,17,5,6,'#d0b8a4');
+  D.r(27,15,10,4,'#8a1c1c');D.r(31,15,3,4,'#4a0c0c');D.p(28,19,'#8a1c1c');D.p(36,19,'#8a1c1c');
+  D.b(46,24,3,26,'#6a4a2a');D.b(41,16,13,9,'#aab1bb');D.r(42,17,11,1,'#e8eef4');D.e(47,11,5,2,'#fff4c0');D.p(47,6,'#fff4c0');D.p(41,9,'#fff4c0');D.p(53,9,'#fff4c0');}};
+CLASS_ART.blood_widow = { bg:['#1a0c12','#100810','#4a2030'], fig(D){
+  human(D,{robe:'#17121a',skin:'#e0cfc8',noFace:true});
+  for(let i=0;i<6;i++)D.r(19+i*4,56,2,3,'#100810');
+  D.r(25,28,14,2,'#8a1c1c');D.r(25,31,14,1,'#8a1c1c');D.r(25,34,14,1,'#8a1c1c');D.r(31,26,2,10,'#6a1018');
+  D.e(32,14,8,9,'#0b0810');D.r(24,16,4,18,'#0b0810');D.r(36,16,4,18,'#0b0810');D.e(32,17,4,5,'#e0cfc8');
+  D.p(30,17,'#a01818');D.p(34,17,'#a01818');D.r(31,20,2,1,'#8a1c1c');
+  D.poly([[41,30],[53,30],[51,39],[43,39]],'#c8962e');D.e(47,30,6,2,'#a01818');D.r(46,39,2,6,'#c8962e');D.b(43,45,8,2,'#a8782a');
+  D.r(52,32,1,8,'#c42020');D.e(53,42,1,1,'#c42020');D.r(21,44,1,7,'#a01818');D.e(21,52,1,1,'#a01818');}};
+CLASS_ART.executioner = { bg:['#1a1414','#100c0c','#4a2a22'], fig(D){
+  human(D,{skin:'#a88a78',legs:'#3a2a24',torso:'#2a2220',arm:'#a88a78',boots:'#17120f',noFace:true});
+  D.b(25,26,14,28,'#5a4a3a');[[27,30,4,3],[34,36,3,5],[29,44,5,3],[26,50,3,3]].forEach(a=>D.r(a[0],a[1],a[2],a[3],'#8a1c1c'));
+  D.r(23,40,18,2,'#17120f');
+  D.e(32,14,8,9,'#17141a');D.poly([[28,8],[32,1],[36,8]],'#17141a');D.r(28,15,3,2,'#e8e0cf');D.r(34,15,3,2,'#e8e0cf');D.r(30,20,5,1,'#0b0810');
+  D.ln(14,57,46,12,'#6a4a2a',2);D.poly([[41,4],[58,2],[61,22],[46,18]],'#aab1bb');D.poly([[44,6],[56,5],[58,18],[47,16]],'#cfd5dc');D.r(58,3,1,18,'#6b717a');}};
+CLASS_ART.mad_bard = { bg:['#1c1424','#120d18','#503a60'], fig(D){
+  human(D,{legs:'#2a4a6a',torso:'#8a2a5a',arm:'#3a5a8a',skin:'#d9c2b0',boots:'#2a1a22'});
+  for(let i=0;i<4;i++)D.r(24+i*4,28+(i%2)*4,3,3,'#e8c040');D.r(23,40,18,2,'#3a2a1a');
+  D.poly([[24,10],[21,1],[30,8]],'#8a2a5a');D.poly([[40,10],[43,1],[34,8]],'#2a5a8a');D.poly([[26,10],[38,10],[36,6],[28,6]],'#c8962e');D.e(21,1,1,1,'#f2d26a');D.e(43,1,1,1,'#f2d26a');
+  D.r(29,19,6,1,'#e8e0cf');D.p(30,16,'#e04040');D.p(34,16,'#2a2a8a');
+  D.b(18,18,2,24,'#cfc7b4');D.e(13,44,8,10,'#d8cfb8');D.e(13,44,3,3,'#0b0810');D.r(9,36,1,16,'#8a8a92');D.r(17,36,1,16,'#8a8a92');
+  D.p(7,30,'#f2d26a');D.p(9,26,'#f2d26a');D.p(6,34,'#f2d26a');D.r(40,30,1,5,'#5a3a1a');D.p(21,54,'#8a2a5a');}};
+CLASS_ART.alchemist = { bg:['#101a14','#0b120d','#2a4a34'], fig(D){
+  human(D,{legs:'#2a3a2a',torso:'#3a4a3a',arm:'#3a4a3a',skin:'#8aa890',boots:'#1a2a1a',noFace:true});
+  D.r(23,38,18,2,'#6a4a2a');[[25,40,'#4fae3a'],[30,40,'#b050ff'],[35,40,'#c42020']].forEach(a=>D.b(a[0],a[1],3,5,a[2]));
+  D.b(40,12,4,9,'#4fae3a');D.b(45,10,4,10,'#b050ff');D.b(37,14,3,7,'#c42020');D.p(41,9,'#c8ff90');D.p(46,7,'#e0a0ff');D.p(47,5,'#e0a0ff');
+  D.e(32,16,6,7,'#9ad0c8');D.r(28,15,3,2,'#f0e040');D.r(34,15,3,2,'#f0e040');
+  D.ln(29,10,32,18,'#0b0810');D.ln(32,18,35,22,'#0b0810');D.ln(36,11,34,16,'#0b0810');
+  D.poly([[43,38],[57,33],[55,40],[60,46],[52,46],[44,44]],'#8a929c');D.r(55,41,1,6,'#4fae3a');D.e(56,48,1,1,'#4fae3a');}};
+Object.assign(ARCH_INFO,{});
+Object.assign(ARCH,{ blind_inquisitor:'hybrid', blood_widow:'caster', executioner:'martial', mad_bard:'caster', alchemist:'hybrid' });
+
+Object.assign(ITEMS_DB, {
+  martelo_juizo:{ name:'Martelo do Juízo', type:'weapon', hands:1, atk:14, stunBonus:0.18, element:'holy', desc:'Martelo bento que esmaga pecadores e atordoa.' },
+  calice_ritual:{ name:'Cálice Ritualístico', type:'weapon', hands:1, atk:5, magAtk:12, element:'occult', desc:'Cálice de prata que bebe o sangue de quem o empunha.' },
+  machado_execucao:{ name:'Machado de Execução', type:'weapon', hands:2, atk:25, critBonus:0.12, element:'phys', desc:'Lâmina larga de carrasco. Exige 2 braços íntegros.' },
+  alaude_ossos:{ name:'Alaúde de Ossos', type:'weapon', hands:1, atk:4, magAtk:9, element:'occult', desc:'Cordas de tendão que sussurram à sanidade alheia.' },
+  garra_enxertada:{ name:'Garra Enxertada', type:'weapon', hands:1, atk:11, infectChance:0.2, element:'phys', desc:'Garra metálica soldada ao braço, pingando reagentes.' },
+  manto_eclesiastico:{ name:'Manto Eclesiástico', type:'armor', def:3, magDef:8, desc:'Paramentos carmesins dos juízes da fé.' },
+  vestido_viuva:{ name:'Vestido de Viúva', type:'armor', def:2, magDef:9, mindBonus:6, desc:'Renda negra rasgada, manchada de vermelho.' },
+  avental_carrasco:{ name:'Avental de Carrasco', type:'armor', def:7, magDef:1, desc:'Couro grosso encharcado de sangue seco.' },
+  traje_teatral:{ name:'Traje Teatral Esfarrapado', type:'armor', def:1, magDef:6, spdBonus:1, desc:'Cores berrantes de uma peça que nunca terminou.' },
+  bata_alquimista:{ name:'Bata de Alquimista', type:'armor', def:3, magDef:6, desc:'Tecido tratado contra ácidos e vapores.' },
+  venda_sangrenta:{ name:'Venda Sangrenta', type:'helm', def:0, magDef:3, mindBonus:6, desc:'Panos embebidos em sangue; quem a usa vê além dos olhos.' },
+  veu_viuva:{ name:'Véu de Viúva', type:'helm', def:1, magDef:4, desc:'Véu de luto sobre um olhar vingativo.' },
+  capuz_carrasco:{ name:'Capuz de Carrasco', type:'helm', def:3, desc:'Couro negro com aberturas para os olhos.' },
+  chapeu_bardo:{ name:'Chapéu de Bardo', type:'helm', def:1, spdBonus:1, desc:'Guizos tilintam mesmo sem vento.' },
+  mascara_vidro:{ name:'Máscara de Vidro Rachado', type:'helm', def:1, magDef:3, desc:'Vidro trincado que filtra os vapores.' },
+  alma_caneta_eterna:{ name:'Alma da Caneta Eterna', type:'soul_item', soulsValue:8, desc:'Tinta viva da entidade final (+8 Almas para a Mesa Ritualística).' },
+  pena_eterna:{ name:'Pena Eterna', type:'weapon', hands:1, atk:22, magAtk:38, element:'occult', unique:true, curseOnHit:true, mindCostMult:0.75, desc:'ÚNICO — A pena que escreve destinos: +38 Atq. Mágico, −25% custo de Mente, aplica Cursed.' },
+  veste_tinta_eterna:{ name:'Veste de Tinta Eterna', type:'armor', def:22, magDef:16, mindRegen:3, unique:true, desc:'ÚNICO — +22 DEF, +16 M.DEF e forte regeneração de Mente.' }
+});
+Object.assign(ARCH_MAP,{ martelo_juizo:MH_, calice_ritual:C_, machado_execucao:M_, alaude_ossos:C_, garra_enxertada:MH_,
+  manto_eclesiastico:C_, vestido_viuva:C_, avental_carrasco:M_, traje_teatral:C_, bata_alquimista:C_,
+  venda_sangrenta:C_, veu_viuva:C_, capuz_carrasco:M_, chapeu_bardo:C_, mascara_vidro:C_, pena_eterna:C_ });
+Object.keys(ARCH_MAP).forEach(id=>{ if(ITEMS_DB[id]) ITEMS_DB[id].arch=ARCH_MAP[id]; });
+Object.assign(LOADOUT,{ blind_inquisitor:{helm:'venda_sangrenta'}, blood_widow:{helm:'veu_viuva'}, executioner:{helm:'capuz_carrasco'}, mad_bard:{helm:'chapeu_bardo'}, alchemist:{helm:'mascara_vidro'} });
+UNIQUE_DROPS.caneta_eterna=['pena_eterna','veste_tinta_eterna'];
+
+CLASSES.push(
+ { id:'blind_inquisitor', name:'O Inquisidor Cego', shortName:'Inquisidor',
+   desc:'Híbrido / Julgamento. Venda ensanguentada e manto eclesiástico: não sofre penalidade de precisão no escuro. Maças, martelos e milagres de luz.',
+   stats:{maxHp:105,maxMind:100,atk:15,def:5,magDef:7,spd:8,crit:0.08,acc:0.90}, arms:2, weapon:'martelo_juizo', armor:'manto_eclesiastico',
+   items:['bandagem','tocha','agua_benta'], defaultBoon:'ironmind', defaultPhobia:'astraphobia', npcSpawn:{roomId:0,x:0,y:0},
+   recruitLine:'Não preciso de olhos para ver os pecados do abismo. Deixe-me julgá-los ao seu lado.',
+   skill:{ name:'Sentença Cega', cost:18, desc:'Dano sagrado alto que ignora evasão (acerto garantido; ×2.5 contra mortos-vivos).' } },
+ { id:'blood_widow', name:'A Viúva de Sangue', shortName:'Viúva',
+   desc:'Conjuradora / Hemomante. Vestido vitoriano rasgado e cálice ritual. Converte o próprio HP em magias devastadoras.',
+   stats:{maxHp:80,maxMind:110,atk:10,def:2,magDef:8,spd:12,crit:0.10,acc:0.90}, arms:2, weapon:'calice_ritual', armor:'vestido_viuva',
+   items:['bandagem','tocha','vinho_antigo'], defaultBoon:'bloodlust', defaultPhobia:'nyctophobia', npcSpawn:{roomId:0,x:0,y:0},
+   recruitLine:'Meu luto tem sede. Se me der um inimigo, eu pago com o meu próprio sangue.',
+   skill:{ name:'Lança Carmesim', cost:12, desc:'Paga 12 HP: magia carmesim (Sangramento severo) que absorve vida.' } },
+ { id:'executioner', name:'O Carrasqueiro', shortName:'Carrasco',
+   desc:'Marcial Pesado. Capuz de couro, avental ensanguentado e machado de execução de duas mãos. Dano crítico altíssimo e chance de decapitar, mas lentíssimo.',
+   stats:{maxHp:135,maxMind:60,atk:20,def:6,magDef:2,spd:4,crit:0.16,acc:0.82}, arms:2, weapon:'machado_execucao', armor:'avental_carrasco',
+   items:['bandagem','tocha','carne_seca'], defaultBoon:'stoneskin', defaultPhobia:'hemophobia', npcSpawn:{roomId:0,x:0,y:0},
+   recruitLine:'O cepo está vazio há muito tempo. Traga-me cabeças e eu trago-lhe silêncio.',
+   skill:{ name:'Guilhotina', cost:16, desc:'Dano massivo (×3.2) em membros já feridos; crítico garantido.' } },
+ { id:'mad_bard', name:'O Bardo Louco', shortName:'Bardo',
+   desc:'Suporte / Psíquico. Traje teatral esfarrapado e alaúde de ossos. Manipula a sanidade; não usa armaduras pesadas.',
+   stats:{maxHp:82,maxMind:120,atk:9,def:2,magDef:6,spd:13,crit:0.09,acc:0.90}, arms:2, weapon:'alaude_ossos', armor:'traje_teatral',
+   items:['tocha','vinho_antigo','opio'], defaultBoon:'lucky', defaultPhobia:'claustrophobia', npcSpawn:{roomId:0,x:0,y:0},
+   recruitLine:'Cada masmorra precisa de uma trilha sonora. Eu toco, vocês gritam — um dueto perfeito!',
+   skill:{ name:'Canção do Abismo', cost:22, desc:'Restaura Mente da party; se todos estão bem, causa Pânico nos inimigos.' } },
+ { id:'alchemist', name:'O Alquimista Mutante', shortName:'Alquimista',
+   desc:'Híbrido / Bio-Químico. Máscara de vidro rachado, frascos nas costas e garra enxertada. Imune a veneno/infecção e duplica o efeito de poções e bombas.',
+   stats:{maxHp:95,maxMind:90,atk:12,def:3,magDef:5,spd:11,crit:0.08,acc:0.88}, arms:2, weapon:'garra_enxertada', armor:'bata_alquimista',
+   immuneInfection:true, items:['bandagem','tocha','ervas_verdes','alcool'], defaultBoon:'toxic_blood', defaultPhobia:'pyrophobia', npcSpawn:{roomId:0,x:0,y:0},
+   recruitLine:'Cada frasco é uma pergunta. Seus inimigos serão as minhas respostas.',
+   skill:{ name:'Frasco Corrosivo', cost:16, desc:'Derrete a armadura do alvo e causa Queimadura.' } }
+);
+
+/* ---- Habilidades das novas classes ---- */
+const _v3_ucs = useClassSkill;
+useClassSkill = function(){
+  if(gameState.mode!=='COMBATE_TURNO'||!gameState.combat||gameState.AGUARDANDO_COIN_TOSS) return;
+  const c=gameState.combat; if(c.activePartyIdx<0) return;
+  const member=gameState.party[c.activePartyIdx];
+  if(!V3_NEW_IDS.includes(member.classId)) return _v3_ucs.apply(this,arguments);
+  const enemy=getActiveCombatEnemy(); if(!enemy) return;
+  const cost=member.boonId==='profane'?Math.ceil(member.skill.cost*0.7):member.skill.cost;
+  if(member.mind<cost) return;
+  if(member.classId==='blood_widow'&&member.hp<=14){ addLog('A Viúva não tem sangue suficiente para a Lança Carmesim!','blood'); return; }
+  changeMemberMind(member,-cost);
+  const stats=getEffectiveMemberStats(member), id=member.classId;
+  const defaultTarget=enemy.limbs.torso?'torso':Object.keys(enemy.limbs)[0];
+  const style=(id==='executioner'||id==='alchemist')?'slash':'magic';
+  const color={blind_inquisitor:'#f5d27a',blood_widow:'#c42020',executioner:'#e04848',mad_bard:'#b050ff',alchemist:'#7adf5a'}[id];
+  triggerAttackAnimation('party',c.activePartyIdx,defaultTarget,c.selectedEnemyIdx,style,color,()=>{
+    const wasVuln=enemy.vulnerable, vm=wasVuln?1.6:1.0; if(wasVuln) enemy.vulnerable=false;
+    if(id==='blind_inquisitor'){
+      const mult=(enemy.category==='undead'||enemy.isBoss)?2.5:2.0;
+      addLog(`${member.shortName} profere a Sentença Cega — ignora qualquer evasão!`,'gold');
+      applyDamageToEnemy(member,enemy,defaultTarget,Math.floor((stats.atk*1.2+16)*mult*vm*0.62),true,false);
+    }else if(id==='blood_widow'){
+      member.hp=Math.max(1,member.hp-12); member.flashTimer=6;
+      const dmg=Math.floor((stats.atk*0.9+26)*vm);
+      addLog(`${member.shortName} sacrifica 12 HP e arremessa a Lança Carmesim!`,'blood');
+      applyDamageToEnemy(member,enemy,defaultTarget,dmg,wasVuln,false);
+      applyEnemyBleed(enemy); enemy.bleed=4;
+      const heal=Math.floor(dmg*0.5); member.hp=Math.min(member.maxHp,member.hp+heal);
+      addLog(`🩸 ${member.shortName} absorve ${heal} HP do inimigo!`,'gold');
+    }else if(id==='executioner'){
+      let best=defaultTarget,wounded=false;
+      for(const k of Object.keys(enemy.limbs)){ const L=enemy.limbs[k]; if(!L.severed&&L.hp<L.maxHp){ best=k; wounded=true; break; } }
+      addLog(`${member.shortName} ergue a Guilhotina sobre ${enemy.limbs[best].name}!`,'blood');
+      applyDamageToEnemy(member,enemy,best,Math.floor(stats.atk*(wounded?3.2:1.5)*vm),true,true);
+    }else if(id==='mad_bard'){
+      const needy=gameState.party.filter(m=>m.hp>0&&m.mind<m.maxMind*0.7);
+      if(needy.length){ gameState.party.forEach(m=>{ if(m.hp>0){ changeMemberMind(m,26); if(m.statuses.panic>0) m.statuses.panic=0; } });
+        addLog(`${member.shortName} dedilha a Canção do Abismo: o grupo recupera Mente!`,'mind');
+      }else{ c.enemies.forEach(e=>{ if(e.hp>0){ e.panicTurns=3; } });
+        addLog(`${member.shortName} toca uma melodia dissonante: os inimigos entram em PÂNICO!`,'mind'); }
+    }else if(id==='alchemist'){
+      const L=enemy.limbs[defaultTarget]; applyDamageToEnemy(member,enemy,defaultTarget,Math.floor((stats.atk*0.8+16)*vm),wasVuln,false);
+      if(L){ L.armored=false; } enemy.def=Math.max(0,enemy.def-3); enemy.burn=3;
+      addLog(`${member.shortName} arremessa o Frasco Corrosivo: armadura derretida (-3 DEF) e Queimadura!`,'gold');
+    }
+  });
+  setTimeout(()=>{ if(gameState.combat&&!gameState.AGUARDANDO_COIN_TOSS) finishMemberTurnStatuses(member); },420);
+};
+const _v3_ade = applyDamageToEnemy;
+applyDamageToEnemy = function(attacker,enemy,limbKey,dmg,isCrit,isPhysical){
+  if(isPhysical===undefined) isPhysical=true;
+  if(attacker&&attacker.classId==='executioner'){
+    if(isCrit) dmg=Math.floor(dmg*1.45);
+    const L=enemy.limbs&&enemy.limbs[limbKey];
+    if(L&&!L.severed&&(limbKey==='head'||limbKey==='bucketHead')&&Math.random()<(isCrit?0.40:0.12)){
+      dmg=Math.max(dmg,L.hp+dmg); addLog(`🪓 ${attacker.shortName} DECAPITA ${enemy.name}!`,'blood'); }
+  }
+  return _v3_ade.call(this,attacker,enemy,limbKey,dmg,isCrit,isPhysical);
+};
+const _v3_gems = getEffectiveMemberStats;
+getEffectiveMemberStats = function(m){
+  const r=_v3_gems(m);
+  if(m.classId==='blind_inquisitor'){ const p=gameState.player;
+    if(m.phobiaId==='nyctophobia'&&p&&p.torchSeconds<=0) r.acc=Math.min(0.98,r.acc+0.25); }
+  return r;
+};
+const _v3_et = enemyTurn;
+enemyTurn = function(enemy){
+  if(enemy&&enemy.panicTurns>0){ enemy.panicTurns--;
+    if(Math.random()<0.6){ addLog(`😱 ${enemy.name} está em PÂNICO e perde o turno!`,'mind'); finishEnemyTurnAndAdvance(); return; } }
+  return _v3_et.apply(this,arguments);
+};
+const _v3_uii = useInventoryItem;
+useInventoryItem = function(idx,target){
+  const p=gameState.player, id=p.inventory[idx], it=ITEMS_DB[id];
+  const user=(gameState.mode==='COMBATE_TURNO'&&gameState.combat&&gameState.combat.activePartyIdx>=0)?gameState.party[gameState.combat.activePartyIdx]:null;
+  const m=target||gameState.party[selectedInventoryMemberIdx]||p;
+  const alch=it&&it.type==='consumable'&&((user&&user.classId==='alchemist')||(!user&&m.classId==='alchemist'));
+  const b={hp:m.hp,mind:m.mind};
+  const r=_v3_uii.apply(this,arguments);
+  if(alch){
+    if(id==='bomba_incendiaria'&&user){ const en=getActiveCombatEnemy(); if(en&&en.hp>0){ addLog('🧪 Alquimista: a bomba detona DUAS vezes!','gold'); applyDamageToEnemy(user,en,'torso',45,false,false); } }
+    else{ const dh=m.hp-b.hp, dm=m.mind-b.mind;
+      if(dh>0){ m.hp=Math.min(m.maxHp,m.hp+dh); } if(dm>0){ m.mind=Math.min(m.maxMind,m.mind+dm); }
+      if(dh>0||dm>0) addLog('🧪 Alquimista: o efeito da poção é DUPLICADO!','gold'); }
+  }
+  return r;
+};
+function v3BoostMember(m,target){
+  while(m.level<target&&m.level<MAX_PLAYER_LEVEL_FLOOR_1){
+    m.level++; const hg=10+Math.floor(m.maxHp*0.05), mg=6+Math.floor(m.maxMind*0.04);
+    m.maxHp+=hg; m.hp+=hg; m.maxMind+=mg; m.mind+=mg; m.baseAtk+=2; m.baseDef+=1; m.baseMagDef+=1; if(m.level%2===0) m.spd+=1; }
+  m.xp=0; m.nextXp=getRequiredXpForNextLevel(m.level);
+}
+const _v3_rn = recruitNpc;
+recruitNpc = function(npcClassId){
+  const before=gameState.party.length; const r=_v3_rn.apply(this,arguments);
+  if(gameState.party.length>before){ const m=gameState.party[gameState.party.length-1];
+    const others=gameState.party.slice(0,-1), avg=Math.round(others.reduce((s,x)=>s+x.level,0)/Math.max(1,others.length));
+    if(m.level<avg-1){ v3BoostMember(m,avg-1); addLog(`${m.shortName} chega treinado: Nível ${m.level}.`,'gold'); } }
+  return r;
+};
+const _v3_bcei = buildCombatEnemyInstance;
+buildCombatEnemyInstance = function(es,idx,first){
+  const e=_v3_bcei.apply(this,arguments);
+  if(es.elite){ e.maxHp=e.hp=Math.round(e.hp*1.22); Object.keys(e.limbs).forEach(k=>{ e.limbs[k].hp=e.limbs[k].maxHp=Math.round(e.limbs[k].maxHp*1.2); });
+    e.atk=Math.round(e.atk*1.18); e.spd+=1; e.xpReward=Math.round(e.xpReward*1.15); e.name='Corrompido: '+e.name; }
+  return e;
+};
+
+</script>
+<script>
+/* =====================================================================
+   V3-B — RUN PROCEDURAL, 2º ANDAR (AS CATACUMBAS PROFUNDAS), NÍVEL 30, SAVE
+   ===================================================================== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const V3 = { floor:1, seed:null, spawnId:null, F1_BASE:JSON.parse(JSON.stringify(ROOMS_DATA)), TILES1:Object.assign({},TILES), TILES2:null };
+const V3_REG = ['menino_balde','buscador_ucranianas','primeiro_adm','davi_sombrio','fanta_devourer','bora_bill','skatista_executivo','luva_pedreiro','atacante_rubronegro','zoio_sombrio'];
+const V3_MINI = ['colosso_barba_branca','pescador_abismo','pequeno_torcedor'];
+const V3_NAME = {}; V3.F1_BASE.forEach(r=>(r.enemies||[]).forEach(e=>{ if(!V3_NAME[e.type]) V3_NAME[e.type]=e.name; }));
+
+/* ---- Novo chefe supremo do 2º andar ---- */
+ENEMY_TEMPLATES.caneta_eterna = {
+  spriteId:'caneta_eterna', displayName:'A Caneta Eterna — Escriba do Abismo', levelRange:'Nv. 35 (Chefe Supremo)',
+  lore:'A tinta que escreveu o destino de Manoel Gomes ganhou vontade própria. No fundo das Catacumbas, a Caneta Eterna reescreve quem ousa descer.',
+  soulDrop:10, soulItem:'alma_caneta_eterna', hp:620, atk:30, def:12, magDef:14, spd:14, category:'undead', isBoss:true, xpBase:900, weakPoint:'head',
+  limbs:{ head:{name:'Ponta de Tinta (Cabeça)',hp:170,maxHp:170,hit:0.42,severed:false}, torso:{name:'Corpo da Caneta',hp:230,maxHp:230,hit:0.90,severed:false},
+    rightArm:{name:'Tentáculo Direito',hp:120,maxHp:120,hit:0.70,severed:false}, leftArm:{name:'Tentáculo Esquerdo',hp:120,maxHp:120,hit:0.70,severed:false},
+    legs:{name:'Poça de Tinta',hp:130,maxHp:130,hit:0.74,severed:false} },
+  abilities:[
+    { id:'tinta_eterna', name:'Tinta Eterna', requires:'head', dmg:20, status:'cursed', partyCursed:true, partyMindDmg:22, msg:'derrama Tinta Eterna que escreve maldições nas mentes de todos!' },
+    { id:'rabisco_mortal', name:'Rabisco Mortal', requires:'torso', dmg:34, status:'bleed', msg:'traça um rabisco afiado que rasga a carne!' },
+    { id:'olhar_eterno', name:'Olhar de Quem Nunca Termina', requires:'head', dmg:0, markTarget:true, msg:'fixa o olhar e marca uma vítima para a sentença final!' } ],
+  dialogues:[
+    { text:'Pedir que a Caneta escreva um final feliz.', outcome:'hesitate', msg:'A Caneta hesita, confusa com a ideia, e perde 1 turno!' },
+    { text:'Dizer que a história já acabou.', outcome:'enrage', msg:'A tinta ferve! A Caneta Eterna torna-se Enfurecida!' },
+    { text:'Sussurrar: "Caneta azul, azul caneta..."', outcome:'hesitate', msg:'A Caneta estremece em transe e perde o próximo turno!' } ],
+  loot:[]
+};
+ENEMY_IMAGE_FILES.caneta_eterna = './sprites/caneta_eterna.png';
+
+/* ---- Paleta opressiva do 2º andar (tiles azul-esverdeados) ---- */
+function v3Tiles2(){
+  if(V3.TILES2) return V3.TILES2; const out={};
+  Object.keys(V3.TILES1).forEach(k=>{ const s=V3.TILES1[k]; const c=document.createElement('canvas'); c.width=s.width; c.height=s.height;
+    const g=c.getContext('2d'); g.drawImage(s,0,0);
+    if(k!=='blood'){ const id=g.getImageData(0,0,c.width,c.height),d=id.data;
+      for(let i=0;i<d.length;i+=4){ const l=0.3*d[i]+0.59*d[i+1]+0.11*d[i+2]; d[i]=Math.min(255,l*0.5+6); d[i+1]=Math.min(255,l*1.0+10); d[i+2]=Math.min(255,l*1.12+14); }
+      g.putImageData(id,0,0); }
+    out[k]=c; });
+  return V3.TILES2=out;
+}
+
+/* ---- Layout aleatório: embaralha posições + gera labirinto (árvore + laços) ---- */
+function v3Layout(rnd,rooms,o){
+  const W=6,H=5,N=30, adj=c=>{const x=c%W,y=(c/W)|0,a=[];if(x>0)a.push(c-1);if(x<W-1)a.push(c+1);if(y>0)a.push(c-W);if(y<H-1)a.push(c+W);return a;};
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const sc=Math.floor(rnd()*N), sx=sc%W, sy=(sc/W)|0;
+  let cands=[]; for(let c=0;c<N;c++){ if(c!==sc&&Math.abs(c%W-sx)+Math.abs(((c/W)|0)-sy)>=5) cands.push(c); }
+  if(!cands.length) cands=[...Array(N).keys()].filter(c=>c!==sc).sort((a,b)=>(Math.abs(b%W-sx)+Math.abs(((b/W)|0)-sy))-(Math.abs(a%W-sx)+Math.abs(((a/W)|0)-sy))).slice(0,3);
+  const bc=cands[Math.floor(rnd()*cands.length)], bx=bc%W, by=(bc/W)|0;
+  let gcs=[[-1,0],[0,-1],[0,1]].map(d=>[bx+d[0],by+d[1]]).filter(p=>p[0]>=0&&p[0]<W&&p[1]>=0&&p[1]<H).map(p=>p[1]*W+p[0]).filter(c=>c!==sc);
+  if(!gcs.length) gcs=adj(bc).filter(c=>c!==sc);
+  const gc=gcs[Math.floor(rnd()*gcs.length)];
+  const idAt=Array(N).fill(null); idAt[sc]=o.spawnId; idAt[bc]=o.bossId; idAt[gc]=o.gateId;
+  const rest=shuffle(rooms.map(r=>r.id).filter(id=>id!==o.spawnId&&id!==o.bossId&&id!==o.gateId)); let ri=0;
+  for(let c=0;c<N;c++) if(idAt[c]==null) idAt[c]=rest[ri++];
+  const key=(a,b)=>a<b?a+'-'+b:b+'-'+a, E=new Set(), seen=new Set([sc]), st=[sc];
+  while(st.length){ const c=st[st.length-1], nb=shuffle(adj(c).filter(n=>n!==bc&&!seen.has(n))); if(!nb.length){st.pop();continue;} seen.add(nb[0]); E.add(key(c,nb[0])); st.push(nb[0]); }
+  for(let c=0;c<N;c++) adj(c).forEach(n=>{ if(c<n&&c!==bc&&n!==bc&&!E.has(key(c,n))&&rnd()<0.26) E.add(key(c,n)); });
+  E.add(key(bc,gc));
+  const byId={}; rooms.forEach(r=>{byId[r.id]=r;});
+  for(let c=0;c<N;c++){ const r=byId[idAt[c]]; r.gx=c%W; r.gy=(c/W)|0; r.exits={}; }
+  E.forEach(k=>{ const [a,b]=k.split('-').map(Number); const ra=byId[idAt[a]], rb=byId[idAt[b]];
+    if(b===a+1){ ra.exits.E=rb.id; rb.exits.W=ra.id; } else { ra.exits.S=rb.id; rb.exits.N=ra.id; } });
+  return {E,idAt,byId,sc,bc,gc};
+}
+function v3Dist(rooms,startId){
+  const by={}; rooms.forEach(r=>by[r.id]=r); const d={[startId]:0}, q=[startId];
+  while(q.length){ const c=q.shift(); Object.values(by[c].exits).forEach(n=>{ if(d[n]==null){ d[n]=d[c]+1; q.push(n); } }); }
+  return d;
+}
+function v3FreeTile(r,rnd,taken){
+  for(let i=0;i<80;i++){ const x=2+Math.floor(rnd()*16), y=2+Math.floor(rnd()*9);
+    if(r.floor==='abyss'&&x>=4&&x<=15) continue; if(r.floor==='narrow'&&(y<5||y>9)) continue;
+    if(Math.abs(x-9.5)<=2.5&&(y<=3||y>=11)) continue; if(y>=6&&y<=8&&(x<=3||x>=16)) continue;
+    if(Math.abs(x-9.5)<=2.5&&Math.abs(y-7)<=2) continue;
+    if(r.floor==='throne'&&(y===3||y===11)&&(x===5||x===11)) continue;
+    if(r.bed&&Math.abs(x-10)<=3&&y<=4) continue; if(r.altar&&Math.abs(x-10)<=3&&y<=6) continue;
+    if(taken.some(t=>Math.abs(t[0]-x)<2&&Math.abs(t[1]-y)<2)) continue;
+    taken.push([x,y]); return [x,y]; }
+  return null;
+}
+function v3Taken(r){ const t=[]; if(r.campfire)t.push([r.campfire.x,r.campfire.y]); if(r.alchemyTable)t.push([r.alchemyTable.x,r.alchemyTable.y]);
+  (r.props||[]).forEach(p=>t.push([p.x,p.y])); (r.enemies||[]).forEach(e=>t.push([e.x,e.y])); (r.chests||[]).forEach(c=>t.push([c.x,c.y])); (r.traps||[]).forEach(c=>t.push([c.x,c.y])); return t; }
+function v3Secrets(rnd,L,rooms){
+  const used=new Set([...L.E].filter(()=>false)); const chosen=[];
+  const conn=(skip)=>{ const adj={}; L.E.forEach(k=>{ if(skip.has(k))return; const [a,b]=k.split('-').map(Number); (adj[a]=adj[a]||[]).push(b); (adj[b]=adj[b]||[]).push(a); });
+    const seen=new Set([L.sc]),q=[L.sc]; while(q.length){const c=q.pop(); (adj[c]||[]).forEach(n=>{if(!seen.has(n)){seen.add(n);q.push(n);}});} return seen.size===30; };
+  [9,11,29].forEach(id=>{ const r=L.byId[id]; if(!r)return; delete r.secretWest; delete r.secretSouth; delete r.secretEast;
+    const cell=L.idAt.indexOf(id), opts=[];
+    [['W',-1,'secretWest'],['S',6,'secretSouth'],['E',1,'secretEast']].forEach(d=>{ if(!r.exits[d[0]])return; const n=cell+d[1]; const k=cell<n?cell+'-'+n:n+'-'+cell;
+      const skip=new Set(chosen); skip.add(k); if(!(L.bc===n||L.bc===cell)&&conn(skip)) opts.push([d[2],k]); });
+    if(opts.length){ const p=opts[Math.floor(rnd()*opts.length)]; r[p[0]]=true; chosen.push(p[1]); } });
+}
+function v3GenFloor1(seed){
+  const rnd=mulberry32(seed), pick=a=>a[Math.floor(rnd()*a.length)], rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const rooms=JSON.parse(JSON.stringify(V3.F1_BASE));
+  const spawnId=pick([1,4,9,15,22,28,30]); const L=v3Layout(rnd,rooms,{spawnId,bossId:20,gateId:19});
+  v3Secrets(rnd,L,rooms); const dist=v3Dist(rooms,spawnId);
+  rooms.forEach(r=>{
+    if(r.id===20||!(r.enemies&&r.enemies.length)) return;
+    const hasMini=r.enemies.some(e=>V3_MINI.includes(e.type)), lvl=Math.max(2,Math.min(14,2+Math.round((dist[r.id]||0)*1.45)+rint(-1,1)));
+    const seenT=new Set(); const mk=(e,i)=>{ let t; do{ t=pick(V3_REG); }while(seenT.has(t)&&seenT.size<V3_REG.length); seenT.add(t);
+      return { type:t, name:V3_NAME[t], level:Math.max(2,lvl+(i?-1:0)), x:e.x, y:e.y }; };
+    if(hasMini) r.enemies=r.enemies.map((e,i)=>V3_MINI.includes(e.type)?e:mk(e,i));
+    else{ let n=r.enemies.length; if(rnd()<0.22) n=Math.max(1,Math.min(2,n+(rnd()<0.5?-1:1)));
+      const pos=[{x:13,y:6},{x:14,y:9}]; r.enemies=Array.from({length:n},(_,i)=>mk(r.enemies[i]||pos[i],i)); }
+  });
+  const loots=[]; rooms.forEach(r=>(r.chests||[]).forEach(c=>{ if(r.id!==spawnId) loots.push(c.loot); }));
+  for(let i=loots.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [loots[i],loots[j]]=[loots[j],loots[i]]; } let li=0;
+  rooms.forEach(r=>{ if(r.id!==spawnId) (r.chests||[]).forEach(c=>{ c.loot=loots[li++]; });
+    (r.chests||[]).forEach(c=>{ const taken=v3Taken(r).filter(t=>!(t[0]===c.x&&t[1]===c.y)); const t=v3FreeTile(r,rnd,taken); if(t){ c.x=t[0]; c.y=t[1]; } }); });
+  return {rooms,spawnId,rnd,L};
+}
+/* ---- 2º andar: 30 salas únicas ---- */
+const V3_F2_TPL = [
+ [31,'Escadaria dos Lamentos','','stone','campfire',0,'Degraus de pedra azulada descem entre gemidos que vêm das paredes.'],
+ [32,'Ossuário Infinito','Pragas','stone','',2,'Montanhas de ossos sobem até um teto que não se vê.'],
+ [33,'Câmara dos Sussurros','Sombrio','stone','',2,'Vozes sem boca ditam seu nome em tons diferentes.'],
+ [34,'Lago Carmesim','Sangue','blood','',2,'Um lago de sangue parado reflete um céu que não existe.'],
+ [35,'Forja de Carne','Mini-Boss / Fogueira','stone','campfire,mini:colosso_barba_branca',1,'Bigornas de osso e foles de pulmão trabalham sozinhos.'],
+ [36,'Biblioteca Submersa','Água','water','shelf',2,'Estantes afogadas guardam livros que sangram tinta.'],
+ [37,'Sala dos Espelhos Quebrados','Sombrio','stone','',2,'Cada caco mostra uma versão sua que desistiu.'],
+ [38,'Prisão de Ferro Negro','Estreito','narrow','',2,'Celas de ferro negro se alongam por corredores estreitos.'],
+ [39,'Galeria dos Mártires','','stone','hanged',2,'Estátuas de mártires seguram suas próprias cabeças.'],
+ [40,'Altar da Lua Sangrenta','Profano / Hexen','blood','altar',0,'Uma lua rubra pinga luz sobre um altar avançado.'],
+ [41,'Corredor das Estátuas Chorosas','Estreito','narrow','',2,'Estátuas choram sangue enquanto você passa.'],
+ [42,'Laboratório Proibido II','Alquimia / Próteses','stone','alchemy',1,'Mesas de dissecação e frascos de um experimento inacabado.'],
+ [43,'Abismo Sem Fundo','Abismo','abyss','',2,'Pontes de osso cruzam um vazio sem fundo.'],
+ [44,'Santuário da Penumbra (CAMA #5)','Cama / Fogueira','stone','bed,campfire',0,'Uma penumbra acolhedora protege o único descanso seguro.'],
+ [45,'Arsenal Amaldiçoado','Mini-Boss','stone','mini:pescador_abismo',1,'Armas penduradas sussurram a quem as empunhou.'],
+ [46,'Sala do Pêndulo','','clockwork','',2,'Um pêndulo colossal corta o ar com um som de guilhotina.'],
+ [47,'Cripta Real','Cama / Fogueira','stone','bed,campfire,rug',0,'Sarcófagos reais cercam um leito de pedra.'],
+ [48,'Câmara da Alquimia Sombria','Alquimia','stone','alchemy',1,'Caldeirões verdes borbulham sem fogo.'],
+ [49,'Ponte de Ossos','Abismo','abyss','',2,'Uma ponte de costelas e fêmures balança sobre o nada.'],
+ [50,'Jardim das Raízes de Carne','','garden','tree',2,'Raízes pulsantes rasgam o chão em veias.'],
+ [51,'Rio de Sangue Subterrâneo','Sangue','blood','',2,'Um rio de sangue corta a sala em duas margens.'],
+ [52,'Catedral Biomecânica','Mini-Boss','stone','mini:pequeno_torcedor',1,'Costelas de aço e engrenagens sustentam uma nave sem deus.'],
+ [53,'Fornalha de Engrenagens','','clockwork','',2,'Engrenagens enormes moem algo que ainda grita.'],
+ [54,'Poço dos Afogados','Água','water','',2,'Mãos pálidas emergem da água negra.'],
+ [55,'Câmara de Descanso Profunda (CAMA #6)','Cama / Fogueira','stone','bed,campfire',0,'Um raro canto seco no coração das catacumbas.'],
+ [56,'Ossário dos Sinos','Altar / Hexen','stone','altar,bell',1,'Sinos de osso tocam sozinhos ao redor de um altar.'],
+ [57,'Câmara dos Autômatos','','clockwork','',2,'Autômatos quebrados ainda tentam completar suas tarefas.'],
+ [58,'Antecâmara do Abismo Eterno (CAMA #7)','Mini-Boss / Cama','stone','bed,campfire,gate',2,'O último descanso antes do trono. Algo enorme respira adiante.'],
+ [59,'Sala das Penas Quebradas','','stone','altar',1,'Milhares de penas negras cobrem o chão como neve.'],
+ [60,'60. O Abismo da Caneta Eterna','Abismo / Chefe Nv. 35','throne','boss',0,'No Trono da Caneta Eterna, a tinta escreve o fim.']
+];
+// camas: 44, 47, 55, 58 + a 5ª em 50 (Jardim)
+const V3_F2_BEDS=[44,47,50,55,58];
+function v3GenFloor2(seed){
+  const rnd=mulberry32((seed^0x9e3779b9)>>>0), pick=a=>a[Math.floor(rnd()*a.length)], rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const POT=['elixir_sangue','elixir_purificador','bandagem_esteril','tonico_vigor','vinho_antigo','opio','bomba_incendiaria','agua_benta','banquete_sagrado','carne_seca','tocha','oleo_tocha'];
+  const GEAR=['espada_claymore','lanca_abissal','armadura_placas','manto_ocultista_supremo','broche_sangue','olho_astral','amuleto_maldicoes','anel_sorte','gancho_ferro','perna_mecanica','grimorio_flamejante','escudo_ferro','martelo_juizo','maca_ferro'];
+  const rooms=V3_F2_TPL.map(t=>{ const fl=(t[4]||'').split(','); const r={ id:t[0], gx:0, gy:0, name:t[0]===60?t[1]:(t[0]+'. '+t[1]), tag:t[2], floor:t[3], exits:{}, desc:t[6],
+    enemies:[], chests:[], props:[], bed:false, _n:t[5], _fl:fl }; return r; });
+  const byId={}; rooms.forEach(r=>byId[r.id]=r);
+  const L=v3Layout(rnd,rooms,{spawnId:31,bossId:60,gateId:58}); const dist=v3Dist(rooms,31);
+  rooms.forEach(r=>{ const fl=r._fl; r.bed=fl.includes('bed')||V3_F2_BEDS.includes(r.id); if(r.id===50) r.bed=true;
+    r.traps=[]; const taken=[]; const T=()=>v3FreeTile(r,rnd,taken);
+    if(fl.includes('altar')) r.altar=true;
+    if(fl.includes('campfire')||r.id===50){ const t=T(); if(t) r.campfire={x:t[0],y:t[1]}; }
+    if(fl.includes('alchemy')){ const t=T(); if(t) r.alchemyTable={x:t[0],y:t[1]}; }
+    ['rug','shelf','tree','hanged','bell'].forEach(k=>{ if(fl.includes(k)){ const t=T(); if(t) r.props.push({type:({shelf:'bookshelf',tree:'dead_tree'})[k]||k,x:t[0],y:t[1]}); } });
+    const lvl=Math.max(16,Math.min(28,16+Math.round((dist[r.id]||0)*0.75)+rint(-1,1)));
+    const mini=fl.find(f=>f.startsWith('mini:'));
+    if(r.id===60){ r.enemies=[{type:'caneta_eterna',name:'A Caneta Eterna',level:35,x:14,y:7}]; }
+    else if(r.id===58){ r.enemies=[{type:pick(V3_MINI),name:'Guardião Corrompido',level:27,x:13,y:6,elite:true},{type:pick(V3_REG),name:'Sombra do Guardião',level:26,x:14,y:9,elite:true}]; r.enemies.forEach(e=>{ e.name=V3_NAME[e.type]||e.name; }); }
+    else if(mini){ const t=mini.slice(5); r.enemies=[{type:t,name:V3_NAME[t],level:rint(24,27),x:13,y:7,elite:true}]; if(rnd()<0.6){ const c=pick(V3_REG); r.enemies.push({type:c,name:V3_NAME[c],level:lvl,x:14,y:10,elite:rnd()<0.5}); } }
+    else if(r._n>0){ let n=r._n===2&&rnd()<0.35?1:r._n; const seenT=new Set(); r.enemies=Array.from({length:n},(_,i)=>{ let t; do{t=pick(V3_REG);}while(seenT.has(t)); seenT.add(t);
+      return {type:t,name:V3_NAME[t],level:Math.min(28,lvl+i),x:i?14:13,y:i?9:6,elite:rnd()<0.45}; }); }
+    r.enemies.forEach(e=>{ if(e.type!=='caneta_eterna'){ const tt=T(); if(tt){ e.x=tt[0]; e.y=tt[1]; } } });
+    if(r.enemies.length&&r.id!==60&&rnd()<0.5){ const t=T(); if(t) r.traps.push({x:t[0],y:t[1],triggered:false}); }
+    if(r.id!==31&&r.id!==60&&rnd()<0.75){ const t=T(); if(t){ const n=rint(2,4), loot=[]; for(let i=0;i<n;i++) loot.push(rnd()<0.25?pick(GEAR):pick(POT)); r.chests.push({x:t[0],y:t[1],loot,opened:false,trapped:rnd()<0.2}); } }
+    delete r._n; delete r._fl;
+  });
+  return {rooms,L};
+}
+function v3AssignNpcs(rnd,rooms,classIds,exclude){
+  const el=rooms.filter(r=>['stone','garden','clockwork'].includes(r.floor)&&!exclude.includes(r.id)).sort((a,b)=>(a.enemies.length-b.enemies.length)+(rnd()-0.5)*0.9);
+  classIds.forEach((cid,i)=>{ const r=el[i%el.length]; const t=v3FreeTile(r,rnd,v3Taken(r)); const c=CLASSES.find(x=>x.id===cid); if(c) c.npcSpawn={roomId:r.id,x:t?t[0]:6,y:t?t[1]:5}; });
+}
+function v3SetFloor(f,seed){
+  V3.floor=f; V3.seed=seed;
+  if(f===1){
+    if(seed==null){ ROOMS_DATA.splice(0,ROOMS_DATA.length,...JSON.parse(JSON.stringify(V3.F1_BASE))); V3.spawnId=1; }
+    else{ const g=v3GenFloor1(seed); ROOMS_DATA.splice(0,ROOMS_DATA.length,...g.rooms); V3.spawnId=g.spawnId;
+      const rnd=mulberry32(seed^0x51ed270b); const oldIds=CLASSES.filter(c=>!V3_NEW_IDS.includes(c.id)).map(c=>c.id);
+      const nw=V3_NEW_IDS.slice().sort(()=>rnd()-0.5); const f1=oldIds.concat(nw.slice(0,2)), f2=nw.slice(2);
+      v3AssignNpcs(rnd,g.rooms,f1,[20,19,g.spawnId]);
+      const g2=v3GenFloor2(seed); v3AssignNpcs(rnd,g2.rooms,f2,[60,58,31]); }
+    Object.keys(V3.TILES1).forEach(k=>{ TILES[k]=V3.TILES1[k]; });
+  }else{
+    const g2=v3GenFloor2(seed==null?1:seed); ROOMS_DATA.splice(0,ROOMS_DATA.length,...g2.rooms);
+    const T2=v3Tiles2(); Object.keys(T2).forEach(k=>{ TILES[k]=T2[k]; });
+    // NPCs de floor 2: mantém posições calculadas na geração de floor 1 (mesma seed)
+  }
+  const gs=document.getElementById('game-screen'); if(gs) gs.dataset.floor=String(f);
+}
+function v3SetCap(n){
+  MAX_PLAYER_LEVEL_FLOOR_1=n;
+  (gameState.party||[]).forEach(m=>{ if(m.level<n&&(!m.nextXp||m.nextXp<=0)){ m.xp=0; m.nextXp=getRequiredXpForNextLevel(m.level); } });
+}
+function v3BuildRuntimeRooms(spawnId){
+  return ROOMS_DATA.map(r=>({ ...r, visited:r.id===spawnId, secretOpened:false, secretWestOpened:false, secretSouthOpened:false, bellRung:false, clockSolved:false,
+    traps:(r.traps||[]).map(t=>({...t})), chests:r.chests.map(c=>({...c})), props:(r.props||[]).map(p=>({...p})),
+    enemyStates:(r.enemies||[]).map((en,idx)=>({ ...en, uid:`${r.id}_en_${idx}`, alive:true, looted:false, px:en.x*24+12, py:en.y*24+12, facingAngle:Math.PI, patrolTimer:idx*1.4, alerted:false })) }));
+}
+function v3Descend(){
+  if(gameState.floor===2) return;
+  playSfx('heartbeat'); v3SetFloor(2,gameState.runSeed); gameState.floor=2; v3SetCap(30);
+  gameState.rooms=v3BuildRuntimeRooms(31); gameState.mode='EXPLORACAO_TOP_DOWN';
+  addLog('⬇ Vocês descem a escadaria rumo às CATACUMBAS PROFUNDAS (2º Andar).','gold');
+  addLog('⭐ Limite de nível da party elevado para o Nível 30. Inimigos aqui vão do Nv. 16 ao 28.','gold');
+  gameState.party.forEach(m=>{ if(m.hp>0){ m.hp=Math.min(m.maxHp,m.hp+Math.floor(m.maxHp*0.15)); } });
+  enterRoom(31,9*24+12,7*24+12); updateHUD();
+}
+/* ---- Ganchos: início de run, vitória do 1º andar, interação, save/load ---- */
+const _v3_snd=startNewDungeon;
+startNewDungeon=function(){
+  const seed=(Math.random()*4294967296)>>>0; v3SetFloor(1,seed); MAX_PLAYER_LEVEL_FLOOR_1=15; gameState.floor=1; gameState.runSeed=seed;
+  window.V3_SPAWN_ID=V3.spawnId; _v3_snd.apply(this,arguments); window.V3_SPAWN_ID=null;
+  addLog(`🎲 Masmorra gerada aleatoriamente (seed #${seed.toString(36).toUpperCase()}). Nenhuma run é igual à outra.`,'system');
+};
+const _v3_tv=triggerVictory;
+triggerVictory=function(){
+  if(gameState.floor!==2){
+    const room=getCurrentRoom(); if(room){ room.stairsOpen=true; }
+    gameState.mode='EXPLORACAO_TOP_DOWN'; addLog('🌀 Manoel Gomes se desfaz em tinta... uma ESCADARIA DE DESCIDA se abre a leste do Trono!','gold');
+    addLog('Aproxime-se dos degraus e aperte E para descer às Catacumbas Profundas.','gold'); playSfx('heartbeat'); return;
+  }
+  gameState.mode='VICTORY'; gameState.AGUARDANDO_COIN_TOSS=false;
+  document.getElementById('end-title').textContent='A CANETA ETERNA FOI SILENCIADA';
+  document.getElementById('end-title').style.color='#d4a64a';
+  document.getElementById('end-desc').textContent='A tinta do abismo seca no Trono da Caneta Eterna. Seu grupo conquistou as Catacumbas Profundas e escreveu um novo final para a masmorra.';
+  document.getElementById('end-load-btn').style.display='none'; document.getElementById('end-overlay').classList.add('active');
+};
+const _v3_ia=interactAhead;
+interactAhead=function(){
+  if(gameState.mode==='EXPLORACAO_TOP_DOWN'&&!gameState.AGUARDANDO_COIN_TOSS){ const r=getCurrentRoom(), p=gameState.player;
+    if(r&&r.stairsOpen&&Math.hypot(p.px-420,p.py-180)<=52){ v3Descend(); return; } }
+  return _v3_ia.apply(this,arguments);
+};
+const _v3_cbs=completeBedSave;
+completeBedSave=function(){
+  const r=_v3_cbs.apply(this,arguments);
+  try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)); d.v3={floor:gameState.floor||1,seed:gameState.runSeed==null?null:gameState.runSeed,stairs:gameState.rooms.filter(x=>x.stairsOpen).map(x=>x.id)};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(d)); }catch(e){}
+  return r;
+};
+const _v3_lfbs=loadFromBedSave;
+loadFromBedSave=function(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){}
+  if(d&&d.v3&&d.v3.seed!=null){ v3SetFloor(d.v3.floor,d.v3.seed); gameState.floor=d.v3.floor; gameState.runSeed=d.v3.seed; MAX_PLAYER_LEVEL_FLOOR_1=d.v3.floor===2?30:15; }
+  else{ v3SetFloor(1,null); gameState.floor=1; gameState.runSeed=null; MAX_PLAYER_LEVEL_FLOOR_1=15; }
+  _v3_lfbs.apply(this,arguments);
+  if(d&&d.v3&&gameState.rooms) (d.v3.stairs||[]).forEach(id=>{ const r=gameState.rooms.find(x=>x.id===id); if(r) r.stairsOpen=true; });
+  v3SetCap(MAX_PLAYER_LEVEL_FLOOR_1); updateHUD();
+};
+const _v3_ucs_label=document.querySelector('.tab-btn'); // rótulo da aba de classes
+document.querySelectorAll('.tab-btn').forEach(b=>{ b.textContent=b.textContent.replace('(8)','(13)'); });
+
+</script>
+<script>
+/* =====================================================================
+   V3-C — GRÁFICOS: cenários de luta, decoração do mapa, sprites da party na arena, painel integrado
+   ===================================================================== */
+function v3Hash(a,b,c){ let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263)+Math.imul(c+13,2147483647))|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; }
+const V3_FIG={}; 
+function v3Fig(id){ if(V3_FIG[id]) return V3_FIG[id]; const art=CLASS_ART[id]||CLASS_ART.knight; try{ V3_FIG[id]=makeSprite(art,true); }catch(e){ V3_FIG[id]=document.createElement('canvas'); V3_FIG[id].width=V3_FIG[id].height=64; } return V3_FIG[id]; }
+const V3_TMP=document.createElement('canvas'); V3_TMP.width=V3_TMP.height=64; const V3_TCTX=V3_TMP.getContext('2d'); V3_TCTX.imageSmoothingEnabled=false;
+function v3Ell(c,x,y,rx,ry,col){ c.fillStyle=col; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); }
+
+/* ---------- Paletas e cenário de batalha (pixel art sólida) ---------- */
+function v3Pal(biome,f2,boss){
+  let P=f2?{w:['#33545e','#26424b','#1a303a'],m:'#0b1a20',f:['#21373d','#182a30'],g:'#50e0c0',rim:'#4a7a86',cloth:'#1f5a52'}
+          :{w:['#4a4456','#38333f','#27232d'],m:'#16131b',f:['#2f2a36','#25212c'],g:'#e8a050',rim:'#6a6478',cloth:'#7a2222'};
+  if(biome==='blood') P=Object.assign({},P,{w:f2?P.w:['#4a2a30','#381f25','#27151a'],f:['#3a1a20','#2a1217'],g:'#ff5a4a'});
+  if(biome==='throne') P=Object.assign({},P,{w:['#5a2028','#431820','#2e1016'],m:'#1a0608',f:['#3a1a1e','#2a1216'],g:'#ffc060',cloth:'#8a1c28'});
+  if(biome==='garden') P=Object.assign({},P,{w:['#3a4a38','#2c3a2b','#1e2a1f'],g:'#c0e070'});
+  if(biome==='clockwork') P=Object.assign({},P,{w:['#54463a','#3f342b','#2c241e'],g:'#e8b060'});
+  if(biome==='water') P=Object.assign({},P,{f:f2?['#1a3a44','#122a33']:['#243a44','#1b2c35'],g:'#80d0e8'});
+  if(biome==='narrow') P=Object.assign({},P,{w:P.w.map(c=>shade(c,-0.2))});
+  if(boss&&biome!=='throne') P=Object.assign({},P,{g:'#ff4a5a'});
+  return P;
+}
+function v3MakeBackdrop(room,boss){
+  const biome=room?room.floor:'stone', f2=V3.floor===2, P=v3Pal(biome,f2,boss), seed=(room?room.id:1);
+  const cv=document.createElement('canvas'); cv.width=480; cv.height=360; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false; const D=mkD(g);
+  const out={canvas:cv,torches:[{x:58,y:118},{x:422,y:118},{x:240,y:96}],puddles:[]};
+  // parede em bandas + fiadas de pedra
+  D.r(0,0,480,80,P.w[2]); D.r(0,80,480,90,P.w[1]); D.r(0,170,480,82,P.w[0]);
+  for(let row=0,y=0;y<250;row++,y+=20){ D.r(0,y,480,1,P.m); for(let x=(row%2)*20;x<480;x+=40) D.r(x,y,1,20,P.m); }
+  for(let i=0;i<46;i++){ const x=Math.floor(v3Hash(seed,i,1)*470), y=Math.floor(v3Hash(seed,i,2)*230); D.r(x,y,8,3,shade(P.w[1],v3Hash(seed,i,3)<.5?.08:-.12)); }
+  if(biome==='abyss'){ D.r(96,16,288,236,'#0a0612'); D.r(96,16,288,3,'#3a2a5a'); [['#12091f',150],['#1a0c2e',190],['#220f3a',220]].forEach(b=>D.r(96,b[1],288,252-b[1],b[0]));
+    for(let i=0;i<7;i++){ D.e(120+i*40,60+((i*37)%110),6+(i%3)*3,4+(i%2)*3,'#3a2f50'); } }
+  if(biome==='clockwork'){ [[110,110,46],[250,90,62],[390,130,40]].forEach(a=>{ D.disc(a[0],a[1],a[2],'#6a5238'); D.disc(a[0],a[1],a[2]-8,'#4a3826'); D.disc(a[0],a[1],8,'#8a6a40');
+      for(let k=0;k<12;k++){ const an=k*Math.PI/6; D.ln(a[0]+Math.cos(an)*(a[2]-8),a[1]+Math.sin(an)*(a[2]-8),a[0]+Math.cos(an)*a[2],a[1]+Math.sin(an)*a[2],'#8a6a40',4); D.ln(a[0],a[1],a[0]+Math.cos(an)*(a[2]-10),a[1]+Math.sin(an)*(a[2]-10),'#2c241e',2); } }); }
+  // arcos góticos com vitrais quebrados
+  const cols=['#a82a2a','#2a4aa8','#c8962e','#2a8a5a','#7a2aa8'];
+  [100,240,380].forEach((cx,ai)=>{ if(biome==='abyss'&&ai===1) return; const top=34,w=84,h=216,hw=w/2;
+    D.poly([[cx-hw,top+h],[cx-hw,top+h*.35],[cx-hw*.7,top+h*.14],[cx,top],[cx+hw*.7,top+h*.14],[cx+hw,top+h*.35],[cx+hw,top+h]],shade(P.w[2],-0.35));
+    [[cx-hw,top+h,cx-hw,top+h*.35],[cx-hw,top+h*.35,cx,top],[cx,top,cx+hw,top+h*.35],[cx+hw,top+h*.35,cx+hw,top+h]].forEach(l=>D.ln(l[0],l[1],l[2],l[3],P.rim,3));
+    for(let r=0;r<6;r++)for(let c2=0;c2<4;c2++){ const x=cx-hw+12+c2*15, y=top+40+r*16; if(y>top+130) continue; const hh=v3Hash(seed,ai*30+r,c2);
+      if(hh<0.28){ D.r(x,y,13,14,'#07060a'); continue; } D.r(x,y,13,14,cols[Math.floor(hh*5)%5]); D.r(x,y,13,2,shade(cols[Math.floor(hh*5)%5],.3)); }
+    for(let c2=0;c2<5;c2++) D.r(cx-hw+11+c2*15,top+38,2,98,'#0b0910'); for(let r=0;r<7;r++) D.r(cx-hw+11,top+38+r*16,62,2,'#0b0910'); });
+  // brilho dramático atrás dos combatentes (bandas sólidas)
+  const gl=P.g; [[200,120,.05],[150,95,.06],[105,70,.07],[62,46,.08]].forEach(b=>{ g.globalAlpha=b[2]; v3Ell(g,335,170,b[0],b[1],gl); }); g.globalAlpha=1;
+  if(biome==='water'){ D.r(0,214,480,38,f2?'#1a4a5a':'#2c5a6a'); D.r(0,214,480,2,'#9ad8ea'); }
+  if(biome==='blood'){ for(let i=0;i<14;i++){ const x=20+i*34; D.r(x,60,3,120+Math.floor(v3Hash(seed,i,9)*70),'#7a1018'); D.e(x+1,180+Math.floor(v3Hash(seed,i,9)*70),3,3,'#7a1018'); } }
+  if(biome==='garden'){ for(let i=0;i<10;i++){ const x=10+i*50; D.ln(x,0,x+((i%2)?14:-12),90+(i*17)%80,'#2a5a30',3); D.ln(x+((i%2)?14:-12),90+(i*17)%80,x+4,150+(i*11)%60,'#3a7a40',2); D.e(x+4,150+(i*11)%60,4,3,'#4e8a3a'); } }
+  if(f2){ for(let i=0;i<7;i++){ D.ln(10+i*70,0,10+i*70,60,'#52707a',5); D.r(4+i*70,56,13,5,'#3a525a'); D.p(10+i*70,30,'#50e0c0'); } D.r(0,18,480,6,'#3a525a'); D.r(0,19,480,1,'#6a98a4'); for(let x=8;x<480;x+=40) D.r(x,19,2,2,'#9ad8e8'); }
+  if(biome==='throne'){ [[40,'#8a1c28'],[392,'#8a1c28']].forEach(d=>{ D.poly([[d[0],0],[d[0]+48,0],[d[0]+40,200],[d[0]+24,170],[d[0]+8,210]],d[1]); D.r(d[0],0,48,5,'#c8962e'); D.r(d[0]+6,6,4,180,shade(d[1],.2)); D.r(d[0]+32,6,4,170,shade(d[1],-.3)); }); }
+  // pilares com correntes
+  [[0,'L'],[448,'R']].forEach(p=>{ const x=p[0]; D.b(x,0,32,252,shade(P.w[0],.1)); D.b(x-2,0,36,14,shade(P.w[0],.25)); D.b(x-2,232,36,20,shade(P.w[0],.2));
+    for(let k=0;k<12;k++){ D.e(x+(k%2?10:20),20+k*11,3,5,'#7a8290'); } D.e(x+15,152,6,3,'#9aa1ac'); D.r(x+13,155,4,10,'#7a8290'); });
+  // tochas na parede (suportes; fogo é animado)
+  out.torches.forEach(t=>{ D.b(t.x-3,t.y+4,6,22,'#4a4048'); D.b(t.x-8,t.y+2,16,5,'#6a6270'); });
+  // piso em perspectiva
+  const rows=[250,262,277,296,322,360], tw=[30,38,50,68,96];
+  for(let r=0;r<5;r++){ const y0=rows[r],y1=rows[r+1]; D.r(0,y0,480,y1-y0,P.f[r%2]);
+    for(let x=-((r*17)%tw[r]);x<480;x+=tw[r]){ D.r(x,y0,1,y1-y0,P.m); if(((x/tw[r])|0)%2===0) D.r(x+1,y0+1,tw[r]-2,y1-y0-2,shade(P.f[r%2],.05)); } D.r(0,y0,480,1,P.m); }
+  D.r(0,250,480,2,shade(P.w[0],.25));
+  // tapete carmesim rasgado
+  D.poly([[150,360],[330,360],[290,252],[190,252]],P.cloth); D.poly([[165,360],[315,360],[280,252],[200,252]],shade(P.cloth,.15));
+  D.ln(150,360,190,252,'#c8962e',2); D.ln(330,360,290,252,'#c8962e',2);
+  for(let i=0;i<9;i++){ const yy=256+i*12, x0=190-(i*4.4)+((i%2)*3); D.poly([[x0,yy],[x0+8,yy+5],[x0-1,yy+9]],P.f[1]); const x1=290+(i*4.4)-((i%2)*3); D.poly([[x1,yy+4],[x1-9,yy+8],[x1+1,yy+12]],P.f[1]); }
+  // poças reflexivas
+  const pud=biome==='water'?[[110,300,52,9],[260,276,40,6],[390,318,60,10],[60,340,40,7]]:[[120,300,42,7],[300,284,34,5],[400,330,48,8]];
+  pud.forEach(p=>{ g.globalAlpha=.55; v3Ell(g,p[0],p[1],p[2],p[3],f2?'#2a5a6a':'#3a4a66'); g.globalAlpha=.4; v3Ell(g,p[0]-6,p[1]-1,p[2]*.6,p[3]*.5,'#a8c0e8'); g.globalAlpha=1; out.puddles.push({x:p[0],y:p[1],rx:p[2],ry:p[3]}); });
+  if(biome==='blood'){ g.globalAlpha=.85; v3Ell(g,240,335,130,16,'#6a1018'); g.globalAlpha=.5; v3Ell(g,220,332,70,7,'#c43a3a'); g.globalAlpha=1; }
+  // feixes de luz dos vitrais
+  [[100,'#e8c060'],[380,'#6a8ae8']].forEach(s=>{ g.globalAlpha=.08; D.poly([[s[0]-24,110],[s[0]+24,110],[s[0]+70,330],[s[0]-70,330]],s[1]); g.globalAlpha=1; });
+  // vinheta
+  [[0,.45,30],[30,.3,30],[60,.15,40]].forEach(v=>{ g.globalAlpha=v[1]; g.fillStyle='#000'; g.fillRect(v[0],0,v[2],360); g.fillRect(480-v[0]-v[2],0,v[2],360); }); g.globalAlpha=.35; g.fillStyle='#000'; g.fillRect(0,0,480,18); g.globalAlpha=1;
+  return out;
+}
+const V3_BG={};
+function v3Backdrop(room,boss){ const k=V3.floor+':'+(room?room.floor:'s')+':'+(room?room.id:0)+':'+(boss?1:0); return V3_BG[k]||(V3_BG[k]=v3MakeBackdrop(room,boss)); }
+
+/* ---------- Sprites da party na arena ---------- */
+function v3DrawPartyMember(m,idx,fx,fy,isTurn,t,curve){
+  const S=96, dead=m.hp<=0, low=!dead&&m.hp<m.maxHp*0.3, st=m.statuses||{}, fig=v3Fig(m.classId);
+  const bob=dead?0:Math.round(Math.sin(t*3+idx)*1.5);
+  if(isTurn&&!dead){ const pul=0.55+0.45*Math.sin(t*6); ctx.save(); ctx.globalAlpha=0.35+0.3*pul; v3Ell(ctx,fx,fy+1,36,9,'#e0b048'); ctx.globalAlpha=1; ctx.strokeStyle='#ffd878'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(fx,fy+1,32+pul*3,7+pul,0,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#ffd878'; ctx.beginPath(); ctx.moveTo(fx-6,fy-S-14+Math.round(pul*3)); ctx.lineTo(fx+6,fy-S-14+Math.round(pul*3)); ctx.lineTo(fx,fy-S-4+Math.round(pul*3)); ctx.fill(); ctx.restore(); }
+  else v3Ell(ctx,fx,fy+1,30,7,'rgba(0,0,0,0.6)');
+  if(dead){ v3Ell(ctx,fx,fy,34,8,'#5a0e10'); ctx.save(); ctx.globalAlpha=0.7; ctx.translate(fx+10,fy-4); ctx.rotate(Math.PI/2); ctx.drawImage(fig,-S/2,-S+16,S,S); ctx.restore(); return; }
+  ctx.save();
+  let jx=0; if(st.panic>0) jx=Math.round(Math.sin(t*70)*1.5);
+  ctx.translate(fx+jx,fy+bob);
+  const legsHurt=m.legs<2&&!m.prostheticLeg; let rot=(low?0.06:0)+(legsHurt?0.1:0)+curve*0.14;
+  ctx.rotate(rot); if(low) ctx.scale(1,0.94);
+  if(st.cursed>0){ ctx.globalAlpha=0.3; v3Ell(ctx,0,-S*0.5,40,52,'#8a3acc'); ctx.globalAlpha=1; }
+  ctx.drawImage(fig,-S/2,-S,S,S);
+  if(m.flashTimer>0){ V3_TCTX.clearRect(0,0,64,64); V3_TCTX.globalCompositeOperation='source-over'; V3_TCTX.drawImage(fig,0,0); V3_TCTX.globalCompositeOperation='source-atop';
+    V3_TCTX.fillStyle=m.flashTimer%2===0?'#ffffff':'#d02020'; V3_TCTX.fillRect(0,0,64,64); V3_TCTX.globalCompositeOperation='source-over';
+    ctx.globalAlpha=0.7; ctx.drawImage(V3_TMP,-S/2,-S,S,S); ctx.globalAlpha=1; m.flashTimer--; }
+  if(low){ ctx.globalAlpha=0.22; ctx.fillStyle='#300000'; ctx.fillRect(-S/2+14,-S+12,S-28,S-14); ctx.globalAlpha=1; }
+  if(m.arms<2&&!m.prostheticArm){ ctx.fillStyle='#cfc6b4'; ctx.fillRect(-S/2+28,-S+40,10,8); ctx.fillStyle='#a01818'; ctx.fillRect(-S/2+28,-S+46,10,4); }
+  if(m.prostheticArm){ ctx.fillStyle='#b58d3d'; ctx.fillRect(-S/2+28,-S+40,10,10); }
+  ctx.restore();
+  if(st.bleed>0||low){ for(let k=0;k<3;k++){ const yy=fy-S*0.55+((t*45+k*13)%38); ctx.fillStyle='#b01818'; ctx.fillRect(fx-10+k*9+jx,yy,2,3); } }
+  if(st.burn>0){ for(let k=0;k<4;k++){ ctx.fillStyle=k%2?'#ffd34a':'#e8731a'; ctx.fillRect(fx-14+k*8,fy-S*0.7-Math.round(Math.abs(Math.sin(t*12+k))*8),4,5); } }
+  if(st.panic>0){ ctx.fillStyle='#c8a0ff'; ctx.font='bold 18px VT323, monospace'; ctx.textAlign='center'; ctx.fillText('?!',fx+14+Math.round(Math.sin(t*9)*2),fy-S-4); }
+  if(m.recoilX<0) m.recoilX=Math.min(0,m.recoilX+1.2);
+}
+const V3_PARTY_FEET=[{x:176,y:296},{x:116,y:272},{x:116,y:332},{x:56,y:300}];
+function v3PartyCenter(i){ const f=V3_PARTY_FEET[i]||V3_PARTY_FEET[0]; return {x:f.x,y:f.y-48}; }
+
+drawCombatScene = function(t){
+  const c=gameState.combat; if(!c) return;
+  let anim=gameState.combatAnim, pIdx=-1, pOff=0, eIdx=-1, eOff=0, curve=0;
+  if(anim){ anim.progress+=0.065; const p=anim.progress; const lc=p<0.45?(p/0.45):Math.max(0,1-(p-0.45)/0.55); curve=lc;
+    if(anim.attackerType==='party'){ pIdx=anim.attackerIdx; pOff=Math.round(lc*95); } else { eIdx=anim.attackerIdx; eOff=-Math.round(lc*95); }
+    if(p>=0.45&&!anim.impactFired){ anim.impactFired=true; if(anim.onImpact) anim.onImpact(); }
+    if(p>=1.0){ gameState.combatAnim=null; anim=null; } }
+  const boss=c.enemies.some(e=>e.isBoss), bd=v3Backdrop(getCurrentRoom(),boss);
+  ctx.drawImage(bd.canvas,0,0);
+  // tochas animadas + reflexos nas poças
+  bd.torches.forEach((tc,i)=>{ const fl=Math.round(Math.sin(t*14+i*2)*3), fl2=Math.round(Math.cos(t*11+i)*2);
+    ctx.globalAlpha=0.13; v3Ell(ctx,tc.x,tc.y,46,56,boss?'#ff4a5a':(V3.floor===2?'#50e0c0':'#ffa040')); ctx.globalAlpha=1;
+    ctx.fillStyle=boss?'#b82038':(V3.floor===2?'#1f9a88':'#e8731a'); ctx.fillRect(tc.x-5,tc.y-14-fl,10,18+fl);
+    ctx.fillStyle=boss?'#ff6a7a':(V3.floor===2?'#7af0d8':'#ffb040'); ctx.fillRect(tc.x-3,tc.y-9-fl2,6,12+fl2);
+    ctx.fillStyle='#fff2c0'; ctx.fillRect(tc.x-1,tc.y-4,2,6); });
+  bd.puddles.forEach((p,i)=>{ ctx.globalAlpha=0.5; ctx.fillStyle=V3.floor===2?'#7af0d8':'#ffb040'; ctx.fillRect(p.x-2+Math.round(Math.sin(t*5+i)*3),p.y-1,4+Math.round(Math.abs(Math.sin(t*8+i))*3),2); ctx.globalAlpha=1; });
+  // party
+  const order=gameState.party.map((m,i)=>i).sort((a,b)=>V3_PARTY_FEET[a].y-V3_PARTY_FEET[b].y);
+  order.forEach(idx=>{ const m=gameState.party[idx], f=V3_PARTY_FEET[idx]||V3_PARTY_FEET[0];
+    v3DrawPartyMember(m,idx,f.x+(idx===pIdx?pOff:0)+Math.round(m.recoilX||0),f.y,c.activePartyIdx===idx,t,idx===pIdx?curve:0); });
+  // inimigos
+  const slots=c.enemies.length>1?[{x:300,y:150},{x:382,y:182}]:[{x:335,y:160}];
+  c.enemies.forEach((en,idx)=>{ const slot=slots[idx]||{x:335,y:160}; const breath=en.hp>0?Math.round(Math.sin(t*2.8+idx)*2):0;
+    if(en.recoilX>0) en.recoilX=Math.max(0,en.recoilX-1.2); const lunge=(idx===eIdx)?eOff:0; const cx=slot.x+lunge+Math.round(en.recoilX), cy=slot.y+breath;
+    ctx.fillStyle='rgba(0,0,0,0.8)'; ctx.fillRect(cx-52,256,104,16);
+    if(en.hp<=0){ drawCelBlock(ctx,cx-28,244,56,16,'#7a1919','#4f0e0e','#260505'); return; }
+    if(idx===c.selectedEnemyIdx&&c.enemies.length>1){ ctx.fillStyle='#e0b048'; ctx.fillRect(cx-26,260,52,3); }
+    drawCustomEnemySprite(en,cx,cy,t);
+    if(en.flashTimer>0){ ctx.fillStyle=en.flashTimer%2===0?'rgba(255,255,255,0.45)':'rgba(210,30,30,0.45)'; ctx.fillRect(cx-65,cy-65,130,165); en.flashTimer--; } });
+  if(anim&&anim.progress>=0.30&&anim.progress<=0.78){ ctx.save();
+    if(anim.attackerType==='party'){ const te=c.enemies[anim.targetIdx]||getActiveCombatEnemy(); const tc=(te&&te.limbCoords[anim.targetLimb])||{x:335,y:160};
+      if(anim.style==='slash'){ ctx.strokeStyle=anim.color; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tc.x-24,tc.y-20); ctx.lineTo(tc.x+24,tc.y+20); ctx.stroke(); }
+      else if(anim.style==='magic'){ drawCelBlock(ctx,tc.x-14,tc.y-14,28,28,'#fff099','#ff6b35','#a81c1c','#2b0505'); }
+      else if(anim.style==='ranged'){ const sc=v3PartyCenter(anim.attackerIdx); ctx.fillStyle='#f5e6c8'; ctx.fillRect(sc.x+30,tc.y-1,tc.x-sc.x-30,3); } }
+    else{ const pp=v3PartyCenter(anim.targetIdx); ctx.strokeStyle='#ff3838'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(pp.x+22,pp.y-26); ctx.lineTo(pp.x-22,pp.y+26); ctx.stroke(); }
+    ctx.restore(); }
+  const tele=c.enemies.find(e=>e.hp>0&&e.telegraphingSpecial), mark=c.enemies.find(e=>e.hp>0&&e.markedTargetIdx>=0);
+  if(tele){ drawCelBlock(ctx,70,10,340,24,'#b82828','#6e1212','#380707','#080303'); ctx.fillStyle='#ffe6e6'; ctx.font='15px VT323, monospace'; ctx.textAlign='center'; ctx.fillText(`⚠ ${tele.name.toUpperCase()}: ${tele.telegraphingSpecial.name.toUpperCase()}`,240,26); }
+  else if(mark){ const nm=(gameState.party[mark.markedTargetIdx]||gameState.player).shortName.toUpperCase(); drawCelBlock(ctx,50,10,380,24,'#1b3b82','#0e204a','#071129','#080303'); ctx.fillStyle='#dbeafe'; ctx.font='15px VT323, monospace'; ctx.textAlign='center'; ctx.fillText(`🔵 ALVO MARCADO (${nm}): OLHAR DA CANETA!`,240,26); }
+  if(gameState.hitFlash>0){ ctx.fillStyle=`rgba(180, 20, 20, ${gameState.hitFlash*0.035})`; ctx.fillRect(0,0,480,360); gameState.hitFlash--; }
+};
+
+/* ---------- Chefe supremo e inimigos corrompidos ---------- */
+function v3DrawPen(en,cx,cy,t){
+  en.limbCoords={ head:{x:cx,y:cy-62}, torso:{x:cx,y:cy+8}, rightArm:{x:cx-48,y:cy+14}, leftArm:{x:cx+48,y:cy+14}, legs:{x:cx,y:cy+66} };
+  const D=mkD(ctx), fl=Math.sin(t*3);
+  ctx.globalAlpha=0.18; v3Ell(ctx,cx,cy,70,84,'#3a6aff'); ctx.globalAlpha=1;
+  for(let k=0;k<2;k++){ const s=k?1:-1; for(let i=0;i<6;i++){ const x=cx+s*(18+i*7), y=cy+10+Math.sin(t*4+i*0.7+k)*10+i*3; D.e(Math.round(x),Math.round(y),5-Math.floor(i/2),4,'#16206a'); } D.e(cx+s*62,Math.round(cy+30+Math.sin(t*4+k)*10),5,5,'#3a4ad0'); }
+  D.e(cx,cy+68,38,9,'#0a1048'); D.e(cx,cy+66,28,6,'#1a2a8a');
+  D.b(cx-16,cy-52,32,100,'#2a3aa8'); D.r(cx-14,cy-50,5,96,'#5a70e8'); D.r(cx+9,cy-50,5,96,'#141c68');
+  D.b(cx-18,cy-74,36,26,'#101a58'); D.r(cx-14,cy-70,28,3,'#c8962e'); D.poly([[cx-14,cy-72],[cx+14,cy-72],[cx+9,cy-86],[cx-9,cy-86]],'#c8962e');
+  D.poly([[cx-14,cy+48],[cx+14,cy+48],[cx,cy+80]],'#cfd5dc'); D.ln(cx,cy+52,cx,cy+78,'#0b0e30');
+  D.e(cx,cy-10,11,9,'#e8e0f8'); D.e(cx,cy-10+Math.round(fl*1.5),5,6,'#ff2a4a'); D.r(cx-1,cy-14,2,9,'#05040a');
+  for(let i=0;i<5;i++){ const rx=cx+Math.cos(t*1.2+i*1.26)*62, ry=cy-20+Math.sin(t*1.2+i*1.26)*40; D.r(Math.round(rx),Math.round(ry),3,3,'#7ad0ff'); }
+  Object.keys(en.limbs).forEach(lk=>{ if(en.limbs[lk].severed&&en.limbCoords[lk]){ const lc=en.limbCoords[lk]; drawCelBlock(ctx,lc.x-10,lc.y-6,20,12,'#a82222','#6e1212','#2b0505'); } });
+}
+const _v3_dces=drawCustomEnemySprite;
+drawCustomEnemySprite=function(en,cx,cy,t){
+  if(en.spriteId==='caneta_eterna'&&!ENEMY_PROCESSED_SPRITES.caneta_eterna){ v3DrawPen(en,cx,cy,t); return; }
+  if(en.enemyState&&en.enemyState.elite){ ctx.save(); ctx.globalAlpha=0.22; v3Ell(ctx,cx,cy+20,56,76,'#ff2a4a'); ctx.globalAlpha=1;
+    try{ ctx.filter='hue-rotate(150deg) saturate(1.5) brightness(0.9)'; }catch(e){}
+    _v3_dces(en,cx,cy,t); ctx.filter='none'; ctx.restore(); return; }
+  return _v3_dces(en,cx,cy,t);
+};
+
+/* ---------- Decoração arquitetônica do mapa top-down (pré-renderizada por sala) ---------- */
+const V3_DECOR={};
+function v3BuildDecor(room){
+  const cv=document.createElement('canvas'); cv.width=480; cv.height=360; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false; const D=mkD(g);
+  const grid=room.tileGrid, f2=V3.floor===2, P=v3Pal(room.floor,f2,false), id=room.id, T=24;
+  const solid=(x,y)=>y<0||y>14||x<0||x>19||grid[y][x]==='wall'||grid[y][x]==='cracked_wall';
+  const walk=ty=>['floor','garden','clockwork','throne'].includes(ty);
+  const occ=[]; (room.chests||[]).forEach(c=>occ.push([c.x,c.y])); (room.props||[]).forEach(p=>occ.push([p.x,p.y])); if(room.campfire)occ.push([room.campfire.x,room.campfire.y]); if(room.alchemyTable)occ.push([room.alchemyTable.x,room.alchemyTable.y]);
+  const busy=(x,y)=>occ.some(o=>Math.abs(o[0]-x)<=1&&Math.abs(o[1]-y)<=1);
+  for(let y=0;y<15;y++)for(let x=0;x<20;x++){ const ty=grid[y][x], px=x*T, py=y*T;
+    if(ty==='wall'){
+      if(y<14&&!solid(x,y+1)){ D.r(px,py,T,2,'rgba(255,255,255,.14)'); D.r(px+2,py+6,9,5,'rgba(255,255,255,.07)'); D.r(px+13,py+6,9,5,'rgba(0,0,0,.2)'); D.r(px,py+15,T,2,'rgba(0,0,0,.35)'); D.r(px+5,py+17,10,5,'rgba(255,255,255,.06)');
+        D.r(px,py+T,T,8,'rgba(0,0,0,.42)'); D.r(px,py+T+8,T,5,'rgba(0,0,0,.2)'); }
+      if(f2&&v3Hash(id,x,y)<0.3){ D.r(px+10,py+3,2,18,'#52707a'); D.p(px+10,py+10,'#50e0c0'); }
+    }else if(walk(ty)){ const h=v3Hash(id,x,y);
+      if(solid(x-1,y)){ D.r(px,py,4,T,'rgba(0,0,0,.42)'); D.r(px+4,py,3,T,'rgba(0,0,0,.2)'); }
+      if(solid(x+1,y)){ D.r(px+T-4,py,4,T,'rgba(0,0,0,.42)'); D.r(px+T-7,py,3,T,'rgba(0,0,0,.2)'); }
+      if(y>0&&solid(x,y-1)&&solid(x-1,y)) D.r(px,py,10,10,'rgba(0,0,0,.3)');
+      if(busy(x,y)) continue;
+      if(h<0.08){ let cx2=px+6+Math.floor(h*100)%10, cy2=py+4; for(let k=0;k<5;k++){ const nx=cx2+(Math.floor(v3Hash(id,x*k,y)*7)-2), ny=cy2+3; D.ln(cx2,cy2,nx,ny,'rgba(0,0,0,.55)'); cx2=nx; cy2=ny; } }
+      else if(h<0.12){ D.e(px+8,py+12,3,2,'#cfc7b4'); D.r(px+7,py+14,1,1,'#17141a'); D.r(px+9,py+14,1,1,'#17141a'); D.ln(px+13,py+8,px+20,py+16,'#bfb6a2'); D.ln(px+14,py+16,px+19,py+9,'#bfb6a2'); }
+      else if(h<0.16){ g.globalAlpha=.55; v3Ell(g,px+12,py+13,6+Math.floor(h*50)%3,4,room.floor==='garden'?'#2e5a2a':'#701018'); g.globalAlpha=1; }
+      else if(y===1&&h<0.3&&x>2&&x<17&&!(x===9||x===10)){ D.r(px+11,py+8,2,13,'#6a5a3a'); D.r(px+8,py+20,8,3,'#4a3e28'); D.r(px+6,py+8,12,1,'#6a5a3a'); [6,11,16].forEach(o=>{ D.r(px+o,py+4,2,4,'#cfc7b4'); D.p(px+o,py+3,'#2a2420'); }); }
+    }
+    if(y===0&&ty==='wall'&&[3,6,13,16].includes(x)&&v3Hash(id,x,99)<0.75&&!solid(x,1)){ const col=[P.cloth,'#2a3a6a','#4a2a58'][Math.floor(v3Hash(id,x,5)*3)];
+      D.r(px+2,py+2,20,2,'#c8962e'); D.poly([[px+4,py+4],[px+20,py+4],[px+20,py+24],[px+12,py+20],[px+4,py+24]],col); D.r(px+10,py+8,4,6,shade(col,.3)); D.r(px+4,py+4,2,18,shade(col,-.3)); D.p(px+16,py+24,col); }
+  }
+  return cv;
+}
+window.v3DrawRoomDecor=function(room,t){
+  if(!room||!room.tileGrid) return;
+  const key=room.id+':'+V3.floor+':'+[room.secretOpened,room.secretWestOpened,room.secretSouthOpened].join('');
+  if(room._decorKey!==key){ room._decorKey=key; room._decor=v3BuildDecor(room); }
+  ctx.drawImage(room._decor,0,0);
+  if(room.stairsOpen){ const x=16*24, y=5*24; ctx.fillStyle='#05040a'; ctx.fillRect(x,y,72,96);
+    for(let i=0;i<7;i++){ const w=68-i*8, yy=y+4+i*13; drawCelBlock(ctx,x+2+i*4,yy,w,12,shade('#5a5666',-i*0.08),shade('#3a3644',-i*0.08),'#17141c','#08060a'); }
+    const pul=0.5+0.5*Math.sin(t*4); ctx.globalAlpha=0.25+0.25*pul; v3Ell(ctx,x+36,y+48,44,56,'#e0b048'); ctx.globalAlpha=1;
+    ctx.fillStyle='#ffd878'; ctx.font='16px VT323, monospace'; ctx.textAlign='center'; ctx.fillText('▼ DESCER [E] ▼',x+36,y-6+Math.round(pul*2)); }
+};
+
+/* ---------- Painel de ações integrado embaixo do combate ---------- */
+(function(){
+  const cp=document.getElementById('combat-panel'); if(!cp||document.getElementById('cp-left')) return;
+  const left=document.createElement('div'); left.id='cp-left'; while(cp.firstChild) left.appendChild(cp.firstChild);
+  const title=document.createElement('div'); title.className='cp-title cinzel'; title.innerHTML='⚔ COMANDOS DE COMBATE <span>Atacar · Habilidades · Conversar · Itens · Fugir</span>'; left.insertBefore(title,left.firstChild);
+  cp.appendChild(left); const lw=document.createElement('div'); lw.id='cp-log'; cp.appendChild(lw);
+  const log=document.getElementById('game-log'), home=log?log.parentNode:null, ex=document.getElementById('explore-panel');
+  setInterval(()=>{ const gs=document.getElementById('game-screen'); if(!gs||!log) return;
+    const inC=gs.classList.contains('active')&&gameState.mode==='COMBATE_TURNO'; gs.classList.toggle('combat-mode',inC);
+    if(inC&&log.parentNode!==lw){ lw.appendChild(log); log.scrollTop=log.scrollHeight; } else if(!inC&&log.parentNode===lw&&home){ home.insertBefore(log,ex); } },100);
+})();
 initCreationUI();
 
 </script>
