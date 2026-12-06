@@ -7788,6 +7788,31 @@ function cornerCanvas(n) {
     for (let i = 0; i < 7; i++) { P(i, 0, B); P(0, i, B); }
     P(2, 2, G); P(3, 3, B);
   }
+  return c;
+}
+
+function flipURL(c, fx, fy) {
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  const g = o.getContext('2d');
+  g.translate(fx ? c.width : 0, fy ? c.height : 0);
+  g.scale(fx ? -1 : 1, fy ? -1 : 1);
+  g.drawImage(c, 0, 0);
+  return 'url(' + o.toDataURL() + ')';
+}
+
+function installOrnaments() {
+  const st = document.documentElement.style;
+  [16, 8].forEach(n => {
+    const c = cornerCanvas(n);
+    st.setProperty('--o' + n + '-tl', flipURL(c, 0, 0));
+    st.setProperty('--o' + n + '-tr', flipURL(c, 1, 0));
+    st.setProperty('--o' + n + '-bl', flipURL(c, 0, 1));
+    st.setProperty('--o' + n + '-br', flipURL(c, 1, 1));
+  });
+}
+
 const CLASS_CARD_THEMES = {
   knight:           { top: '#25171a', bot: '#120b0d', border: '#6e3a3e', hi: '#c95b63', glow: 'rgba(185, 58, 68, 0.42)' },
   occultist:        { top: '#22152b', bot: '#100a14', border: '#613c7a', hi: '#b16ce0', glow: 'rgba(155, 78, 212, 0.42)' },
