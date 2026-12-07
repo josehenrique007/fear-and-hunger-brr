@@ -1071,7 +1071,30 @@
         min-height: 38px;
       }
     }
-  </style>
+  
+/* ===== v8: cartões de classe temáticos ===== */
+.choice-card[data-cls] { position: relative; border-left: 4px solid rgb(var(--car)); overflow: hidden; }
+.choice-card[data-cls]::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(135deg, rgba(var(--car), .26) 0%, rgba(var(--cbr), .10) 55%, rgba(13,11,12,0) 92%), radial-gradient(circle at 100% 100%, rgba(var(--cbr), .20), rgba(13,11,12,0) 60%); }
+.choice-card[data-cls] > * { position: relative; z-index: 1; }
+.choice-card[data-cls] .choice-title { color: var(--ct); text-shadow: 0 1px 0 #000; }
+.choice-card[data-cls] .badge { border-color: rgb(var(--car)); color: var(--ct); background: rgba(var(--car), .16); }
+.choice-card[data-cls]:hover { border-color: rgb(var(--cbr)); background-color: #1b1618; box-shadow: 0 0 10px rgba(var(--car), .35); }
+.choice-card[data-cls].selected { border-color: rgb(var(--car)); background-color: #1b1618; box-shadow: inset 0 0 0 2px #0d0b0c, inset 0 0 0 3px rgb(var(--car)), inset 0 0 20px rgba(var(--car), .45), 0 0 14px rgba(var(--car), .5); }
+.choice-card[data-cls].selected::after { content: '✦ ESCOLHIDO'; position: absolute; top: 4px; right: 6px; z-index: 2; font-size: 12px; letter-spacing: 1px; padding: 0 6px; color: #0d0b0c; background: rgb(var(--car)); border: 1px solid rgb(var(--cbr)); }
+.choice-card[data-cls="knight"] { --car: 192,58,58; --cbr: 96,100,112; --ct: #f0a8a0; }
+.choice-card[data-cls="occultist"] { --car: 138,74,208; --cbr: 192,64,160; --ct: #d8b4ff; }
+.choice-card[data-cls="flagellant"] { --car: 176,42,42; --cbr: 184,104,58; --ct: #f2b294; }
+.choice-card[data-cls="witchhunter"] { --car: 74,106,176; --cbr: 138,160,184; --ct: #b8ccf0; }
+.choice-card[data-cls="plaguedoctor"] { --car: 106,138,58; --cbr: 212,154,48; --ct: #d8e496; }
+.choice-card[data-cls="mutilated"] { --car: 154,90,42; --cbr: 176,131,58; --ct: #ecc494; }
+.choice-card[data-cls="nun"] { --car: 58,90,154; --cbr: 216,196,138; --ct: #dde0ea; }
+.choice-card[data-cls="graverobber"] { --car: 47,138,90; --cbr: 122,90,58; --ct: #aae2ba; }
+.choice-card[data-cls="blind_inquisitor"] { --car: 138,26,58; --cbr: 200,162,74; --ct: #ecca7c; }
+.choice-card[data-cls="blood_widow"] { --car: 192,42,74; --cbr: 138,42,106; --ct: #f2a4c4; }
+.choice-card[data-cls="executioner"] { --car: 212,112,30; --cbr: 58,42,34; --ct: #f6bc7c; }
+.choice-card[data-cls="mad_bard"] { --car: 106,74,208; --cbr: 122,42,90; --ct: #d4bcf6; }
+.choice-card[data-cls="alchemist"] { --car: 106,208,48; --cbr: 74,90,42; --ct: #c4f496; }
+</style>
 </head>
 <body>
 <div id="app">
@@ -2381,7 +2404,17 @@ const ENEMY_PROCESSED_SPRITES = {};
 const CLASS_IMAGE_FILES = {
   knight: './sprites/cavaleiro.jpg',
   occultist: './sprites/ocultista.jpg',
-  flagellant: './sprites/flagelado.jpg'
+  flagellant: './sprites/flagelado.jpg',
+  witchhunter: './sprites/cacador.jpg',
+  plaguedoctor: './sprites/medico.jpg',
+  mutilated: './sprites/mercenario.jpg',
+  nun: './sprites/freira.jpg',
+  graverobber: './sprites/ladrao.jpg',
+  blind_inquisitor: './sprites/inquisidor.jpg',
+  blood_widow: './sprites/viuva.jpg',
+  executioner: './sprites/carrasqueiro.jpg',
+  mad_bard: './sprites/bardo.jpg',
+  alchemist: './sprites/alquimista.jpg'
 };
 const CLASS_PROCESSED_SPRITES = {};
 
@@ -7782,8 +7815,8 @@ function installOrnaments() {
 }
 
 function initCreationUI() {
-  const card = (sel, click, img, title, desc, meta, isChar = false) => `
-    <div class="choice-card ${sel ? 'selected' : ''}" onclick="${click}">
+  const card = (sel, click, img, title, desc, meta, isChar = false, clsId = '') => `
+    <div class="choice-card ${sel ? 'selected' : ''}" ${clsId ? `data-cls="${clsId}"` : ''} onclick="${click}">
       <div class="portrait-frame ${isChar ? 'char-cell' : ''}">
         <img src="${img}" alt="">
       </div>
@@ -7804,7 +7837,8 @@ function initCreationUI() {
       c.name,
       c.desc,
       `<div class="choice-meta">HP ${c.stats.maxHp} | Mente ${c.stats.maxMind} | VEL ${c.stats.spd} | ${c.arms === 1 ? '1 Braço' : '2 Braços'}<br/>Especial: <b>${c.skill.name}</b><br/><span class="badge ${a}">${ARCH_INFO[a].label}</span></div>`,
-      true
+      true,
+      c.id
     );
   }).join('');
 
@@ -8743,6 +8777,7 @@ window.v6Go = function (d, silent) {
   if (window.v7AfterDoor) window.v7AfterDoor(EX[d][0], EX[d][1]);
 };
 window.v6Fade = function (d) { V.fade = { t: -d }; };
+window.v6Reset = function () { V.door = null; V.fade = null; V.arr = null; V.broken = false; };
 window.v6DoorFreeze = function (dt) {
   if (window.v7Freeze && window.v7Freeze(dt)) return true;
   if (V.cool > 0) V.cool -= dt;
@@ -8949,7 +8984,8 @@ function secretWin(room, es) {
 const _ex = window.exitCombatToExploration;
 window.exitCombatToExploration = function () {
   const r = _ex.apply(this, arguments); if (V7.modal === 'Inspect') closeModal(); clearKeys();
-  const room = getCurrentRoom(); if (room && room.secretCell && !room.rewarded && !room.enemyStates[0].alive) secretWin(room, room.enemyStates[0]);
+  if (window.v8Restore) window.v8Restore();
+  const room = getCurrentRoom(); if (room && room.secretCell && !room.rewarded && !room.enemyStates[0].alive) { secretWin(room, room.enemyStates[0]); if (window.v8PlacePlayer) window.v8PlacePlayer(room); }
   return r;
 };
 window.v7Return = function () {
@@ -9001,6 +9037,319 @@ window.v7Draw = function (t) {
     b.t += dt; if (b.t > 3.2) V7.banner = null; else { g.save(); g.globalAlpha = Math.min(1, b.t * 2) * Math.min(1, (3.2 - b.t) * 2); g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 140, 480, 44); g.font = 'bold 22px VT323, monospace'; g.textAlign = 'center'; g.fillStyle = '#e04a4a'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(b.text, 240, 170); g.restore(); }
   }
 };
+})();
+
+/* ============================================================================
+   V8 — COMBATE DETERMINÍSTICO E ENCERRAMENTO SEGURO DA SALA SECRETA
+   ============================================================================ */
+(function () {
+const V8 = { starting: false, errLogged: false };
+const $ = id => document.getElementById(id);
+function resetCtx() { try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.filter = 'none'; ctx.imageSmoothingEnabled = false; } catch (e) { } }
+function hardResetCanvas() { try { const w = canvas.width || 480, h = canvas.height || 360; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; } catch (e) { } }
+function ensureCanvas() {
+  canvas.style.display = ''; canvas.style.visibility = 'visible'; canvas.style.opacity = '1'; canvas.style.imageRendering = 'pixelated';
+  if (!(canvas.width > 0) || !(canvas.height > 0)) { canvas.width = 480; canvas.height = 360; ctx.imageSmoothingEnabled = false; }
+  if (typeof syncCanvasResolutionForMode === 'function') syncCanvasResolutionForMode();
+}
+function clearKeys() { for (const k in keysPressed) keysPressed[k] = false; dpadInput = { dx: 0, dy: 0 }; }
+
+/* ---- início de combate à prova de falhas ---- */
+const _sc = window.startCombat;
+window.startCombat = function (list, first) {
+  if (V8.starting) return;
+  if (gameState.mode === 'COMBATE_TURNO' && gameState.combat && gameState.combat.enemies && gameState.combat.enemies.some(e => e.hp > 0)) return;
+  const valid = (Array.isArray(list) ? list : []).filter(es => es && es.alive !== false && ENEMY_TEMPLATES[es.type]);
+  if (!valid.length) { console.warn('startCombat: nenhum inimigo válido'); return; }
+  V8.starting = true; setTimeout(() => { V8.starting = false; }, 80);
+  try { if ($('modal-backdrop').classList.contains('active')) closeModal(); } catch (e) { }
+  clearKeys(); gameState.combat = null; gameState.combatAnim = null; gameState.AGUARDANDO_COIN_TOSS = false; pendingCombatAction = null; combatMenuView = 'main';
+  if (window.v6Reset) window.v6Reset();
+  valid.forEach(es => { if (!(es.level > 0)) es.level = 1; });
+  hardResetCanvas(); ensureCanvas();
+  try { _sc.call(this, valid, first); }
+  catch (err) { console.error('startCombat falhou', err); window.v8Restore(); addLog('A luta foi interrompida por um erro inesperado. Tente novamente.', 'system'); return; }
+  const c = gameState.combat;
+  if (!c || !c.enemies || !c.enemies.length) { window.v8Restore(); return; }
+  c.enemies.forEach(en => {
+    const tpl = ENEMY_TEMPLATES[en.type];
+    if (!en.limbs || !Object.keys(en.limbs).length) en.limbs = JSON.parse(JSON.stringify(tpl.limbs));
+    if (!(en.maxHp > 0)) en.maxHp = Math.max(1, en.hp || 1);
+  });
+  $('game-screen').classList.add('combat-mode'); $('combat-panel').style.display = 'flex'; $('explore-panel').style.display = 'none';
+  requestAnimationFrame(() => { ensureCanvas(); requestAnimationFrame(ensureCanvas); });
+};
+
+/* ---- renderização à prova de exceções ---- */
+const _dcs = window.drawCombatScene;
+window.drawCombatScene = function (t) {
+  try { _dcs(t); }
+  catch (e) {
+    if (!V8.errLogged) { console.error('combate render', e); V8.errLogged = true; }
+    hardResetCanvas(); ctx.fillStyle = '#0a0709'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#c8a97e'; ctx.font = '20px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText('Preparando a arena...', canvas.width / 2, canvas.height / 2);
+  }
+};
+const _dce = window.drawCustomEnemySprite;
+window.drawCustomEnemySprite = function (en, cx, cy, t) {
+  try { _dce(en, cx, cy, t); }
+  catch (e) {
+    if (!en.limbCoords) en.limbCoords = { head: { x: cx, y: cy - 36 }, torso: { x: cx, y: cy + 12 }, rightArm: { x: cx - 32, y: cy + 4 }, leftArm: { x: cx + 32, y: cy + 4 }, legs: { x: cx, y: cy + 68 } };
+    ctx.fillStyle = '#1a1318'; ctx.beginPath(); ctx.ellipse(cx, cy + 20, 46, 78, 0, 0, 7); ctx.fill();
+  }
+};
+const _rl = window.renderLoop;
+window.renderLoop = function (ts) {
+  let ok = false;
+  try { _rl(ts); ok = true; } catch (e) { console.error('renderLoop', e); hardResetCanvas(); }
+  if (!ok) requestAnimationFrame(window.renderLoop);
+};
+
+/* ---- retomada limpa da exploração ---- */
+window.v8Restore = function () {
+  const gs = gameState; gs.combat = null; gs.combatAnim = null; gs.AGUARDANDO_COIN_TOSS = false; pendingCombatAction = null; combatMenuView = 'main';
+  if (gs.mode === 'COMBATE_TURNO') gs.mode = 'EXPLORACAO_TOP_DOWN';
+  const g = $('game-screen'); g.classList.remove('combat-mode'); g.classList.remove('drawer-open');
+  $('combat-panel').style.display = 'none'; $('explore-panel').style.display = 'flex'; $('hud-minimap-wrap').style.display = window.innerWidth <= 768 ? '' : 'flex';
+  resetCtx(); ensureCanvas(); clearKeys();
+  const p = gs.player; if (p) { p.alpha = 1; p.opacity = 1; p.hidden = false; p.visible = true; if (!isFinite(p.px) || !isFinite(p.py)) { p.px = 108; p.py = 180; } }
+  (gs.party || []).forEach(m => { m.alpha = 1; m.opacity = 1; m.hidden = false; m.visible = true; m.recoilX = 0; m.flashTimer = 0; m.defending = false; });
+  if (window.v6Reset) window.v6Reset();
+  if (typeof updateHUD === 'function') updateHUD();
+};
+window.v8PlacePlayer = function (room) {
+  const p = gameState.player, s = room.stairsPos || { x: 420, y: 180 }, es = room.enemyStates && room.enemyStates[0];
+  const bases = [[(s.x + 240) / 2, (s.y + 348) / 2], [300, 262], [240, 270], [190, 250], [150, 200]];
+  for (const [bx, by] of bases) for (let r = 0; r <= 72; r += 12) for (let a = 0; a < 6.3; a += .7) {
+    const x = Math.round(bx + Math.cos(a) * r), y = Math.round(by + Math.sin(a) * r);
+    if (x < 44 || x > 436 || y < 56 || y > 306) continue;
+    if (Math.hypot(x - s.x, y - s.y) < 66 || Math.hypot(x - 240, y - 348) < 60 || (es && Math.hypot(x - es.px, y - es.py) < 40)) continue;
+    if (!checkFootWorldCollision(room, x, y, true)) { p.px = x; p.py = y; p.walkFrame = 0; return; }
+  }
+};
+})();
+
+/* ============================================================================
+   V9 — SPRITES DE CLASSE NA ARENA E ANIMAÇÕES DE COMBATE EXPRESSIVAS
+   ============================================================================ */
+(function () {
+const V9 = { fx: [], hold: 0, lt: 0, hp: {}, flash: {}, feet: [], errLogged: false, enemyDead: {} };
+window.V9 = V9;
+const CLASS_FLIP_TO_RIGHT = true;               // a arte externa é desenhada olhando para a esquerda (como os inimigos): espelha ao ficar do lado esquerdo
+const PARTY_H = 116, PARTY_MAXW = 132;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const eOut = k => 1 - Math.pow(1 - k, 3), eIn = k => k * k * k, eIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+function hexRgb(h) { h = String(h || '#fff'); if (h[0] === '#') { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; } return [255, 255, 255]; }
+const rgba = (c, a) => { const [r, g, b] = hexRgb(c); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
+function sstep(fn) { ctx.save(); try { fn(); } catch (e) { if (!V9.errLogged) { console.error('v9', e); V9.errLogged = true; } } finally { ctx.restore(); } }
+
+/* ---------- sprites externos das classes (cache nítido, sem distorção) ---------- */
+const SC = {};
+function scaledClass(classId) {
+  const d = CLASS_PROCESSED_SPRITES[classId]; if (!d || !d.canvas || !(d.w > 0) || !(d.h > 0)) return null;
+  const key = classId + '|' + d.w + 'x' + d.h; if (SC[key]) return SC[key];
+  let s = Math.min(PARTY_H / d.h, PARTY_MAXW / d.w), tw = Math.max(1, Math.round(d.w * s)), th = Math.max(1, Math.round(d.h * s));
+  let src = d.canvas, cw = d.w, ch = d.h;
+  while (cw / 2 > tw * 1.0 && ch / 2 > th * 1.0) { const t = createOffscreen(Math.ceil(cw / 2), Math.ceil(ch / 2)), x = t.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, t.width, t.height); src = t; cw = t.width; ch = t.height; }
+  const out = createOffscreen(tw, th), o = out.getContext('2d'); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high'; o.drawImage(src, 0, 0, tw, th);
+  return SC[key] = { canvas: out, w: tw, h: th, external: true };
+}
+function partyArt(m) { const e = scaledClass(m.classId); return e || { canvas: v3Fig(m.classId), w: 96, h: 96, external: false }; }
+
+/* ---------- flash em silhueta ---------- */
+const FT = createOffscreen(360, 360), ftx = FT.getContext('2d');
+function silhouette(src, dx, dy, dw, dh, col, alpha) {
+  if (alpha <= .01) return; const w = Math.min(360, Math.ceil(dw)), h = Math.min(360, Math.ceil(dh));
+  ftx.clearRect(0, 0, 360, 360); ftx.globalCompositeOperation = 'source-over'; ftx.drawImage(src, 0, 0, w, h);
+  ftx.globalCompositeOperation = 'source-in'; ftx.fillStyle = col; ftx.fillRect(0, 0, w, h); ftx.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1); ctx.drawImage(FT, 0, 0, w, h, dx, dy, w, h); ctx.restore();
+}
+function flashOf(key) { const f = V9.flash[key]; if (!f) return null; return f; }
+function flashColor(f) {
+  if (f.kind === 'heal') return f.t < .28 ? ['#7dffb0', .5 * (1 - f.t / .28)] : null;
+  if (f.t < .07) return ['#ffffff', .85]; if (f.t < .24) return ['#d41e1e', .55 * (1 - (f.t - .07) / .17)]; return null;
+}
+
+/* ---------- efeitos visuais ---------- */
+function addFx(o) { if (V9.fx.length > 60) V9.fx.shift(); V9.fx.push(Object.assign({ t: 0, dur: .4 }, o)); }
+function drawFx(dt) {
+  for (let i = V9.fx.length - 1; i >= 0; i--) {
+    const f = V9.fx[i]; f.t += dt; const k = f.t / f.dur; if (k >= 1) { V9.fx.splice(i, 1); continue; }
+    sstep(() => {
+      const c = f.color || '#ffffff', a = 1 - k;
+      if (f.type === 'slash') {
+        const L = 34 * eOut(clamp(k / .45, 0, 1)); ctx.lineCap = 'round';
+        [[-1, 0], [1, .12]].forEach(([s, dl], j) => { const kk = clamp((k - dl) / .5, 0, 1); if (kk <= 0) return; const l = L * (j ? .7 : 1);
+          ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 3.4 * (1 - kk * .6); ctx.beginPath(); ctx.moveTo(f.x - l * s * .8, f.y - l); ctx.lineTo(f.x + l * s * .8, f.y + l); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(f.x - l * s * .8, f.y - l); ctx.lineTo(f.x + l * s * .8, f.y + l); ctx.stroke(); });
+        for (let n = 0; n < 7; n++) { const ang = n / 7 * 6.283 + f.seed, r = 8 + 26 * eOut(k); ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(f.x + Math.cos(ang) * r, f.y + Math.sin(ang) * r); ctx.lineTo(f.x + Math.cos(ang) * (r + 5), f.y + Math.sin(ang) * (r + 5)); ctx.stroke(); }
+      } else if (f.type === 'magic') {
+        const r = 6 + 40 * eOut(k); ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 2.6 * a + .6; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(f.x, f.y, r * .55, f.seed, f.seed + 4.2); ctx.stroke();
+        const g = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, 26); g.addColorStop(0, rgba(c, .65 * a)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.fillRect(f.x - 30, f.y - 30, 60, 60);
+        for (let n = 0; n < 6; n++) { const ang = n / 6 * 6.283 + k * 5 + f.seed; ctx.fillStyle = rgba(c, a); ctx.fillRect(f.x + Math.cos(ang) * r * .8 - 1, f.y + Math.sin(ang) * r * .8 - 1, 3, 3); }
+      } else if (f.type === 'bolt') {
+        const kk = eOut(clamp(k / .5, 0, 1)), x = f.x0 + (f.x - f.x0) * kk, y = f.y0 + (f.y - f.y0) * kk;
+        ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(f.x0 + (x - f.x0) * .2, f.y0 + (y - f.y0) * .2); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 2, y - 2, 4, 4);
+      } else if (f.type === 'heal') {
+        ctx.font = 'bold 16px VT323, monospace'; ctx.textAlign = 'center';
+        for (let n = 0; n < 5; n++) { const ox = (n - 2) * 9 + Math.sin(f.t * 6 + n) * 2, oy = -k * 34 - n * 5; ctx.fillStyle = rgba(c, a); ctx.fillText('+', f.x + ox, f.y + oy); }
+        ctx.strokeStyle = rgba(c, a * .6); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(f.x, f.y + 6, 14 + 12 * k, 4 + 3 * k, 0, 0, 7); ctx.stroke();
+      } else if (f.type === 'shield') {
+        const p = 1 - Math.pow(1 - clamp(k / .3, 0, 1), 2); ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(f.x, f.y, 34 * p, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.beginPath(); ctx.ellipse(f.x, f.y, 34 * p, 10 * p, 0, 0, Math.PI); ctx.stroke();
+        const g = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, 36); g.addColorStop(0, rgba(c, 0)); g.addColorStop(1, rgba(c, .25 * a)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, 36 * p, 0, 7); ctx.fill();
+      } else if (f.type === 'status') {
+        for (let n = 0; n < 7; n++) { const ox = (n - 3) * 6 + Math.sin(n * 3.1) * 3, oy = (f.rise ? -1 : 1) * k * 26 + (n % 3) * 3; ctx.fillStyle = rgba(c, a); ctx.beginPath(); ctx.arc(f.x + ox, f.y + oy, 2 + (n % 2), 0, 7); ctx.fill(); }
+      }
+    });
+  }
+}
+
+/* ---------- animação de ataque ---------- */
+function enemyAt(c, i) { return c.enemies[i]; }
+function enemyPos(c, i, W) { const slots = c.enemies.length > 1 ? [{ x: Math.round(W * .64), y: 152 }, { x: Math.round(W * .82), y: 184 }] : [{ x: Math.round(W * .72), y: 160 }]; return slots[i] || slots[0]; }
+function impactFx(a, c, W) {
+  const style = a.style, col = a.color || '#ffffff', seed = Math.random() * 6.28;
+  if (a.attackerType === 'party') {
+    const en = enemyAt(c, a.targetIdx) || c.enemies[0]; if (!en) return;
+    const co = (en.limbCoords && en.limbCoords[a.targetLimb]) || { x: 340, y: 155 }, ft = V9.feet[a.attackerIdx] || { x: 100, y: 290 };
+    if (style === 'magic') addFx({ type: 'magic', x: co.x, y: co.y, color: col, dur: .55, seed });
+    else if (style === 'ranged') addFx({ type: 'bolt', x0: ft.x + 30, y0: ft.y - 56, x: co.x, y: co.y, color: col, dur: .3, seed });
+    else addFx({ type: 'slash', x: co.x, y: co.y, color: col, dur: .42, seed });
+  } else {
+    const ft = V9.feet[a.targetIdx]; if (!ft) return;
+    if (style === 'magic') addFx({ type: 'magic', x: ft.x, y: ft.y - 50, color: col, dur: .55, seed });
+    else addFx({ type: 'slash', x: ft.x, y: ft.y - 50, color: col, dur: .42, seed });
+  }
+}
+function stepAnim(dt, c, W) {
+  const a = gameState.combatAnim; if (!a) return null;
+  if (a.t0 == null) a.t0 = performance.now();
+  if (performance.now() - a.t0 > 1800) { if (!a.impactFired) { a.impactFired = true; try { a.onImpact && a.onImpact(); } catch (e) { console.error(e); } } gameState.combatAnim = null; return null; }
+  if (V9.hold > 0) { V9.hold -= dt; return a; }
+  a.progress += dt * 2.3;
+  if (a.progress >= .45 && !a.impactFired) {
+    a.impactFired = true; V9.hold = .07;
+    try { impactFx(a, c, W); } catch (e) { }
+    try { a.onImpact && a.onImpact(); } catch (e) { console.error('onImpact', e); }
+  }
+  if (a.progress >= 1) { gameState.combatAnim = null; return null; }
+  return a;
+}
+function pose(a, dir, W) {
+  const p = a.progress, st = a.style, melee = st !== 'magic' && st !== 'ranged', dist = Math.round(W * .25);
+  let dx = 0, dy = 0, lean = 0;
+  if (melee) {
+    if (p < .25) { const k = eOut(p / .25); dx = -9 * k * dir; lean = -.08 * k * dir; }
+    else if (p < .45) { const k = eIn((p - .25) / .2); dx = (-9 + (dist + 9) * k) * dir; lean = (-.08 + .2 * k) * dir; }
+    else { const k = eIO(clamp((p - .45) / .55, 0, 1)); dx = dist * (1 - k) * dir; lean = .12 * (1 - k) * dir; }
+  } else if (st === 'ranged') {
+    if (p < .45) { const k = eOut(p / .45); dx = -4 * k * dir; lean = -.05 * k * dir; } else { const k = eIO(clamp((p - .45) / .55, 0, 1)); dx = -4 * (1 - k) * dir; lean = -.05 * (1 - k) * dir; }
+  } else {
+    const k = Math.sin(clamp(p, 0, 1) * Math.PI); dy = -10 * k; lean = -.05 * k * dir;
+  }
+  return { dx, dy, lean };
+}
+function trackHp(c) {
+  c.enemies.forEach((en, i) => { const k = 'e' + i, pv = V9.hp[k]; if (pv != null) { if (en.hp < pv) V9.flash[k] = { t: 0, kind: 'dmg' }; else if (en.hp > pv) V9.flash[k] = { t: 0, kind: 'heal' }; } if (en.flashTimer > 0 && !V9.flash[k]) V9.flash[k] = { t: 0, kind: 'dmg' }; en.flashTimer = 0; V9.hp[k] = en.hp; });
+  gameState.party.forEach((m, i) => { const k = 'p' + i, pv = V9.hp[k]; if (pv != null) { if (m.hp < pv) V9.flash[k] = { t: 0, kind: 'dmg' }; else if (m.hp > pv) V9.flash[k] = { t: 0, kind: 'heal' }; } m.flashTimer = 0; V9.hp[k] = m.hp; });
+}
+function bgCombat(W) {
+  const D = mkD(ctx);
+  D.r(0, 0, W, 80, '#27232d'); D.r(0, 80, W, 90, '#38333f'); D.r(0, 170, W, 82, '#4a4456');
+  for (let row = 0, y = 0; y < 250; row++, y += 20) { D.r(0, y, W, 1, '#16131b'); for (let x = (row % 2) * 20; x < W; x += 40) D.r(x, y, 1, 20, '#16131b'); }
+  D.r(0, 250, W, 110, '#25212c'); D.r(0, 250, W, 2, '#6a6478');
+  D.poly([[Math.round(W * .26), 360], [Math.round(W * .74), 360], [Math.round(W * .64), 252], [Math.round(W * .36), 252]], '#7a2222');
+}
+
+/* ---------- cena de combate ---------- */
+function drawScene(t) {
+  const c = gameState.combat; if (!c) return;
+  const W = canvas.width || 480, dt = clamp(t - (V9.lt || t), 0, .05); V9.lt = t;
+  const anim = stepAnim(dt, c, W); trackHp(c);
+  Object.keys(V9.flash).forEach(k => { V9.flash[k].t += dt; if (V9.flash[k].t > .5) delete V9.flash[k]; });
+  bgCombat(W);
+  const feet = getWidePartyFeet(W); V9.feet = feet;
+  const order = gameState.party.map((m, i) => i).sort((a, b) => feet[a].y - feet[b].y);
+  ctx.imageSmoothingEnabled = false;
+  order.forEach(idx => {
+    const m = gameState.party[idx], f = feet[idx] || feet[0], dead = m.hp <= 0, act = c.activePartyIdx === idx && !dead;
+    let off = { dx: 0, dy: 0, lean: 0 }; if (anim && anim.attackerType === 'party' && anim.attackerIdx === idx) off = pose(anim, 1, W);
+    const fx = f.x + off.dx + Math.round(m.recoilX || 0), fy = f.y;
+    if (m.recoilX < 0) m.recoilX = Math.min(0, m.recoilX + 1.2);
+    sstep(() => {
+      v3Ell(ctx, fx, fy + 1, 30 - Math.abs(off.dy) * .3, 7, act ? 'rgba(224,176,72,0.55)' : 'rgba(0,0,0,0.6)');
+      if (dead) { drawCelBlock(ctx, fx - 24, fy - 10, 48, 14, '#7a1919', '#4f0e0e', '#260505'); return; }
+      const art = partyArt(m), br = Math.sin(t * (act ? 3.4 : 2.4) + idx * 1.3), bob = Math.round(br * 1.2) + Math.round(off.dy);
+      const dH = Math.round(art.h * (1 + br * .012)), dW = art.w, flip = art.external && CLASS_FLIP_TO_RIGHT;
+      ctx.translate(fx, fy + bob); ctx.rotate(off.lean + br * .006); if (flip) ctx.scale(-1, 1);
+      ctx.drawImage(art.canvas, -dW / 2, -dH, dW, dH);
+      const fl = flashOf('p' + idx), fc = fl && flashColor(fl); if (fc) silhouette(art.canvas, -dW / 2, -dH, dW, dH, fc[0], fc[1]);
+    });
+    if (anim && anim.attackerType === 'party' && anim.attackerIdx === idx && anim.style === 'magic' && !dead) sstep(() => { const g = ctx.createRadialGradient(fx, fy - 56 + off.dy, 4, fx, fy - 56 + off.dy, 40); g.addColorStop(0, rgba(anim.color, .35)); g.addColorStop(1, rgba(anim.color, 0)); ctx.fillStyle = g; ctx.fillRect(fx - 44, fy - 100, 88, 88); });
+  });
+  const slotsN = c.enemies.length;
+  c.enemies.forEach((en, idx) => {
+    const slot = enemyPos(c, idx, W); let off = { dx: 0, dy: 0, lean: 0 }; if (anim && anim.attackerType === 'enemy' && anim.attackerIdx === idx) off = pose(anim, -1, W);
+    if (en.recoilX > 0) en.recoilX = Math.max(0, en.recoilX - 1.2);
+    const br = en.hp > 0 ? Math.sin(t * 2.6 + idx * 1.7) : 0, cx = slot.x + off.dx + Math.round(en.recoilX), cy = slot.y + Math.round(br * 2) + Math.round(off.dy);
+    v3Ell(ctx, cx, 258, 52, 10, 'rgba(0,0,0,0.75)');
+    if (en.hp <= 0) { drawCelBlock(ctx, cx - 28, 244, 56, 16, '#7a1919', '#4f0e0e', '#260505'); return; }
+    sstep(() => {
+      ctx.translate(cx, 258); ctx.rotate(off.lean); ctx.scale(1 + br * .006, 1 + br * .012); ctx.translate(-cx, -258);
+      drawCustomEnemySprite(en, cx, cy, t);
+      const fl = flashOf('e' + idx), fc = fl && flashColor(fl);
+      if (fc) {
+        const sd = ENEMY_PROCESSED_SPRITES[en.spriteId];
+        if (sd) { const tH = en.isBoss ? 175 : (en.isMiniBoss ? 158 : 142), s = tH / sd.h, dW = Math.round(sd.w * s), dH = Math.round(sd.h * s); silhouette(sd.canvas, Math.round(cx - dW / 2), Math.round(256 - dH + (cy - 160)), dW, dH, fc[0], fc[1]); }
+        else { ctx.fillStyle = rgba(fc[0], fc[1] * .6); ctx.beginPath(); ctx.ellipse(cx, cy + 22, 48, 80, 0, 0, 7); ctx.fill(); }
+      }
+    });
+    if (anim && anim.attackerType === 'enemy' && anim.attackerIdx === idx && anim.style === 'magic') sstep(() => { const g = ctx.createRadialGradient(cx, cy - 20, 4, cx, cy - 20, 54); g.addColorStop(0, rgba(anim.color, .35)); g.addColorStop(1, rgba(anim.color, 0)); ctx.fillStyle = g; ctx.fillRect(cx - 60, cy - 80, 120, 120); });
+  });
+  drawFx(V9.hold > 0 ? 0 : dt);
+  if (gameState.hitFlash > 0) { ctx.fillStyle = 'rgba(180,20,20,' + gameState.hitFlash * .035 + ')'; ctx.fillRect(0, 0, W, 360); gameState.hitFlash--; }
+}
+const _prev = window.drawCombatScene;
+window.drawCombatScene = function (t) {
+  try { drawScene(t); }
+  catch (e) {
+    if (!V9.errLogged) { console.error('v9 combate', e); V9.errLogged = true; }
+    try { ctx.restore(); ctx.save(); } catch (_) { }
+    const a = gameState.combatAnim; if (a && !a.impactFired && a.progress >= .45) { a.impactFired = true; try { a.onImpact && a.onImpact(); } catch (_) { } gameState.combatAnim = null; }
+    _prev(t);
+  }
+};
+
+/* ---------- ícones, tremor proporcional e efeitos por tipo de ação ---------- */
+const _sft = window.spawnFloatingText;
+window.spawnFloatingText = function (text, x, y, color) {
+  let s = String(text), m;
+  try {
+    if ((m = s.match(/^(CRÍTICO! )?-(\d+)$/))) { gameState.screenShake = Math.max(gameState.screenShake || 0, Math.min(18, 3 + Number(m[2]) * .25)); if (m[1]) s = '✦ ' + s; }
+    else if (/^\+\d+/.test(s)) { s = '✚ ' + s; addFx({ type: 'heal', x, y: y + 6, color: /MENTE/i.test(s) ? '#79a7cf' : '#6fe39a', dur: .8 }); }
+    else if (/ERROU/i.test(s)) s = '✖ ' + s; else if (/ESQUIV/i.test(s)) s = '➶ ' + s;
+    else if (/REFLET|BLOQ|DEFEND/i.test(s)) { s = '⛨ ' + s; addFx({ type: 'shield', x, y: y + 20, color: '#f2d184', dur: .6 }); }
+    else if (/SANGR/i.test(s)) { s = '🩸 ' + s; addFx({ type: 'status', x, y, color: '#c01818', dur: .6 }); }
+    else if (/INFEC/i.test(s)) { s = '☣ ' + s; addFx({ type: 'status', x, y, color: '#7ed957', dur: .7, rise: true }); }
+    else if (/QUEIM|FOGO/i.test(s)) { s = '🔥 ' + s; addFx({ type: 'status', x, y, color: '#ff8a2a', dur: .6, rise: true }); }
+  } catch (e) { }
+  return _sft.call(this, s, x, y, color);
+};
+const _def = window.combatDefend;
+window.combatDefend = function () {
+  try { const c = gameState.combat, f = c && V9.feet[c.activePartyIdx]; if (f) addFx({ type: 'shield', x: f.x, y: f.y - 46, color: '#f2d184', dur: .7 }); } catch (e) { }
+  return _def.apply(this, arguments);
+};
+
+/* ---------- limpeza garantida ao iniciar / vencer / fugir ---------- */
+function reset() { V9.fx.length = 0; V9.hold = 0; V9.hp = {}; V9.flash = {}; V9.feet = []; V9.lt = 0; }
+const _ex = window.exitCombatToExploration;
+window.exitCombatToExploration = function () { reset(); return _ex.apply(this, arguments); };
+const _sc = window.startCombat;
+window.startCombat = function () { const before = gameState.combat; const r = _sc.apply(this, arguments); if (gameState.combat && gameState.combat !== before) reset(); return r; };
 })();
 
 window.addEventListener('load', () => {
