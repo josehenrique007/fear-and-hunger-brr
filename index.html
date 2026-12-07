@@ -27,7 +27,6 @@
       --bronze-d: #4a3b28;
       --void: #0d0b0c;
       --char: #161214;
-      --grunge-tex: url('./sprites/textura_bloco.jpg');
     }
 
     * {
@@ -253,11 +252,7 @@
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
       gap: clamp(6px, 0.8vw, 10px);
     }
-
-    /* Cartões de Seleção com Cor Sólida Temática + Textura Grunge Leve */
     .choice-card {
-      position: relative;
-      overflow: hidden;
       flex-direction: row;
       justify-content: flex-start;
       gap: 10px;
@@ -265,47 +260,21 @@
       padding: clamp(7px, 0.8vw, 10px);
       cursor: pointer;
       display: flex;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
       background:
         var(--o8-tl, none) 2px 2px/8px 8px no-repeat,
         var(--o8-tr, none) calc(100% - 2px) 2px/8px 8px no-repeat,
         var(--o8-bl, none) 2px calc(100% - 2px)/8px 8px no-repeat,
         var(--o8-br, none) calc(100% - 2px) calc(100% - 2px)/8px 8px no-repeat,
-        linear-gradient(155deg, var(--card-tint-top, #1c161a) 0%, var(--card-tint-bot, #100d10) 100%);
-      border-color: var(--card-border, var(--bronze));
-    }
-    .choice-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--grunge-tex) center center / cover no-repeat;
-      opacity: 0.14;
-      mix-blend-mode: soft-light;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .choice-card > * {
-      position: relative;
-      z-index: 1;
+        #161214;
     }
     .choice-card:hover {
-      border-color: var(--card-accent, #c8a97e);
-      box-shadow:
-        inset 0 0 0 2px #0d0b0c,
-        inset 0 0 18px var(--card-glow, rgba(200, 169, 126, 0.25));
-    }
-    .choice-card:hover::before {
-      opacity: 0.18;
+      background-color: #1f1a1d;
+      border-color: #c8a97e;
     }
     .choice-card.selected {
-      border-color: var(--card-accent, #e6b85c);
-      box-shadow:
-        inset 0 0 0 2px #0d0b0c,
-        inset 0 0 0 3px var(--card-accent, #a82828),
-        inset 0 0 24px var(--card-glow, rgba(168, 36, 36, 0.45));
-    }
-    .choice-card.selected::before {
-      opacity: 0.18;
+      box-shadow: inset 0 0 0 2px #0d0b0c, inset 0 0 0 3px #a82828, inset 0 0 16px rgba(168,36,36,0.45);
+      border-color: #c8a97e;
+      background-color: #211619;
     }
     .cc-body {
       flex: 1;
@@ -331,7 +300,7 @@
       color: #d4a64a;
     }
 
-    /* Moldura Quadrada (1:1) com Fundo Escuro Limpo e Contenção Estrita */
+    /* Moldura Quadrada (1:1) com Contenção Estrita e Fundo de Cela de Masmorra */
     .portrait-frame {
       width: clamp(76px, 6.8vw, 112px);
       height: clamp(76px, 6.8vw, 112px);
@@ -342,18 +311,20 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      border: 1px solid #6e5838;
-      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 0 1px #2e2417;
-      background: radial-gradient(circle at 50% 42%, #161113 0%, #0d0a0b 100%);
+      border: 1px solid #c8a97e;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85), 0 0 0 1px #4a3b28;
+      background: #0d0b0c;
     }
     .portrait-frame.char-cell {
-      background: radial-gradient(circle at 50% 42%, #161113 0%, #0d0a0b 100%);
+      background:
+        var(--cell-bg, url('./sprites/fundo_retrato.jpg')) center center / cover no-repeat,
+        #0d0b0c;
     }
     .portrait-frame.pf-lg {
       width: clamp(136px, 13.5vw, 210px);
       height: clamp(136px, 13.5vw, 210px);
-      border: 2px solid #6e5838;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.92), 0 0 0 2px #2e2417;
+      border: 2px solid #c8a97e;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.9), 0 0 0 2px #4a3b28;
     }
     .portrait-frame.pf-md {
       width: clamp(72px, 6vw, 102px);
@@ -599,8 +570,8 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       flex: none;
-      border: 1px solid #6e5838;
-      background: radial-gradient(circle at 50% 42%, #161113 0%, #0d0a0b 100%);
+      border: 1px solid var(--bronze);
+      background: #0d0b0c;
     }
     .pc-body { flex: 1; min-width: 0; font-size: 15px; }
     .pc-name { display: flex; justify-content: space-between; color: var(--gold); font-family: 'Cinzel', serif; font-size: 13px; }
@@ -716,7 +687,6 @@
     .map-cell.visited { background: #1b171f; border-color: #574b5c; color: #cfc5b8; }
     .map-cell.current { background: #331414; border: 1px solid #c43131; color: #fff; box-shadow: 0 0 8px rgba(196, 49, 49, 0.45); }
     .map-cell.bed { border-bottom: 2px solid #b88a32; }
-    .map-cell.secret { border-color: #9e47b8; background: #1d1024; }
 
     #grim-tooltip {
       position: fixed;
@@ -742,7 +712,7 @@
     #grim-tooltip .tt-cost { font-size: 14px; color: #79a7cf; margin-bottom: 3px; }
     #grim-tooltip .tt-cmp { margin-top: 4px; padding-top: 4px; border-top: 1px dashed #4a3b28; font-size: 14px; color: #9ad8a8; }
 
-    /* ================= PAINEL INFERIOR FIXO DE COMBATE (2 COLUNAS) ================= */
+    /* ================= V3: PAINEL DE COMBATE INTEGRADO + 2º ANDAR ================= */
     #game-screen.combat-mode { display: grid !important; grid-template-rows: auto minmax(0,1fr) !important; padding: 4px 4px clamp(210px, 29dvh, 300px) 4px !important; }
     #game-screen.combat-mode .main-stage-wrap { display: flex !important; flex-direction: column; min-height: 0; height: 100%; }
     #game-screen.combat-mode .canvas-container { flex: 1; width: 100%; height: 100%; min-height: 0; }
@@ -751,6 +721,7 @@
     #game-screen.combat-mode #hud-minimap-wrap,
     #game-screen.combat-mode > .main-stage-wrap > .side-panel > #game-log { display: none !important; }
 
+    /* Barra Inferior Fixa de Combate (2 Colunas: Esquerda 28% Ações/Alvos | Direita 72% Party HP/MIND + Log) */
     #game-screen.combat-mode #combat-panel {
       position: fixed !important;
       bottom: 0;
@@ -974,6 +945,9 @@
     #game-screen[data-floor="2"] .canvas-container { box-shadow: 0 0 0 3px #0d0b0c, 0 0 0 4px #3a6a74, 0 0 24px rgba(40,160,150,.25); }
     #game-screen[data-floor="2"] .room-title { color: #7ad0c0; }
 
+    /* =====================================================================
+       MEDIA QUERIES RESPONSIVOS (TABLET <= 900px & SMARTPHONE <= 768px)
+       ===================================================================== */
     @media (max-width: 900px) {
       #creation-screen.active {
         grid-template-columns: 1fr;
@@ -991,9 +965,9 @@
         gap: 10px;
         text-align: left;
       }
-      #preview-panel .pf-lg { width: 76px; height: 76px; }
+      #preview-panel .spr-lg { width: 76px; height: 76px; }
       #preview-panel .pv-row { margin-top: 0; }
-      #preview-panel .pf-md { width: 52px; height: 52px; }
+      #preview-panel .spr-md { width: 52px; height: 52px; }
       #preview-panel .pv-box { margin-top: 0; flex: 1; font-size: 13px; padding: 5px 7px; }
       .creation-footer {
         grid-column: 1;
@@ -1015,6 +989,7 @@
     }
 
     @media (max-width: 768px) {
+      /* Tela de Exploração: Canvas em tela cheia + Gaveta Retrátil + Controles Virtuais Touch */
       #game-screen.active:not(.combat-mode) .main-stage-wrap {
         display: flex;
         flex-direction: column;
@@ -1039,6 +1014,7 @@
       #btn-mobile-drawer {
         display: inline-flex;
       }
+      /* Gaveta Lateral Retrátil para Grupo e Minimapa no Mobile */
       #game-screen.active:not(.combat-mode) #roster-wrap,
       #game-screen.active:not(.combat-mode) #hud-minimap-wrap {
         display: none;
@@ -1061,6 +1037,8 @@
         height: 55dvh;
         z-index: 42;
       }
+
+      /* Tela de Combate: Empilhamento responsivo sem cortar Voltar ou HP/MIND */
       #game-screen.combat-mode {
         padding: 4px 4px 42dvh 4px !important;
       }
@@ -1261,10 +1239,7 @@
                 <span id="enemy-name-hud" class="cinzel">Inimigo (Nv. 2)</span>
                 <div id="enemy-target-tabs" style="display:none; gap:6px;"></div>
               </div>
-              <div style="display:flex; align-items:center; gap:10px;">
-                <span id="enemy-hp-hud">HP: 80/80</span>
-                <button id="btn-inspect-enemy" class="grim-btn gold" style="padding:2px 9px; font-size:16px;" onclick="openEnemyInspectModal()">🔍 Inspecionar</button>
-              </div>
+              <span id="enemy-hp-hud">HP: 80/80</span>
             </div>
 
             <div id="cp-party-rows" class="cp-party-rows"></div>
@@ -1286,7 +1261,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL: INVENTORY, MAP, INSPECT & BESTIARY
+       MODAL: INVENTORY, MAP & BESTIARY
        ========================================================= -->
   <div id="modal-backdrop" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
     <div id="modal-box" class="modal-box grim-panel">
@@ -1520,22 +1495,6 @@ const CLASSES = [
   }
 ];
 
-const CLASS_CARD_THEMES = {
-  knight:           { top: '#241b1e', bot: '#120d0f', border: '#7a5a42', accent: '#d99b66', glow: 'rgba(180, 95, 55, 0.35)' },
-  occultist:        { top: '#201529', bot: '#100a14', border: '#6e458c', accent: '#c98aff', glow: 'rgba(145, 70, 200, 0.38)' },
-  flagellant:       { top: '#291316', bot: '#14080a', border: '#8c2d35', accent: '#ff707a', glow: 'rgba(195, 42, 52, 0.40)' },
-  witchhunter:      { top: '#181e29', bot: '#0c0f14', border: '#4c6385', accent: '#8cb8f5', glow: 'rgba(80, 125, 190, 0.35)' },
-  plaguedoctor:     { top: '#14241c', bot: '#0a120e', border: '#44785a', accent: '#84d9a6', glow: 'rgba(70, 155, 105, 0.35)' },
-  mutilated:        { top: '#261b14', bot: '#120d09', border: '#825836', accent: '#e09e63', glow: 'rgba(175, 105, 45, 0.35)' },
-  nun:              { top: '#242016', bot: '#12100a', border: '#8c7642', accent: '#f5d47a', glow: 'rgba(205, 168, 75, 0.35)' },
-  graverobber:      { top: '#171f1d', bot: '#0b0f0e', border: '#486961', accent: '#88cfc0', glow: 'rgba(75, 145, 130, 0.35)' },
-  blind_inquisitor: { top: '#261c14', bot: '#120d09', border: '#946d3a', accent: '#f2be6b', glow: 'rgba(195, 135, 50, 0.38)' },
-  blood_widow:      { top: '#26121c', bot: '#12080d', border: '#8a2b52', accent: '#f272a6', glow: 'rgba(185, 45, 105, 0.38)' },
-  executioner:      { top: '#241616', bot: '#110a0a', border: '#7d3838', accent: '#e37b7b', glow: 'rgba(165, 55, 55, 0.38)' },
-  mad_bard:         { top: '#221626', bot: '#100a12', border: '#7a4585', accent: '#de8cf0', glow: 'rgba(160, 75, 180, 0.36)' },
-  alchemist:        { top: '#172415', bot: '#0b120a', border: '#547d3e', accent: '#9ee378', glow: 'rgba(95, 165, 65, 0.36)' }
-};
-
 const BOONS = [
   { id: 'cursed', name: 'Amaldiçoado', desc: 'Não causa dano elemental, mas aumenta a chance de crítico em +20%.' },
   { id: 'charred', name: 'Carbonizado', desc: 'Aumenta dano de fogo em +25%, mas reduz resistência física em -15%.' },
@@ -1569,6 +1528,7 @@ const RELICS_DB = {
 };
 
 const ITEMS_DB = {
+  // Weapons
   espada_longa: { name: 'Espada Longa', type: 'weapon', hands: 1, atk: 10, element: 'phys', desc: 'Lâmina de aço desgastado, confiável e letal.' },
   espada_bastarda: { name: 'Espada Bastarda', type: 'weapon', hands: 1, atk: 15, critBonus: 0.06, element: 'phys', desc: 'Aço temperado de fio largo; pode ser empunhada com uma mão.' },
   maca_ferro: { name: 'Maça de Ferro', type: 'weapon', hands: 1, atk: 14, stunBonus: 0.20, element: 'phys', desc: 'Cabeça flangeada pesada que esmaga armaduras e atordoa.' },
@@ -1589,11 +1549,13 @@ const ITEMS_DB = {
   lamina_fome: { name: 'Lâmina Voraz da Fome', type: 'weapon', hands: 1, atk: 24, bleedChance: 0.45, element: 'occult', unique: true, desc: 'ÚNICO — Forjada em pacto de carne: +24 ATQ e 45% de causar Sangramento.' },
   foice_deus_antigo: { name: 'Foice do Deus Antigo', type: 'weapon', hands: 2, atk: 32, critBonus: 0.20, element: 'occult', unique: true, desc: 'ÚNICO — Relíquia profana de 2 mãos: +32 ATQ e +20% Crítico.' },
 
+  // Offhands / Foci
   escudo_ferro: { name: 'Escudo de Ferro', type: 'offhand', def: 4, desc: 'Disco de ferro batido para aparar golpes.' },
   grimorio_flamejante: { name: 'Grimório Flamejante', type: 'offhand', magAtk: 9, mindBonus: 10, desc: 'Páginas que ardem sem se consumir (+9 Atq. Mágico, +10 Mente).' },
   grimorio_peste: { name: 'Tratado da Peste', type: 'offhand', magAtk: 6, magDef: 3, mindBonus: 8, desc: 'Anotações de um médico louco (+6 Atq. Mágico, +3 Def.Mág, +8 Mente).' },
   grimorio_carne: { name: 'Grimório de Carne Viva', type: 'offhand', magAtk: 16, mindBonus: 25, unique: true, desc: 'ÚNICO — Pulsa com sangue quente (+16 Atq. Mágico, +25 Mente Máx).' },
 
+  // Armors & Helms
   armadura_enferrujada: { name: 'Armadura Enferrujada', type: 'armor', def: 6, magDef: 1, desc: 'Placas pesadas corroídas pelo tempo.' },
   manto_oculto: { name: 'Manto Oculto', type: 'armor', def: 2, magDef: 7, desc: 'Tecido ritualístico que repele maldições.' },
   manto_ocultista_supremo: { name: 'Manto do Ocultista', type: 'armor', def: 4, magDef: 12, mindBonus: 15, desc: 'Veste tecida com fios de prata lunar (+12 Def.Mág, +15 Mente).' },
@@ -1624,11 +1586,13 @@ const ITEMS_DB = {
   chapeu_bardo: { name: 'Chapéu de Bardo', type: 'helm', def: 1, spdBonus: 1, desc: 'Guizos tilintam mesmo sem vento.' },
   mascara_vidro: { name: 'Máscara de Vidro Rachado', type: 'helm', def: 1, magDef: 3, desc: 'Vidro trincado que filtra os vapores.' },
 
+  // Accessories
   anel_sorte: { name: 'Anel da Sorte', type: 'accessory', coinBonus: 0.12, critBonus: 0.08, desc: 'Relíquia dourada: +12% chance no Coin Toss e +8% Crítico.' },
   amuleto_maldicoes: { name: 'Amuleto Contra Maldições', type: 'accessory', immuneCurse: true, magDef: 5, desc: 'Talismã sagrado: Imunidade a Amaldiçoado e +5 Def.Mág.' },
   broche_sangue: { name: 'Broche de Sangue Seco', type: 'accessory', hpBonus: 18, atkBonus: 2, desc: 'Rubi coagulado que fortalece o corpo (+18 HP Máx, +2 ATQ).' },
   olho_astral: { name: 'Olho de Vidro Astral', type: 'accessory', accBonus: 0.10, mindBonus: 15, desc: 'Lente antiga que aguça a mira (+10% Precisão, +15 Mente Máx).' },
 
+  // Boss Unique Drops
   caneta_azul_profana: { name: 'Caneta Azul Profana', type: 'weapon', hands: 1, atk: 10, magAtk: 25, element: 'occult', unique: true, mindCostMult: 0.7, curseOnHit: true,
     desc: 'ÚNICO — Foco/Arma Híbrida Suprema: +25 Ataque Mágico, −30% custo de Mente e aplica Cursed nos inimigos.' },
   manto_azul_royal: { name: 'Manto Azul-Royal', type: 'armor', def: 18, magDef: 6, mindRegen: 2, unique: true,
@@ -1644,6 +1608,7 @@ const ITEMS_DB = {
   veste_tinta_eterna: { name: 'Veste de Tinta Eterna', type: 'armor', def: 22, magDef: 16, mindRegen: 3, unique: true,
     desc: 'ÚNICO — +22 DEF, +16 M.DEF e forte regeneração de Mente.' },
 
+  // Consumables, Ingredients, Books, Prosthetics & Boss Souls
   bandagem: { name: 'Bandagens Limpas', type: 'consumable', desc: 'Estanca Sangramento, estabiliza Fratura e cura 18 HP.' },
   bandagem_esteril: { name: 'Bandagem Estéril', type: 'consumable', desc: 'Cura Sangramento, Infecção e restaura 28 HP.' },
   ervas_verdes: { name: 'Ervas Verdes', type: 'consumable', desc: 'Cura Infecção e restaura 25 HP.' },
@@ -1969,7 +1934,7 @@ const ROOMS_DATA = [
 ];
 
 /* ============================================================================
-   3. THE 16 DUNGEON ENEMY ARCHETYPES (WITH BESTIARY, DIALOGUES & KIDNAPPER)
+   3. THE 15 DUNGEON ENEMY ARCHETYPES (WITH BESTIARY LORE, DIALOGUES & SOULS)
    ============================================================================ */
 const ENEMY_TEMPLATES = {
   fanta_devourer: {
@@ -2351,33 +2316,6 @@ const ENEMY_TEMPLATES = {
     loot: []
   },
 
-  carcereiro_abismo: {
-    spriteId: 'carcereiro_abismo',
-    displayName: 'O Carcereiro das Correntes (Sequestrador)',
-    levelRange: 'Nv. 10 - 24 (Caçador Oculto)',
-    lore: 'Entidade encapuzada que arrasta viajantes desavisados através de fendas nas paredes para suas celas secretas de ferro e osso.',
-    soulDrop: 4,
-    hp: 155, atk: 18, def: 6, magDef: 6, spd: 13, category: 'undead', isMiniBoss: true, xpBase: 145,
-    weakPoint: 'leftArm',
-    limbs: {
-      head: { name: 'Capuz de Ferro', hp: 48, maxHp: 48, hit: 0.46, severed: false },
-      torso: { name: 'Torso Acorrentado', hp: 155, maxHp: 155, hit: 0.88, severed: false },
-      rightArm: { name: 'Gancho de Arrasto', hp: 46, maxHp: 46, hit: 0.74, severed: false },
-      leftArm: { name: 'Corrente da Cela (Ponto Fraco)', hp: 40, maxHp: 40, hit: 0.78, severed: false },
-      legs: { name: 'Pernas', hp: 46, maxHp: 46, hit: 0.76, severed: false }
-    },
-    specialAttack: { name: 'Laço de Correntes Negras', dmg: 28, status: 'bleed', coinToss: true },
-    abilities: [
-      { id: 'arrastar_correntes', name: 'Chicotada de Correntes', requires: 'rightArm', dmg: 19, status: 'bleed', msg: 'gira correntes enferrujadas rasgando a carne!' },
-      { id: 'sussurro_cela', name: 'Claustro Eterno', requires: 'head', dmg: 11, status: 'panic', partyMindDmg: 14, msg: 'tranca os cadeados ecoando desespero na mente do grupo!' }
-    ],
-    dialogues: [
-      { text: 'Exigir a chave da cela em nome dos Deuses Antigos.', outcome: 'hesitate', msg: 'Ele recua segurando o molho de chaves enferrujadas e hesita por 1 turno!' },
-      { text: 'Tentar quebrar as correntes à força.', outcome: 'enrage', msg: 'As correntes brilham em brasa! O Carcereiro fica Enfurecido!' }
-    ],
-    loot: ['elixir_sangue', 'gazua']
-  },
-
   caneta_eterna: {
     spriteId: 'caneta_eterna',
     displayName: 'A Caneta Eterna — Escriba do Abismo',
@@ -2434,8 +2372,8 @@ const ENEMY_IMAGE_FILES = {
   zoio_sombrio: './sprites/zoio.jpg',
   davi_sombrio: './sprites/davi.jpg',
   manoel_gomes: './sprites/manoel.jpg',
-  carcereiro_abismo: './sprites/sequestrador.jpg',
-  caneta_eterna: './sprites/caneta_eterna.jpg'
+  caneta_eterna: './sprites/caneta_eterna.jpg',
+  carcereiro_correntes: './sprites/carcereiro.jpg'
 };
 
 const ENEMY_PROCESSED_SPRITES = {};
@@ -2454,6 +2392,7 @@ function createOffscreen(w, h) {
   return c;
 }
 
+// Remove APENAS o fundo verde chroma key com tolerância calibrada para compressão .jpg (preservando contornos pretos)
 function processEnemySpriteImage(img) {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
@@ -2466,6 +2405,7 @@ function processEnemySpriteImage(img) {
   const imgData = octx.getImageData(0, 0, w, h);
   const data = imgData.data;
 
+  // Amostra a cor verde de referência no canto superior esquerdo (0, 0)
   const cornerR = data[0], cornerG = data[1], cornerB = data[2];
   const cornerIsGreen = cornerG > 65 && cornerG > cornerR * 1.28 && cornerG > cornerB * 1.28;
 
@@ -2487,6 +2427,7 @@ function processEnemySpriteImage(img) {
       if (a > 0 && isGreenKey) {
         data[idx + 3] = 0;
       } else if (data[idx + 3] > 20) {
+        // Suaviza leve halo verde residual nas bordas da compressão JPG sem tocar nos contornos pretos
         if (g > 70 && g > r * 1.22 && g > b * 1.22 && (r + g + b) > 95) {
           data[idx + 1] = Math.min(g, Math.max(r, b));
         }
@@ -2523,7 +2464,9 @@ function preloadLocalSprites() {
           if (processed) {
             ENEMY_PROCESSED_SPRITES[key] = processed;
           }
-        } catch (e) {}
+        } catch (e) {
+          // Fallback procedural ativo caso o canvas bloqueie leitura
+        }
       };
       img.onerror = () => {
         if (allowUppercaseFallback && src.endsWith('.jpg')) {
@@ -2535,6 +2478,7 @@ function preloadLocalSprites() {
     tryLoad(primarySrc, true);
   });
 
+  // Pré-carregamento das imagens externas das classes (./sprites/*.jpg) com Chroma Key Verde
   Object.keys(CLASS_IMAGE_FILES).forEach((classId) => {
     const primarySrc = CLASS_IMAGE_FILES[classId];
     const tryLoadClass = (src, allowUppercaseFallback) => {
@@ -2551,7 +2495,9 @@ function preloadLocalSprites() {
               updateHUD();
             }
           }
-        } catch (e) {}
+        } catch (e) {
+          // Mantém fallback procedural automático
+        }
       };
       img.onerror = () => {
         if (allowUppercaseFallback && src.endsWith('.jpg')) {
@@ -2563,18 +2509,19 @@ function preloadLocalSprites() {
     tryLoadClass(primarySrc, true);
   });
 
-  const texImg = new Image();
-  texImg.onload = () => {
-    document.documentElement.style.setProperty('--grunge-tex', "url('./sprites/textura_bloco.jpg')");
+  // Pré-carrega o fundo de cela de masmorra (./sprites/fundo_retrato.jpg) com fallback .JPG
+  const bgImg = new Image();
+  bgImg.onload = () => {
+    document.documentElement.style.setProperty('--cell-bg', "url('./sprites/fundo_retrato.jpg')");
   };
-  texImg.onerror = () => {
-    const texUpper = new Image();
-    texUpper.onload = () => {
-      document.documentElement.style.setProperty('--grunge-tex', "url('./sprites/textura_bloco.JPG')");
+  bgImg.onerror = () => {
+    const bgUpper = new Image();
+    bgUpper.onload = () => {
+      document.documentElement.style.setProperty('--cell-bg', "url('./sprites/fundo_retrato.JPG')");
     };
-    texUpper.src = './sprites/textura_bloco.JPG';
+    bgUpper.src = './sprites/fundo_retrato.JPG';
   };
-  texImg.src = './sprites/textura_bloco.jpg';
+  bgImg.src = './sprites/fundo_retrato.jpg';
 }
 
 function drawCelBlock(targetCtx, x, y, w, h, lightCol, baseCol, shadowCol, outlineCol = '#09080c') {
@@ -2604,6 +2551,8 @@ function generateProceduralTileset() {
   drawCelBlock(wctx, 0, 14, 6, 10, '#332f3b', '#221e28', '#151219', '#0c0a10');
   drawCelBlock(wctx, 6, 14, 12, 10, '#3a3542', '#28242e', '#19161d', '#0c0a10');
   drawCelBlock(wctx, 18, 14, 6, 10, '#332f3b', '#221e28', '#151219', '#0c0a10');
+  drawCelBlock(wctx, 2, 13, 7, 5, '#4c6338', '#354726', '#212e17', '#0c0a10');
+  drawCelBlock(wctx, 14, 4, 6, 4, '#4c6338', '#354726', '#212e17', '#0c0a10');
   TILES.wall = wall;
 
   const floor = createOffscreen(24, 24);
@@ -2623,12 +2572,17 @@ function generateProceduralTileset() {
   const pctx = water.getContext('2d');
   pctx.drawImage(floor, 0, 0);
   drawCelBlock(pctx, 2, 3, 20, 18, '#38586b', '#1d3240', '#111e26', '#091014');
+  pctx.fillStyle = '#588299';
+  pctx.fillRect(5, 6, 7, 1);
+  pctx.fillRect(10, 13, 8, 1);
   TILES.water = water;
 
   const blood = createOffscreen(24, 24);
   const bctx = blood.getContext('2d');
   bctx.drawImage(floor, 0, 0);
   drawCelBlock(bctx, 3, 4, 18, 16, '#8c2020', '#591111', '#330808', '#170303');
+  bctx.fillStyle = '#b83232';
+  bctx.fillRect(6, 7, 5, 2);
   TILES.blood = blood;
 
   const grate = createOffscreen(24, 24);
@@ -2639,6 +2593,10 @@ function generateProceduralTileset() {
   for (let i = 2; i < 24; i += 5) {
     gctx.fillRect(i, 0, 3, 24);
     gctx.fillRect(0, i, 24, 3);
+    gctx.fillStyle = '#6d778a';
+    gctx.fillRect(i, 0, 1, 24);
+    gctx.fillRect(0, i, 24, 1);
+    gctx.fillStyle = '#3c424d';
   }
   TILES.grate = grate;
 
@@ -2654,6 +2612,9 @@ function generateProceduralTileset() {
   brctx.fillRect(0, 0, 24, 24);
   for (let y = 0; y < 24; y += 6) {
     drawCelBlock(brctx, 0, y, 24, 6, '#573d28', '#3d2a1b', '#261910', '#120b07');
+    brctx.fillStyle = '#2b1d12';
+    brctx.fillRect(6, y + 2, 5, 1);
+    brctx.fillRect(15, y + 3, 4, 1);
   }
   TILES.bridge = bridge;
 
@@ -2661,12 +2622,15 @@ function generateProceduralTileset() {
   const gdctx = garden.getContext('2d');
   gdctx.drawImage(floor, 0, 0);
   drawCelBlock(gdctx, 2, 2, 8, 6, '#3e522e', '#2a381f', '#1a2413', '#0d1209');
+  drawCelBlock(gdctx, 13, 14, 9, 7, '#3e522e', '#2a381f', '#1a2413', '#0d1209');
   TILES.garden = garden;
 
   const clockwork = createOffscreen(24, 24);
   const cwctx = clockwork.getContext('2d');
   cwctx.drawImage(floor, 0, 0);
   drawCelBlock(cwctx, 4, 4, 16, 16, '#8c6d32', '#5e481e', '#382a10', '#140f05');
+  cwctx.fillStyle = '#1d1a22';
+  cwctx.fillRect(9, 9, 6, 6);
   TILES.clockwork = clockwork;
 
   const throne = createOffscreen(24, 24);
@@ -2674,6 +2638,8 @@ function generateProceduralTileset() {
   thctx.fillStyle = '#0a080d';
   thctx.fillRect(0, 0, 24, 24);
   drawCelBlock(thctx, 0, 0, 12, 12, '#36262e', '#24181e', '#170f13', '#0a080d');
+  drawCelBlock(thctx, 12, 0, 12, 12, '#2d2027', '#1e1419', '#120b0f', '#0a080d');
+  drawCelBlock(thctx, 0, 12, 12, 12, '#2d2027', '#1e1419', '#120b0f', '#0a080d');
   drawCelBlock(thctx, 12, 12, 12, 12, '#36262e', '#24181e', '#170f13', '#0a080d');
   TILES.throne = throne;
 
@@ -2684,6 +2650,9 @@ function generateProceduralTileset() {
   crctx.fillRect(10, 6, 2, 5);
   crctx.fillRect(12, 11, 2, 5);
   crctx.fillRect(9, 16, 2, 6);
+  crctx.fillStyle = '#5c5469';
+  crctx.fillRect(9, 6, 1, 5);
+  crctx.fillRect(11, 11, 1, 5);
   TILES.cracked_wall = cracked;
 }
 generateProceduralTileset();
@@ -2928,7 +2897,6 @@ let gameState = {
   currentRoomId: 1,
   floor: 1,
   runSeed: null,
-  sequestroUsadoNoAndar: false,
   particles: [],
   floatingTexts: [],
   screenShake: 0,
@@ -2995,10 +2963,7 @@ function createCharacterEntity(cls, boon, phobia, isMain) {
     legs: 2,
     weapon: cls.weapon,
     armor: cls.armor,
-    offhand: null,
-    helm: null,
     accessory: null,
-    accessory2: null,
     prostheticArm: false,
     prostheticLeg: false,
     unlockedSkills: [],
@@ -3076,10 +3041,6 @@ function selectPhobia(idx) {
 
 function startNewDungeon() {
   initAudio();
-  v3SetFloor(1, null);
-  gameState.floor = 1;
-  MAX_PLAYER_LEVEL_FLOOR_1 = 15;
-
   const cls = CLASSES[selectedClassIdx];
   const boon = BOONS[selectedBoonIdx];
   const phobia = PHOBIAS[selectedPhobiaIdx];
@@ -3149,7 +3110,6 @@ function startNewDungeon() {
   gameState.currentRoomId = spawnRoomId;
   gameState.mode = 'EXPLORACAO_TOP_DOWN';
   gameState.AGUARDANDO_COIN_TOSS = false;
-  gameState.sequestroUsadoNoAndar = false;
   gameState.combat = null;
   gameState.combatAnim = null;
   gameState.particles = [];
@@ -3312,8 +3272,6 @@ function tryBreakCrackedWall(room, dir) {
 
 function enterRoom(roomId, spawnPx, spawnPy) {
   closeBottomDialogue();
-  const targetRoom = gameState.rooms.find(r => r.id === roomId);
-  if (!targetRoom) return;
   gameState.currentRoomId = roomId;
   const room = getCurrentRoom();
   room.visited = true;
@@ -3348,120 +3306,6 @@ function enterRoom(roomId, spawnPx, spawnPy) {
     }
   });
 
-  updateHUD();
-}
-
-/* ============================================================================
-   EVENTO RARO DE SEQUESTRO PARA SALA SECRETA (3% POR TROCA DE SALA, MÁX. 1x/ANDAR)
-   ============================================================================ */
-function triggerRareKidnappingEvent(fromRoomId) {
-  gameState.sequestroUsadoNoAndar = true;
-  const f = gameState.floor || 1;
-  const secretId = f === 2 ? 992 : 991;
-  const returnRoomId = fromRoomId || gameState.currentRoomId;
-  const enemyLvl = f === 2 ? 24 : 11;
-
-  let secretRoom = gameState.rooms.find(r => r.id === secretId);
-  if (!secretRoom) {
-    secretRoom = {
-      id: secretId,
-      gx: -1,
-      gy: -1,
-      isSecretPrison: true,
-      returnRoomId: returnRoomId,
-      name: `${secretId}. Cela Secreta do Carcereiro`,
-      tag: 'Cativeiro Oculto',
-      floor: 'blood',
-      exits: {},
-      desc: 'Correntes pesadas pendem do teto úmido e grades enferrujadas cercam esta câmara secreta fora do mapa. Você foi sequestrado!',
-      visited: true,
-      secretOpened: false,
-      secretWestOpened: false,
-      secretSouthOpened: false,
-      bellRung: false,
-      clockSolved: false,
-      stairsOpen: false,
-      traps: [],
-      chests: [],
-      props: [{ type: 'hanged', x: 4, y: 3, looted: false, loot: 'anel_sorte' }],
-      enemies: [],
-      enemyStates: []
-    };
-    gameState.rooms.push(secretRoom);
-  } else {
-    secretRoom.returnRoomId = returnRoomId;
-    secretRoom.exits = {};
-    secretRoom.stairsOpen = false;
-  }
-
-  const kidnapperState = {
-    type: 'carcereiro_abismo',
-    name: 'O Carcereiro das Correntes',
-    level: enemyLvl,
-    uid: `kidnapper_${f}_${Date.now()}`,
-    alive: true,
-    looted: false,
-    isKidnapper: true,
-    px: 13 * 24 + 12,
-    py: 7 * 24 + 12,
-    facingAngle: Math.PI,
-    patrolTimer: 0,
-    alerted: true
-  };
-  secretRoom.enemyStates = [kidnapperState];
-
-  playSfx('heartbeat');
-  gameState.screenShake = 14;
-  enterRoom(secretId, 6 * 24 + 12, 7 * 24 + 12);
-
-  addLog('⛓ EMBOSCADA NAS SOMBRAS! Correntes arrastam o grupo por uma fenda oculta — VOCÊ FOI SEQUESTRADO PARA UMA SALA SECRETA!', 'blood');
-  openBottomDialogue('⛓ VOCÊ FOI SEQUESTRADO!', `
-    <p style="color:#ff8a8a; font-weight:bold;">
-      Mãos enluvadas e correntes surgiram da escuridão durante a travessia e arrastaram seu grupo para uma Cela Secreta fora do mapa!
-    </p>
-    <p>Derrote <b>O Carcereiro das Correntes</b> para saquear relíquias raras, destrancar a porta de retorno e revelar uma escada para o próximo andar!</p>
-    <div style="display:flex; justify-content:flex-end; margin-top:8px;">
-      <button class="grim-btn blood" onclick="closeBottomDialogue(); startCombat([getCurrentRoom().enemyStates[0]], true);">⚔ Enfrentar o Carcereiro!</button>
-    </div>
-  `);
-}
-
-function resolveKidnapperVictory(room) {
-  if (!room || !room.isSecretPrison || room.kidnapRewarded) return;
-  room.kidnapRewarded = true;
-
-  const highRarityItems = [
-    'espada_claymore', 'lanca_abissal', 'armadura_placas', 'manto_ocultista_supremo',
-    'grimorio_flamejante', 'anel_sorte', 'amuleto_maldicoes', 'broche_sangue',
-    'olho_astral', 'elixir_sangue', 'banquete_sagrado'
-  ];
-  const relicKeys = Object.keys(RELICS_DB);
-  const rewardCount = 1 + Math.floor(Math.random() * 3);
-  const grantedNames = [];
-
-  ensureV4PlayerState();
-  for (let i = 0; i < rewardCount; i++) {
-    if (i === 0 && relicKeys.length > 0 && Math.random() < 0.65) {
-      const rKey = relicKeys[Math.floor(Math.random() * relicKeys.length)];
-      gameState.player.relics.push(rKey);
-      grantedNames.push(`🏺 Relíquia: ${RELICS_DB[rKey].name}`);
-    } else {
-      const itemKey = highRarityItems[Math.floor(Math.random() * highRarityItems.length)];
-      gameState.player.inventory.push(itemKey);
-      grantedNames.push(`💎 ${ITEMS_DB[itemKey].name}`);
-    }
-  }
-
-  const backId = room.returnRoomId || (gameState.floor === 2 ? 31 : 1);
-  room.exits.W = backId;
-  room.tileGrid = buildRoomTiles(room);
-  room.stairsOpen = true;
-  room.stairsPos = { x: 372, y: 180 };
-  room.stairsT0 = gameState.animTime;
-
-  playSfx('coin');
-  addLog(`🏆 RECOMPENSA DO CATIVEIRO (${rewardCount} itens raros): ${grantedNames.join(' | ')}`, 'gold');
-  addLog('🚪 A porta a OESTE foi destrancada para retornar ao andar, e uma ESCADARIA secreta surgiu para avançar de andar!', 'gold');
   updateHUD();
 }
 
@@ -3523,6 +3367,10 @@ function checkFootWorldCollision(room, cx, cy, isPlayer = true) {
   }
 
   return false;
+}
+
+function checkCircleWorldCollision(room, cx, cy, radius, isPlayer = true) {
+  return checkFootWorldCollision(room, cx, cy, isPlayer);
 }
 
 function resolveUnstuckPosition(room, entity) {
@@ -4172,18 +4020,11 @@ function completeBedSave(ambushed) {
     v3: {
       floor: gameState.floor || 1,
       seed: gameState.runSeed == null ? null : gameState.runSeed,
-      sequestroUsado: !!gameState.sequestroUsadoNoAndar,
-      stairs: gameState.rooms.filter(x => x.stairsOpen).map(x => x.id)
+      stairs: gameState.rooms.filter(x => x.stairsOpen).map(x => x.id),
+      kidnapUsed: !!gameState.sequestroUsadoNoAndar
     },
     rooms: gameState.rooms.map(r => ({
       id: r.id,
-      gx: r.gx,
-      gy: r.gy,
-      name: r.name,
-      exits: r.exits,
-      isSecretPrison: !!r.isSecretPrison,
-      returnRoomId: r.returnRoomId || null,
-      kidnapRewarded: !!r.kidnapRewarded,
       visited: r.visited,
       secretOpened: !!r.secretOpened,
       secretWestOpened: !!r.secretWestOpened,
@@ -4232,18 +4073,18 @@ function loadFromBedSave() {
   try {
     initAudio();
     const data = JSON.parse(raw);
-    if (data.v3 && data.v3.floor === 2) {
-      v3SetFloor(2, data.v3.seed);
-      gameState.floor = 2;
+    if (data.v3 && data.v3.seed != null) {
+      v3SetFloor(data.v3.floor, data.v3.seed);
+      gameState.floor = data.v3.floor;
       gameState.runSeed = data.v3.seed;
-      MAX_PLAYER_LEVEL_FLOOR_1 = 30;
+      MAX_PLAYER_LEVEL_FLOOR_1 = data.v3.floor === 2 ? 30 : 15;
+      gameState.sequestroUsadoNoAndar = !!data.v3.kidnapUsed;
     } else {
       v3SetFloor(1, null);
       gameState.floor = 1;
       gameState.runSeed = null;
       MAX_PLAYER_LEVEL_FLOOR_1 = 15;
     }
-    gameState.sequestroUsadoNoAndar = !!(data.v3 && data.v3.sequestroUsado);
 
     gameState.player = data.player;
     ensureV4PlayerState();
@@ -4286,7 +4127,6 @@ function loadFromBedSave() {
       const saved = data.rooms.find(s => s.id === base.id);
       return {
         ...base,
-        exits: saved && saved.exits ? saved.exits : base.exits,
         visited: saved ? saved.visited : base.id === 1,
         secretOpened: saved ? !!saved.secretOpened : false,
         secretWestOpened: saved ? !!saved.secretWestOpened : false,
@@ -4541,7 +4381,7 @@ function craftRecipe(recipeId, stationType) {
 /* ============================================================================
    9. MULTI-PARTY 2-STEP TURN-BASED COMBAT (FIXED 2-COLUMN BOTTOM BAR)
    ============================================================================ */
-let combatMenuView = 'main';
+let combatMenuView = 'main'; // 'main' | 'skills' | 'talk' | 'items' | 'target_limb' | 'target_ally'
 let pendingCombatAction = null;
 
 function getDynamicBasicAttackInfo(member) {
@@ -5006,11 +4846,6 @@ function renderCombatControls() {
           <span>👑 Especial</span><span style="font-size:16px; color:#ffe399;">${ultCost} Mente</span>
         </button>
         <button class="grim-btn cp-cmd-btn"
-          data-tt-title="Inspecionar Boss / Inimigo" data-tt-cost="Análise em Tempo Real" data-tt-desc="Exibe HP, condições ativas, partes do corpo e comportamento de ${esc(enemy.name)}."
-          onclick="openEnemyInspectModal()">
-          <span>🔍 Inspecionar Boss</span><span style="font-size:16px; color:#f5d27a;">Status</span>
-        </button>
-        <button class="grim-btn cp-cmd-btn"
           data-tt-title="Conversar / Negociar" data-tt-cost="Ação Social" data-tt-desc="Tenta dialogar, distrair ou negociar com ${esc(enemy.name)}."
           onclick="openCombatTalkMenu()">
           <span>💬 Conversar</span><span style="font-size:16px; color:#b5aa9d;">▸</span>
@@ -5029,6 +4864,11 @@ function renderCombatControls() {
           data-tt-title="Fugir do Combate" data-tt-cost="Chance baseada em Velocidade" data-tt-desc="Tenta recuar para as sombras e escapar da luta."
           onclick="combatFlee()">
           <span>🏃 Fugir</span>
+        </button>
+        <button class="grim-btn cp-cmd-btn"
+          data-tt-title="Inspecionar" data-tt-cost="Ação livre — não gasta o turno" data-tt-desc="Abre o painel com HP, condições, partes do corpo e dicas táticas do alvo atual."
+          onclick="v7OpenInspect()">
+          <span>🔍 ${enemy.isBoss ? 'Inspecionar Boss' : 'Status do Inimigo'}</span><span style="font-size:16px; color:#79a7cf;">▸</span>
         </button>
       </div>
     `;
@@ -5745,8 +5585,8 @@ function combatFlee() {
   if (c.activePartyIdx < 0) return;
 
   const enemy = getActiveCombatEnemy();
-  if (enemy && (enemy.isBoss || enemy.type === 'carcereiro_abismo')) {
-    addLog('Não há escapatória desta câmara!', 'blood');
+  if (enemy && enemy.isBoss) {
+    addLog('Não há escapatória diante do Trono do Chefe Final!', 'blood');
     return;
   }
   const member = gameState.party[c.activePartyIdx];
@@ -6200,9 +6040,6 @@ function handleAllEnemiesDefeated() {
 
   addLog(`Cadáver(es) saqueáveis jazem na câmara (aperte E perto deles).`, 'system');
 
-  const curRoom = getCurrentRoom();
-  const defeatedKidnapper = c.enemies.some(e => e.type === 'carcereiro_abismo' || (e.enemyState && e.enemyState.isKidnapper));
-
   if (c.enemies.some(e => e.isBoss)) {
     exitCombatToExploration();
     triggerVictory();
@@ -6210,155 +6047,29 @@ function handleAllEnemiesDefeated() {
   }
 
   exitCombatToExploration();
-  if (defeatedKidnapper && curRoom && curRoom.isSecretPrison) {
-    resolveKidnapperVictory(curRoom);
-  }
 }
 
-/* ============================================================================
-   JANELA EM TEMPO REAL: INSPECIONAR BOSS / INIMIGO EM COMBATE
-   ============================================================================ */
-function openEnemyInspectModal() {
-  if (!gameState.combat || gameState.AGUARDANDO_COIN_TOSS) return;
-  const enemy = getActiveCombatEnemy();
-  if (!enemy) return;
+function exitCombatToExploration() {
+  gameState.combat = null;
+  gameState.combatAnim = null;
+  gameState.AGUARDANDO_COIN_TOSS = false;
+  gameState.mode = 'EXPLORACAO_TOP_DOWN';
+  combatMenuView = 'main';
+  pendingCombatAction = null;
 
-  const tpl = ENEMY_TEMPLATES[enemy.type] || {};
-  const bestiary = loadBestiaryData();
-  const knownWeak = (bestiary[enemy.type] && bestiary[enemy.type].weakPointDiscovered) || enemy.vulnerable;
+  document.getElementById('game-screen').classList.remove('combat-mode');
+  document.getElementById('combat-panel').style.display = 'none';
+  document.getElementById('explore-panel').style.display = 'flex';
+  document.getElementById('hud-minimap-wrap').style.display = 'flex';
 
-  const roleLabel = enemy.isBoss ? '👑 CHEFE DE ANDAR' : (enemy.isMiniBoss ? '⚔ MINI-BOSS DE ELITE' : '💀 CRIATURA HOSTIL');
-  const hpPct = Math.max(0, Math.min(100, Math.round((enemy.hp / enemy.maxHp) * 100)));
-
-  const conds = [];
-  if (enemy.vulnerable) conds.push(`<span class="status-pill vuln">⚡ VULNERÁVEL (Próximo golpe causa dano massivo)</span>`);
-  if (enemy.enraged) conds.push(`<span class="status-pill enraged">😡 ENFURECIDO (+50% ATQ, imune a atordoamento)</span>`);
-  if (enemy.bleed > 0) conds.push(`<span class="status-pill bleed">🩸 SANGRANDO (${enemy.bleed} turno${enemy.bleed > 1 ? 's' : ''})</span>`);
-  if (enemy.burn > 0) conds.push(`<span class="status-pill burn">🔥 QUEIMANDO (${enemy.burn} turno${enemy.burn > 1 ? 's' : ''})</span>`);
-  if (enemy.cursed > 0) conds.push(`<span class="status-pill cursed">☠ AMALDIÇOADO (${enemy.cursed} turno${enemy.cursed > 1 ? 's' : ''} · -20% ATQ)</span>`);
-  if (enemy.stunned > 0) conds.push(`<span class="status-pill panic">💫 ATORDOADO (${enemy.stunned} turno)</span>`);
-  if (enemy.reflectGuard > 0) conds.push(`<span class="status-pill gold">🧤 CONTRA-ATAQUE ("RECEBA!" · ${enemy.reflectGuard} turno${enemy.reflectGuard > 1 ? 's' : ''})</span>`);
-  if (enemy.evasionBoost > 0) conds.push(`<span class="status-pill panic">💨 EVASÃO ELEVADA (+${Math.round(enemy.evasionBoost * 100)}%)</span>`);
-  if (enemy.spdBuff > 0) conds.push(`<span class="status-pill">⚡ VELOCIDADE AUMENTADA (+${enemy.spdBuff} VEL)</span>`);
-  if (enemy.telegraphingSpecial) conds.push(`<span class="status-pill enraged">⚠ PREPARANDO GOLPE LETAL: ${enemy.telegraphingSpecial.name}</span>`);
-  if (enemy.markedTargetIdx >= 0) {
-    const mName = (gameState.party[enemy.markedTargetIdx] || gameState.player).shortName;
-    conds.push(`<span class="status-pill cursed">🔵 ALVO MARCADO: ${mName}</span>`);
-  }
-  const condHtml = conds.length > 0
-    ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">${conds.join('')}</div>`
-    : `<div style="color:#8f8477; font-size:16px;">Nenhuma condição negativa ou buff ativo no momento.</div>`;
-
-  const limbsHtml = Object.keys(enemy.limbs).map(k => {
-    const l = enemy.limbs[k];
-    const lPct = Math.max(0, Math.min(100, Math.round((l.hp / l.maxHp) * 100)));
-    const isWeak = (k === enemy.weakPoint) && knownWeak;
-    let stateTxt = 'Íntegro';
-    let stateCol = '#8fd98f';
-    if (l.severed) { stateTxt = 'DESTRUÍDO / MUTILADO'; stateCol = '#ff6b6b'; }
-    else if (l.hp < l.maxHp) { stateTxt = `Danificado (${lPct}%)`; stateCol = '#f5d27a'; }
-
-    const limbNote = l.severed
-      ? 'Membro inutilizado — habilidades dependentes deste membro foram bloqueadas.'
-      : (isWeak ? '⚡ PONTO FRACO IDENTIFICADO: Destruir deixa o alvo VULNERÁVEL!'
-        : (l.armored ? '🛡 Blindado: Absorve 45% do dano até ser quebrado.'
-          : (k === 'head' ? '🎯 Ponto vital: Alto multiplicador de dano crítico.' : 'Membro funcional.')));
-
-    return `
-      <div style="background:#141116; border:1px solid ${l.severed ? '#5e1d1d' : (isWeak ? '#d4a64a' : '#3b333d')}; padding:6px 9px; margin-bottom:5px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <b style="color:${l.severed ? '#9c9184' : '#ffffff'}; font-size:17px;">${l.name} ${isWeak ? '⚡' : ''}</b>
-          <span style="color:${stateCol}; font-size:16px;">${stateTxt} — HP ${l.hp}/${l.maxHp}</span>
-        </div>
-        <div style="font-size:15px; color:#a69b8e;">${limbNote}</div>
-      </div>
-    `;
-  }).join('');
-
-  const abList = [
-    ...(enemy.specialAttack ? [`<b>${enemy.specialAttack.name}</b> (Golpe telegráfico com Coin Toss)`] : []),
-    ...(enemy.abilities || []).map(a => `<b>${a.name}</b>${a.requires && enemy.limbs[a.requires] ? ` [Requer: ${enemy.limbs[a.requires].name}${enemy.limbs[a.requires].severed ? ' — INUTILIZADO' : ''}]` : ''}`)
-  ];
-
-  const tacticalTip = enemy.telegraphingSpecial
-    ? `⚠ ALERTA IMEDIATO: ${enemy.name} vai disparar <b>${enemy.telegraphingSpecial.name}</b>! Prepare-se para o Coin Toss ou tente atordoá-lo/quebrar o membro responsável.`
-    : (enemy.type === 'manoel_gomes'
-      ? 'Destruir o Braço Esquerdo (Relógio Dourado) impede a regeneração da Aura Azul Profana a cada 3 turnos.'
-      : (enemy.type === 'carcereiro_abismo'
-        ? 'Quebre a Corrente da Cela (Braço Esquerdo) para deixá-lo Vulnerável e encerrar o cativeiro rapidamente.'
-        : (knownWeak && enemy.limbs[enemy.weakPoint]
-          ? `Concentre ataques em <b>${enemy.limbs[enemy.weakPoint].name}</b> para expor o ponto fraco e deixar o alvo Vulnerável.`
-          : 'Analise e destrua os membros ofensivos para bloquear as habilidades mais perigosas do inimigo.')));
-
-  openModal(`🔍 Análise de Combate — ${enemy.name}`, `
-    <div style="background:#120f14; border:1px solid #7a6342; padding:8px 10px; margin-bottom:8px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-        <span style="color:#f5d27a; font-family:'Cinzel',serif; font-size:16px;">${roleLabel} · Nível ${enemy.level}</span>
-        <span style="color:#ff8a8a; font-weight:bold; font-size:18px;">HP: ${enemy.hp}/${enemy.maxHp} (${hpPct}%)</span>
-      </div>
-      <div class="bar hp" style="height:10px; margin:5px 0;"><i style="width:${hpPct}%;"></i></div>
-      <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:16px; color:#cfc5b8;">
-        <span>⚔ ATQ: <b>${enemy.atk}</b></span>
-        <span>🛡 DEF: <b>${enemy.def}</b></span>
-        <span>✨ M.DEF: <b>${enemy.magDef}</b></span>
-        <span>⚡ VEL: <b>${getEffectiveEnemySpeed(enemy)}</b></span>
-      </div>
-      ${tpl.lore ? `<div style="font-size:15px; color:#9c9184; margin-top:4px; font-style:italic;">${tpl.lore}</div>` : ''}
-    </div>
-
-    <div class="sec-title">🩸 Estados &amp; Condições Ativas</div>
-    <div style="margin-bottom:10px;">${condHtml}</div>
-
-    <div class="sec-title">🦴 Estado das Partes do Corpo</div>
-    <div style="margin-bottom:10px;">${limbsHtml}</div>
-
-    <div class="sec-title">📖 Comportamento &amp; Padrão de Ataque</div>
-    <div style="background:#151218; border:1px solid #4a3b28; padding:7px 10px; font-size:16px; color:#e6d5b8;">
-      <div style="margin-bottom:4px;"><b>Habilidades Conhecidas:</b> ${abList.join(' · ') || 'Investida física'}</div>
-      <div style="color:#f5d27a;"><b>Dica Tática:</b> ${tacticalTip}</div>
-    </div>
-  `);
-}
-
-function openMapModal() {
-  if (gameState.AGUARDANDO_COIN_TOSS) return;
-  const ordered = [];
-  for (let y = 0; y < 5; y++) {
-    for (let x = 0; x < 6; x++) {
-      ordered.push(gameState.rooms.find(r => r.gx === x && r.gy === y));
-    }
+  const logEl = document.getElementById('game-log');
+  const sidePanel = document.querySelector('.side-panel');
+  const minimapWrap = document.getElementById('hud-minimap-wrap');
+  if (logEl && sidePanel && minimapWrap && logEl.parentNode !== sidePanel) {
+    sidePanel.insertBefore(logEl, minimapWrap);
   }
 
-  const cells = ordered.map(r => {
-    if (!r) return `<div class="map-cell">---</div>`;
-    const isCur = r.id === gameState.currentRoomId;
-    const hasNpc = gameState.npcs.some(n => n.roomId === r.id);
-    const cls = `map-cell ${r.visited ? 'visited' : ''} ${isCur ? 'current' : ''} ${r.bed ? 'bed' : ''}`;
-    const label = r.visited ? r.name : `${r.id}. ???`;
-    const icon = r.bed ? '🛏' : ((r.id === 20 || r.id === 60) ? '👑' : (hasNpc && r.visited ? '👤' : ''));
-    return `<div class="${cls}">${icon} ${label}</div>`;
-  }).join('');
-
-  const secretRooms = gameState.rooms.filter(r => r.isSecretPrison && r.visited);
-  const secretHtml = secretRooms.length > 0 ? `
-    <div style="margin-top:8px;">
-      <div style="font-size:14px; color:#d8a6ff; margin-bottom:4px;">⛓ Câmara Secreta Descoberta:</div>
-      ${secretRooms.map(sr => `
-        <div class="map-cell visited secret ${sr.id === gameState.currentRoomId ? 'current' : ''}" style="min-height:36px;">
-          ⛓ ${sr.name} ${sr.stairsOpen ? '(Escada Aberta)' : ''}
-        </div>
-      `).join('')}
-    </div>
-  ` : '';
-
-  const floorTitle = gameState.floor === 2 ? 'Mapa das Catacumbas Profundas (2º Andar)' : 'Mapa das 30 Salas Subterrâneas (1º Andar)';
-  openModal(floorTitle, `
-    <div style="font-size:15px; color:#9c9184;">
-      Vermelho: Posição Atual | 🛏: Cama de Save | 👤: Sobrevivente Recrutável
-    </div>
-    <div class="minimap-grid">${cells}</div>
-    ${secretHtml}
-  `);
+  updateHUD();
 }
 
 /* ============================================================================
@@ -6950,6 +6661,32 @@ function openInventoryModal() {
   `, 'inv-expanded');
 }
 
+function openMapModal() {
+  if (gameState.AGUARDANDO_COIN_TOSS) return;
+  const ordered = [];
+  for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < 6; x++) {
+      ordered.push(gameState.rooms.find(r => r.gx === x && r.gy === y));
+    }
+  }
+
+  const cells = ordered.map(r => {
+    const isCur = r.id === gameState.currentRoomId;
+    const hasNpc = gameState.npcs.some(n => n.roomId === r.id);
+    const cls = `map-cell ${r.visited ? 'visited' : ''} ${isCur ? 'current' : ''} ${r.bed ? 'bed' : ''}`;
+    const label = r.visited ? r.name : `${r.id}. ???`;
+    const icon = r.bed ? '🛏' : ((r.id === 20 || r.id === 60) ? '👑' : (hasNpc && r.visited ? '👤' : ''));
+    return `<div class="${cls}">${icon} ${label}</div>`;
+  }).join('');
+
+  openModal('Mapa das 30 Salas Subterrâneas', `
+    <div style="font-size:15px; color:#9c9184;">
+      Vermelho: Posição Atual | 🛏: Cama de Save | 👤: Sobrevivente Recrutável
+    </div>
+    <div class="minimap-grid">${cells}</div>
+  `);
+}
+
 function openBestiaryModal() {
   if (gameState.AGUARDANDO_COIN_TOSS) return;
   const bestiary = loadBestiaryData();
@@ -7042,7 +6779,6 @@ function drawEnemyPortraitFallback(targetCtx, spriteId, cx, cy) {
     zoio_sombrio: ['#858a94', '#3a72d4'],
     davi_sombrio: ['#9a9fa8', '#242329'],
     manoel_gomes: ['#2956b8', '#ffd24d'],
-    carcereiro_abismo: ['#4e4859', '#9aa1ac'],
     caneta_eterna: ['#2a3aa8', '#c8962e']
   };
   const [c1, c2] = colMap[spriteId] || ['#6e6378', '#cfc5b8'];
@@ -7171,10 +6907,6 @@ function updateHUD() {
 
   if (gameState.mode === 'COMBATE_TURNO' && gameState.combat) {
     renderCombatControls();
-    if (document.getElementById('modal-backdrop').classList.contains('active') &&
-        document.getElementById('modal-title').textContent.startsWith('🔍 Análise de Combate')) {
-      openEnemyInspectModal();
-    }
   }
 }
 
@@ -7234,46 +6966,37 @@ function renderHudMinimap(t) {
   const offX = 14;
   const offY = 10;
 
-  const gridRooms = gameState.rooms.filter(r => !r.isSecretPrison && r.gx >= 0 && r.gy >= 0);
-  const roomById = new Map(gridRooms.map(r => [r.id, r]));
-
   const curRoom = getCurrentRoom();
   const visibleIds = new Set();
-  gridRooms.forEach(r => {
+  gameState.rooms.forEach(r => {
     if (r.visited) visibleIds.add(r.id);
   });
-  if (curRoom && !curRoom.isSecretPrison) {
+  if (curRoom) {
     Object.keys(curRoom.exits).forEach(dir => {
       if (dir === 'E' && curRoom.secretEast && !curRoom.secretOpened) return;
       if (dir === 'W' && curRoom.secretWest && !curRoom.secretWestOpened) return;
       if (dir === 'S' && curRoom.secretSouth && !curRoom.secretSouthOpened) return;
-      if (roomById.has(curRoom.exits[dir])) visibleIds.add(curRoom.exits[dir]);
+      visibleIds.add(curRoom.exits[dir]);
     });
   }
 
-  gridRooms.forEach(r => {
-    if (!visibleIds.has(r.id)) return;
+  gameState.rooms.forEach(r => {
+    if (!visibleIds.has(r.id) || r.hiddenFromMap) return;
     const rx = offX + r.gx * (cellW + gapX);
     const ry = offY + r.gy * (cellH + gapY);
 
-    if (r.exits.E && (!r.secretEast || r.secretOpened) && visibleIds.has(r.exits.E)) {
-      const target = roomById.get(r.exits.E);
-      if (target && target.gx === r.gx + 1 && target.gy === r.gy) {
-        miniCtx.fillStyle = r.visited ? '#8c7a62' : '#352e3d';
-        miniCtx.fillRect(rx + cellW, ry + Math.floor(cellH / 2) - 3, gapX, 6);
-      }
+    if (r.exits.E && (!r.secretEast || r.secretOpened) && visibleIds.has(r.exits.E) && window.v7Adj(r, r.exits.E, 1, 0)) {
+      miniCtx.fillStyle = r.visited ? '#8c7a62' : '#352e3d';
+      miniCtx.fillRect(rx + cellW, ry + Math.floor(cellH / 2) - 3, gapX, 6);
     }
-    if (r.exits.S && (!r.secretSouth || r.secretSouthOpened) && visibleIds.has(r.exits.S)) {
-      const target = roomById.get(r.exits.S);
-      if (target && target.gx === r.gx && target.gy === r.gy + 1) {
-        miniCtx.fillStyle = r.visited ? '#8c7a62' : '#352e3d';
-        miniCtx.fillRect(rx + Math.floor(cellW / 2) - 3, ry + cellH, 6, gapY);
-      }
+    if (r.exits.S && (!r.secretSouth || r.secretSouthOpened) && visibleIds.has(r.exits.S) && window.v7Adj(r, r.exits.S, 0, 1)) {
+      miniCtx.fillStyle = r.visited ? '#8c7a62' : '#352e3d';
+      miniCtx.fillRect(rx + Math.floor(cellW / 2) - 3, ry + cellH, 6, gapY);
     }
   });
 
-  gridRooms.forEach(r => {
-    if (!visibleIds.has(r.id)) return;
+  gameState.rooms.forEach(r => {
+    if (!visibleIds.has(r.id) || r.hiddenFromMap) return;
     const rx = offX + r.gx * (cellW + gapX);
     const ry = offY + r.gy * (cellH + gapY);
     const isCur = r.id === gameState.currentRoomId;
@@ -7322,17 +7045,6 @@ function renderHudMinimap(t) {
       miniCtx.fillRect(rx + cellW - 11, ry + cellH - 10, 7, 7);
     }
   });
-
-  if (curRoom && curRoom.isSecretPrison) {
-    miniCtx.fillStyle = 'rgba(20, 10, 28, 0.92)';
-    miniCtx.fillRect(10, mh - 26, mw - 20, 20);
-    miniCtx.strokeStyle = '#b16ce0';
-    miniCtx.strokeRect(10.5, mh - 25.5, mw - 21, 19);
-    miniCtx.fillStyle = '#f3d8ff';
-    miniCtx.font = '13px VT323, monospace';
-    miniCtx.textAlign = 'center';
-    miniCtx.fillText('⛓ CELA SECRETA (FORA DO MAPA)', mw / 2, mh - 12);
-  }
 }
 
 function spawnBloodParticles(x, y, count) {
@@ -7364,6 +7076,206 @@ function getClassCloakColor(classId) {
     case 'graverobber': return '#3b424f';
     default: return '#524539';
   }
+}
+
+function drawExplorationScene(t) {
+  const room = getCurrentRoom();
+  const p = gameState.player;
+  if (!room || !p) return;
+
+  const TILE = 24;
+  for (let y = 0; y < 15; y++) {
+    for (let x = 0; x < 20; x++) {
+      const type = room.tileGrid[y][x];
+      const px = x * TILE;
+      const py = y * TILE;
+      ctx.drawImage(TILES[type] || TILES.floor, px, py);
+
+      if (type !== 'wall' && type !== 'cracked_wall' && y > 0 && (room.tileGrid[y - 1][x] === 'wall' || room.tileGrid[y - 1][x] === 'cracked_wall')) {
+        ctx.fillStyle = 'rgba(6, 5, 9, 0.65)';
+        ctx.fillRect(px, py, TILE, 5);
+      }
+
+      if (type === 'water' && Math.sin(t * 3 + x + y) > 0.6) {
+        ctx.fillStyle = '#6da1bd';
+        ctx.fillRect(px + 8, py + 10, 5, 1);
+      }
+    }
+  }
+
+  if (window.v3DrawRoomDecor) window.v3DrawRoomDecor(room, t);
+  if (room.props) {
+    room.props.forEach(pr => {
+      const px = pr.x * TILE;
+      const py = pr.y * TILE;
+      if (pr.type === 'rug') {
+        drawCelBlock(ctx, px - 12, py - 6, 48, 36, '#7a2222', '#521313', '#2e0909', '#140303');
+        ctx.fillStyle = '#b88a32';
+        ctx.fillRect(px - 9, py - 3, 42, 1);
+        ctx.fillRect(px - 9, py + 26, 42, 1);
+      } else if (pr.type === 'bookshelf') {
+        drawCelBlock(ctx, px, py, 24, 22, '#5e4028', '#3d2817', '#24160c', '#0d0804');
+        const spineCols = ['#8a2424', '#2e5941', '#384e73', '#8c6b27'];
+        for (let bx = 3; bx < 20; bx += 4) {
+          ctx.fillStyle = spineCols[(bx + pr.x) % spineCols.length];
+          ctx.fillRect(px + bx, py + 3, 3, 6);
+          ctx.fillRect(px + bx, py + 12, 3, 6);
+        }
+      } else if (pr.type === 'dead_tree') {
+        drawCelBlock(ctx, px + 7, py + 4, 10, 18, '#544d47', '#3b3531', '#211d1b', '#0c0a09');
+        ctx.fillStyle = '#3b3531';
+        ctx.fillRect(px + 2, py + 6, 6, 3);
+        ctx.fillRect(px + 16, py + 4, 6, 3);
+      } else if (pr.type === 'bell') {
+        drawCelBlock(ctx, px - 4, py - 4, 32, 28, '#a68238', '#735721', '#423010', '#140e04');
+        ctx.fillStyle = '#140e04';
+        ctx.fillRect(px + 10, py + 6, 3, 14);
+      } else if (pr.type === 'hanged') {
+        ctx.fillStyle = '#735a38';
+        ctx.fillRect(px + 11, py - 10, 2, 12);
+        drawCelBlock(ctx, px + 7, py + 2, 10, 14, '#5e564e', '#3d3732', '#211d1b', '#0c0a09');
+      }
+    });
+  }
+
+  if (room.astralClock) {
+    drawCelBlock(ctx, 9 * TILE, 6 * TILE, 48, 48, '#b58d3d', '#785a20', '#45320f', '#140e04');
+    ctx.fillStyle = '#18151f';
+    ctx.fillRect(9 * TILE + 12, 6 * TILE + 12, 24, 24);
+  }
+
+  if (room.bed) {
+    const br = getBedRect(room);
+    drawCelBlock(ctx, br.x, br.y, br.w, br.h, '#5c3e24', '#3b2614', '#21140a', '#0c0703');
+    drawCelBlock(ctx, br.x + 4, br.y + 3, br.w - 8, br.h - 6, '#8f8477', '#635b52', '#3d3832', '#171412');
+    drawCelBlock(ctx, br.x + 4, br.y + 4, 10, br.h - 8, '#cfc3b4', '#9e9386', '#6e655b', '#171412');
+  }
+
+  if (room.altar) {
+    const ax = 10 * TILE - 12, ay = 4 * TILE;
+    drawCelBlock(ctx, ax, ay, 24, 18, '#4a4352', '#2e2933', '#19161c', '#09080c');
+    drawCelBlock(ctx, ax + 4, ay + 4, 16, 8, '#a82222', '#6e1212', '#3d0808', '#170202');
+  }
+
+  if (room.campfire) {
+    const fx = room.campfire.x * TILE + 4, fy = room.campfire.y * TILE + 6;
+    drawCelBlock(ctx, fx, fy + 8, 16, 6, '#5c3e24', '#3b2614', '#21140a', '#0c0703');
+    const flk = Math.round(Math.sin(t * 15) * 2);
+    ctx.fillStyle = '#e66c1c';
+    ctx.fillRect(fx + 3, fy + 1 - flk, 10, 8 + flk);
+    ctx.fillStyle = '#ffd24d';
+    ctx.fillRect(fx + 5, fy + 3 - flk, 6, 5 + flk);
+  }
+
+  if (room.alchemyTable) {
+    const alx = room.alchemyTable.x * TILE + 2, aly = room.alchemyTable.y * TILE + 4;
+    drawCelBlock(ctx, alx, aly, 20, 14, '#5e4430', '#3d2b1d', '#21160e', '#0c0805');
+    ctx.fillStyle = '#4fd18b';
+    ctx.fillRect(alx + 4, aly - 3, 4, 5);
+    ctx.fillStyle = '#5c9ce6';
+    ctx.fillRect(alx + 11, aly - 4, 4, 6);
+  }
+
+  if (room.traps) {
+    room.traps.forEach(tr => {
+      const tx = tr.x * TILE + 4, ty = tr.y * TILE + 4;
+      if (tr.triggered) {
+        drawCelBlock(ctx, tx, ty, 16, 16, '#8a2222', '#521111', '#290707', '#0d0303');
+        ctx.fillStyle = '#cfd6de';
+        ctx.fillRect(tx + 3, ty + 3, 3, 3);
+        ctx.fillRect(tx + 10, ty + 3, 3, 3);
+        ctx.fillRect(tx + 3, ty + 10, 3, 3);
+        ctx.fillRect(tx + 10, ty + 10, 3, 3);
+      } else {
+        drawCelBlock(ctx, tx + 2, ty + 2, 12, 12, '#342f3d', '#24202b', '#16131a', '#0c0a10');
+      }
+    });
+  }
+
+  room.chests.forEach(ch => {
+    const cx = ch.x * TILE + 3;
+    const cy = ch.y * TILE + 5;
+    drawCelBlock(ctx, cx, cy, 18, 14, ch.opened ? '#362b22' : '#735030', ch.opened ? '#241c16' : '#4f351e', '#170f08', '#0a0704');
+    ctx.fillStyle = ch.opened ? '#4a423b' : '#d4a33d';
+    ctx.fillRect(cx + 1, cy + 5, 16, 2);
+    if (!ch.opened) ctx.fillRect(cx + 8, cy + 4, 2, 4);
+  });
+
+  gameState.npcs.filter(n => n.roomId === room.id).forEach(n => {
+    const nx = n.px - 12;
+    const ny = n.py - 12;
+    drawTopDownCharacter(nx, ny, getClassCloakColor(n.character.classId), '#d4c3b0', false, 0, n.character.arms, false);
+    const bob = Math.round(Math.sin(t * 5) * 1);
+    drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a');
+  });
+
+  (room.enemyStates || []).forEach(es => {
+    const ex = es.px - 12;
+    const ey = es.py - 12;
+    if (es.alive) {
+      ctx.save();
+      ctx.fillStyle = es.alerted ? 'rgba(215, 45, 45, 0.16)' : 'rgba(220, 175, 65, 0.09)';
+      ctx.beginPath();
+      ctx.moveTo(es.px, es.py);
+      ctx.arc(es.px, es.py, 135, es.facingAngle - 0.96, es.facingAngle + 0.96);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      drawTopDownEnemy(ex, ey, es.type, Math.floor(t * 4) % 2);
+
+      if (es.alerted) {
+        const alertBob = Math.round(Math.sin(t * 14) * 2);
+        drawCelBlock(ctx, es.px - 5, ey - 13 + alertBob, 10, 11, '#ff4d4d', '#b81d1d', '#4f0808', '#08070a');
+        ctx.fillStyle = '#fff5f5';
+        ctx.font = 'bold 11px VT323, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', es.px, ey - 4 + alertBob);
+      }
+    } else {
+      drawCelBlock(ctx, ex + 2, ey + 10, 20, 10, '#7a1919', '#4f0e0e', '#2b0606', '#120202');
+      drawCelBlock(ctx, ex + 5, ey + 11, 12, 6, '#9e9084', '#6e635a', '#453d37', '#14110f');
+    }
+  });
+
+  const px = p.px - 12;
+  const py = p.py - 12;
+  drawTopDownCharacter(px, py, getClassCloakColor(p.classId), '#d4c3b0', false, p.walkFrame, p.arms, false);
+
+  const partyHasAbyssalEyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
+  const lightCanvas = createOffscreen(480, 360);
+  const lctx = lightCanvas.getContext('2d');
+  lctx.fillStyle = 'rgba(4, 3, 6, 0.93)';
+  lctx.fillRect(0, 0, 480, 360);
+
+  const centerX = p.px;
+  const centerY = p.py;
+  const flicker = Math.sin(t * 14) * 3;
+  let radius = 150 + flicker;
+  if (!partyHasAbyssalEyes) {
+    radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * 118 + flicker;
+  }
+
+  lctx.globalCompositeOperation = 'destination-out';
+  const grad = lctx.createRadialGradient(centerX, centerY, radius * 0.25, centerX, centerY, radius);
+  grad.addColorStop(0, 'rgba(0,0,0,1)');
+  grad.addColorStop(0.7, 'rgba(0,0,0,0.75)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  lctx.fillStyle = grad;
+  lctx.beginPath();
+  lctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  lctx.fill();
+
+  ctx.drawImage(lightCanvas, 0, 0);
+
+  if (p.torchSeconds > 0 || partyHasAbyssalEyes) {
+    ctx.fillStyle = partyHasAbyssalEyes ? 'rgba(90, 115, 150, 0.06)' : 'rgba(220, 140, 45, 0.08)';
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  renderHudMinimap(t);
 }
 
 function drawTopDownEnemy(x, y, enemyType, frame) {
@@ -7463,6 +7375,7 @@ function drawCustomEnemySprite(en, cx, cy, t) {
     return;
   }
 
+  // Fallback procedural
   drawCelBlock(ctx, cx - 28, cy - 16, 56, 66, '#58606e', '#3b414d', '#1c1f26');
   drawCelBlock(ctx, cx - 15, cy - 48, 30, 32, '#c9a58a', '#967760', '#544133');
   ctx.fillStyle = '#ffffff';
@@ -7490,14 +7403,9 @@ function syncCanvasResolutionForMode() {
       ctx.imageSmoothingEnabled = false;
     }
   } else {
-    const cw = wrap.clientWidth || 480;
-    const ch = wrap.clientHeight || 360;
-    const aspect = Math.max(0.75, Math.min(3.5, cw / Math.max(1, ch)));
-    const targetH = 360;
-    const targetW = Math.max(360, Math.round(targetH * aspect));
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
+    if (canvas.width !== 480 || canvas.height !== 360) {
+      canvas.width = 480;
+      canvas.height = 360;
       ctx.imageSmoothingEnabled = false;
     }
   }
@@ -7611,6 +7519,7 @@ function renderLoop(timestamp) {
 
 window.addEventListener('keydown', (e) => {
   if (gameState.AGUARDANDO_COIN_TOSS) return;
+  if (window.v7Key && window.v7Key(e)) return;
 
   const key = e.key.toLowerCase();
   keysPressed[key] = true;
@@ -7828,6 +7737,7 @@ function spriteURL(kind, id) {
   const art = ({ c: CLASS_ART, b: BOON_ART, p: PHOBIA_ART })[kind][id];
   if (!art) return '';
   try {
+    // Classes geram fundo transparente para exibir ./sprites/fundo_retrato.jpg atrás do personagem
     return SPR[key] = makeSprite(art, kind === 'c').toDataURL();
   } catch (err) {
     return '';
@@ -7872,27 +7782,21 @@ function installOrnaments() {
 }
 
 function initCreationUI() {
-  const card = (sel, click, img, title, desc, meta, isChar = false, theme = null) => {
-    const styleVars = theme
-      ? `style="--card-tint-top:${theme.top}; --card-tint-bot:${theme.bot}; --card-border:${theme.border}; --card-accent:${theme.accent}; --card-glow:${theme.glow};"`
-      : '';
-    return `
-      <div class="choice-card ${sel ? 'selected' : ''}" ${styleVars} onclick="${click}">
-        <div class="portrait-frame ${isChar ? 'char-cell' : ''}">
-          <img src="${img}" alt="">
-        </div>
-        <div class="cc-body">
-          <div class="choice-title">${title}</div>
-          <div class="choice-desc">${desc}</div>
-          ${meta || ''}
-        </div>
+  const card = (sel, click, img, title, desc, meta, isChar = false) => `
+    <div class="choice-card ${sel ? 'selected' : ''}" onclick="${click}">
+      <div class="portrait-frame ${isChar ? 'char-cell' : ''}">
+        <img src="${img}" alt="">
       </div>
-    `;
-  };
+      <div class="cc-body">
+        <div class="choice-title">${title}</div>
+        <div class="choice-desc">${desc}</div>
+        ${meta || ''}
+      </div>
+    </div>
+  `;
 
   document.getElementById('class-grid').innerHTML = CLASSES.map((c, i) => {
     const a = ARCH[c.id];
-    const theme = CLASS_CARD_THEMES[c.id] || null;
     return card(
       i === selectedClassIdx,
       `selectClass(${i})`,
@@ -7900,17 +7804,16 @@ function initCreationUI() {
       c.name,
       c.desc,
       `<div class="choice-meta">HP ${c.stats.maxHp} | Mente ${c.stats.maxMind} | VEL ${c.stats.spd} | ${c.arms === 1 ? '1 Braço' : '2 Braços'}<br/>Especial: <b>${c.skill.name}</b><br/><span class="badge ${a}">${ARCH_INFO[a].label}</span></div>`,
-      true,
-      theme
+      true
     );
   }).join('');
 
   document.getElementById('boon-grid').innerHTML = BOONS.map((b, i) =>
-    card(i === selectedBoonIdx, `selectBoon(${i})`, spriteURL('b', b.id), b.name, b.desc, '', false, null)
+    card(i === selectedBoonIdx, `selectBoon(${i})`, spriteURL('b', b.id), b.name, b.desc, '', false)
   ).join('');
 
   document.getElementById('phobia-grid').innerHTML = PHOBIAS.map((p, i) =>
-    card(i === selectedPhobiaIdx, `selectPhobia(${i})`, spriteURL('p', p.id), p.name, p.desc, '', false, null)
+    card(i === selectedPhobiaIdx, `selectPhobia(${i})`, spriteURL('p', p.id), p.name, p.desc, '', false)
   ).join('');
 
   updateCreationSummary();
@@ -7955,7 +7858,7 @@ function updateCreationSummary() {
 }
 
 /* =====================================================================
-   2ND FLOOR CONNECTED GRAPH (NO ISOLATED ISLANDS) & FULL-WIDTH COMBAT ARENA
+   2ND FLOOR & FULL-WIDTH COMBAT ARENA RENDERER
    ===================================================================== */
 const V3 = { floor: 1, seed: null, spawnId: null, F1_BASE: JSON.parse(JSON.stringify(ROOMS_DATA)), TILES1: Object.assign({}, TILES) };
 const V3_FIG = {};
@@ -7979,115 +7882,28 @@ function v3SetFloor(f, seed) {
     ROOMS_DATA.splice(0, ROOMS_DATA.length, ...JSON.parse(JSON.stringify(V3.F1_BASE)));
     V3.spawnId = 1;
   } else {
-    // Constrói grafo 100% conectado em malha 6x5 (Salas 31 a 60) sem buracos nem ilhas isoladas
-    const baseCopy = JSON.parse(JSON.stringify(V3.F1_BASE));
-    const W = 6, H = 5, N = 30;
-    const rng = seed != null ? (() => {
-      let s = (seed ^ 0x9e3779b9) >>> 0;
-      return () => {
-        s = (s + 0x6D2B79F5) | 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    })() : Math.random;
-
-    const f2Names = [
-      'Escadaria dos Lamentos', 'Ossuário Infinito', 'Câmara dos Sussurros', 'Lago Carmesim',
-      'Forja de Carne', 'Biblioteca Submersa', 'Sala dos Espelhos Quebrados', 'Prisão de Ferro Negro',
-      'Galeria dos Mártires', 'Altar da Lua Sangrenta', 'Corredor das Estátuas Chorosas', 'Laboratório Proibido II',
-      'Abismo Sem Fundo', 'Santuário da Penumbra (CAMA #5)', 'Arsenal Amaldiçoado', 'Sala do Pêndulo',
-      'Cripta Real (CAMA #6)', 'Câmara da Alquimia Sombria', 'Ponte de Ossos', 'Jardim das Raízes de Carne',
-      'Rio de Sangue Subterrâneo', 'Catedral Biomecânica', 'Fornalha de Engrenagens', 'Poço dos Afogados',
-      'Câmara de Descanso Profunda (CAMA #7)', 'Ossário dos Sinos', 'Câmara dos Autômatos',
-      'Antecâmara do Abismo Eterno (CAMA #8)', 'Sala das Penas Quebradas', 'O Abismo da Caneta Eterna'
-    ];
-
-    const rooms2 = [];
-    for (let idx = 0; idx < N; idx++) {
-      const gx = idx % W;
-      const gy = Math.floor(idx / W);
-      const id = 31 + idx;
-      const tpl = baseCopy[idx];
-      rooms2.push({
-        ...tpl,
-        id,
-        gx,
-        gy,
-        name: id === 60 ? '60. O Abismo da Caneta Eterna' : `${id}. ${f2Names[idx] || 'Catacumba Profunda'}`,
-        exits: {},
-        secretEast: false,
-        secretWest: false,
-        secretSouth: false
-      });
-    }
-
-    const visited = new Set([0]);
-    const stack = [0];
-    const neighborsOf = (c) => {
-      const x = c % W, y = Math.floor(c / W), res = [];
-      if (x > 0) res.push({ c: c - 1, dir: 'W', opp: 'E' });
-      if (x < W - 1) res.push({ c: c + 1, dir: 'E', opp: 'W' });
-      if (y > 0) res.push({ c: c - W, dir: 'N', opp: 'S' });
-      if (y < H - 1) res.push({ c: c + W, dir: 'S', opp: 'N' });
-      return res;
-    };
-
-    while (stack.length > 0) {
-      const cur = stack[stack.length - 1];
-      const unvisited = neighborsOf(cur).filter(nb => !visited.has(nb.c));
-      if (unvisited.length === 0) {
-        stack.pop();
+    ROOMS_DATA.splice(0, ROOMS_DATA.length, ...JSON.parse(JSON.stringify(V3.F1_BASE)));
+    ROOMS_DATA.forEach((r) => {
+      r.id = r.id + 30;
+      r.name = `${r.id}. Catacumba Profunda`;
+      Object.keys(r.exits).forEach(k => { r.exits[k] = r.exits[k] + 30; });
+      if (r.id === 50) {
+        r.name = '50. O Abismo da Caneta Eterna';
+        r.enemies = [{ type: 'caneta_eterna', name: 'A Caneta Eterna', level: 35, x: 14, y: 7 }];
       } else {
-        const pick = unvisited[Math.floor(rng() * unvisited.length)];
-        visited.add(pick.c);
-        rooms2[cur].exits[pick.dir] = rooms2[pick.c].id;
-        rooms2[pick.c].exits[pick.opp] = rooms2[cur].id;
-        stack.push(pick.c);
-      }
-    }
-
-    for (let c = 0; c < N - 1; c++) {
-      neighborsOf(c).forEach(nb => {
-        if (nb.c === N - 1) return;
-        if (!rooms2[c].exits[nb.dir] && rng() < 0.25) {
-          rooms2[c].exits[nb.dir] = rooms2[nb.c].id;
-          rooms2[nb.c].exits[nb.opp] = rooms2[c].id;
-        }
-      });
-    }
-
-    rooms2.forEach(r => {
-      if (r.id === 60) {
-        r.tag = 'Abismo / Chefe Nv. 35';
-        r.floor = 'throne';
-        r.bed = false;
-        r.enemies = [{ type: 'caneta_eterna', name: 'A Caneta Eterna', level: 35, x: 14, y: 7, isBoss: true }];
-      } else {
-        (r.enemies || []).forEach(e => {
-          e.level = Math.min(28, (e.level || 5) + 14);
-          e.elite = true;
-        });
+        (r.enemies || []).forEach(e => { e.level = Math.min(28, (e.level || 5) + 14); e.elite = true; });
       }
     });
-
-    ROOMS_DATA.splice(0, ROOMS_DATA.length, ...rooms2);
   }
   const gs = document.getElementById('game-screen');
   if (gs) gs.dataset.floor = String(f);
 }
 
 function v3Descend() {
-  if (gameState.floor === 2) {
-    const targetAdvance = gameState.rooms.find(r => r.id === 58) ? 58 : 31;
-    addLog('⬇ A escadaria secreta conduz você através das catacumbas até as profundezas finais!', 'gold');
-    enterRoom(targetAdvance, 10 * 24, 7 * 24 + 12);
-    return;
-  }
+  if (gameState.floor === 2) return;
   playSfx('heartbeat');
   v3SetFloor(2, gameState.runSeed);
   gameState.floor = 2;
-  gameState.sequestroUsadoNoAndar = false;
   MAX_PLAYER_LEVEL_FLOOR_1 = 30;
   gameState.rooms = ROOMS_DATA.map(r => ({
     ...r,
@@ -8142,7 +7958,6 @@ function exitCombatToExploration() {
 
   updateHUD();
 }
-
 function drawExplorationScene(t) {
   const room = getCurrentRoom();
   const p = gameState.player;
@@ -8151,9 +7966,10 @@ function drawExplorationScene(t) {
   const W = canvas.width || 480;
   const H = canvas.height || 360;
   const TILE = 24;
-  const MAP_W = 20 * TILE;
-  const MAP_H = 15 * TILE;
+  const MAP_W = 20 * TILE; // 480
+  const MAP_H = 15 * TILE; // 360
 
+  // Escala proporcional nítida centralizada no canvas dinâmico sem distorcer os sprites
   const scale = Math.min(W / MAP_W, H / MAP_H);
   const offX = Math.floor((W - MAP_W * scale) / 2);
   const offY = Math.floor((H - MAP_H * scale) / 2);
@@ -8181,6 +7997,7 @@ function drawExplorationScene(t) {
     }
   }
 
+  if (window.v3DrawRoomDecor) window.v3DrawRoomDecor(room, t);
   if (room.props) {
     room.props.forEach(pr => {
       const px = pr.x * TILE;
@@ -8278,16 +8095,6 @@ function drawExplorationScene(t) {
     if (!ch.opened) ctx.fillRect(cx + 8, cy + 4, 2, 4);
   });
 
-  if (room.stairsOpen) {
-    const sx = (room.stairsPos ? room.stairsPos.x : 420) - 24;
-    const sy = (room.stairsPos ? room.stairsPos.y : 180) - 24;
-    drawCelBlock(ctx, sx, sy, 48, 48, '#d4a64a', '#785a20', '#2b1e0a', '#08070a');
-    for (let step = 0; step < 4; step++) {
-      ctx.fillStyle = step % 2 === 0 ? '#a88438' : '#4f3c16';
-      ctx.fillRect(sx + 6 + step * 3, sy + 8 + step * 8, 36 - step * 6, 6);
-    }
-  }
-
   gameState.npcs.filter(n => n.roomId === room.id).forEach(n => {
     const nx = n.px - 12;
     const ny = n.py - 12;
@@ -8379,27 +8186,16 @@ function syncCanvasResolutionForMode() {
   const wrap = document.getElementById('canvas-wrap');
   if (!wrap) return;
 
-  if (gameState.mode === 'COMBATE_TURNO') {
-    const cw = wrap.clientWidth || 800;
-    const ch = wrap.clientHeight || 400;
-    const aspect = Math.max(1.33, Math.min(3.2, cw / Math.max(1, ch)));
-    const targetW = Math.max(480, Math.round(360 * aspect));
-    if (canvas.width !== targetW || canvas.height !== 360) {
-      canvas.width = targetW;
-      canvas.height = 360;
-      ctx.imageSmoothingEnabled = false;
-    }
-  } else {
-    const cw = wrap.clientWidth || 480;
-    const ch = wrap.clientHeight || 360;
-    const aspect = Math.max(0.75, Math.min(3.5, cw / Math.max(1, ch)));
-    const targetH = 360;
-    const targetW = Math.max(360, Math.round(targetH * aspect));
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-      ctx.imageSmoothingEnabled = false;
-    }
+  const cw = wrap.clientWidth || 800;
+  const ch = wrap.clientHeight || 400;
+  const aspect = Math.max(0.75, Math.min(3.5, cw / Math.max(1, ch)));
+  const targetH = 360;
+  const targetW = Math.max(360, Math.round(targetH * aspect));
+
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+    ctx.imageSmoothingEnabled = false;
   }
 }
 
@@ -8437,6 +8233,7 @@ function drawCombatScene(t) {
     if (p >= 1.0) { gameState.combatAnim = null; anim = null; }
   }
 
+  // Fundo gótico em 100% da largura
   const D = mkD(ctx);
   D.r(0, 0, W, 80, '#27232d');
   D.r(0, 80, W, 90, '#38333f');
@@ -8448,6 +8245,7 @@ function drawCombatScene(t) {
   D.r(0, 250, W, 110, '#25212c');
   D.r(0, 250, W, 2, '#6a6478');
 
+  // Tapete carmesim central proporcional
   D.poly([
     [Math.round(W * 0.26), 360],
     [Math.round(W * 0.74), 360],
@@ -8455,6 +8253,7 @@ function drawCombatScene(t) {
     [Math.round(W * 0.36), 252]
   ], '#7a2222');
 
+  // Party à esquerda
   const feet = getWidePartyFeet(W);
   const order = gameState.party.map((m, i) => i).sort((a, b) => feet[a].y - feet[b].y);
   order.forEach(idx => {
@@ -8475,6 +8274,7 @@ function drawCombatScene(t) {
     if (m.recoilX < 0) m.recoilX = Math.min(0, m.recoilX + 1.2);
   });
 
+  // Inimigos à direita
   const slots = c.enemies.length > 1
     ? [{ x: Math.round(W * 0.64), y: 152 }, { x: Math.round(W * 0.82), y: 184 }]
     : [{ x: Math.round(W * 0.72), y: 160 }];
@@ -8507,72 +8307,700 @@ function drawCombatScene(t) {
 }
 
 /* ============================================================================
-   DOOR TRANSITIONS, KIDNAPPING TRIGGER & STAIRS PLACEMENT
+   V6 — FUNDOS ORGÂNICOS (CASTELO / SANGUE), PORTAS FÍSICAS, INTERAGÍVEIS
+   REDESENHADOS E ESCADA AO LADO DO CORPO DE MANOEL GOMES
    ============================================================================ */
 (function () {
-  const OPP = { N: 'S', S: 'N', W: 'E', E: 'W' };
-  const DC = { N: [240, 12], S: [240, 348], W: [12, 192], E: [468, 192] };
-  const EX = { N: [240, 13 * 24 + 12], S: [240, 24 + 12], W: [18 * 24 + 12, 192], E: [24 + 12, 192] };
-  const V = { door: null };
+const T = 24, CW = 480, CH = 360;
+const V = { door: null, arr: null, fade: null, lt: 0, broken: false };
+const RN = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const P = {
+  1: { fl: ['#454a58', '#3d414e', '#363a46', '#4b505e'], wl: ['#4f5463', '#434756', '#383c49', '#2f323d'], mt: '#090a10', tint: 'rgba(110,140,185,.06)' },
+  2: { fl: ['#431d20', '#3a1719', '#301215', '#4e2323'], wl: ['#52272a', '#432023', '#35181b', '#2a1114'], mt: '#0b0305', tint: 'rgba(170,20,30,.12)' }
+};
+const FL = () => gameState.floor === 2 ? 2 : 1;
+const isW = t => t === 'wall' || t === 'cracked_wall';
+const OPP = { N: 'S', S: 'N', W: 'E', E: 'W' };
+const DC = { N: [240, 12], S: [240, 348], W: [12, 192], E: [468, 192] };
+const EX = { N: [240, 13 * T + 12], S: [240, T + 12], W: [18 * T + 12, 192], E: [T + 12, 192] };
 
-  window.v6Go = function (d, silent) {
-    const room = getCurrentRoom();
-    const destId = room && room.exits ? room.exits[d] : null;
-    if (!destId) return;
-    if (!silent) playSfx('door');
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function el(g, x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
+function lg(g, x0, y0, x1, y1, s) { const q = g.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => q.addColorStop(i / (s.length - 1), c)); return q; }
+function rg(g, x, y, r0, r, s) { const q = g.createRadialGradient(x, y, r0, x, y, r); s.forEach((c, i) => q.addColorStop(i / (s.length - 1), c)); return q; }
+function blob(g, x, y, r, c, R, k = 9) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < k; i++) { const a = i / k * 6.283, d = r * (.65 + R() * .5); const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .8; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill(); }
 
-    // Chance rara de 3% por troca de sala de ser sequestrado para a Sala Secreta (máx. 1x por andar)
-    if (!gameState.sequestroUsadoNoAndar && !room.isSecretPrison && destId !== 20 && destId !== 60 && Math.random() < 0.03) {
-      triggerRareKidnappingEvent(destId);
-      return;
-    }
+/* ---------- lajes e tijolos irregulares ---------- */
+function slab(g, x, y, w, h, col, R, mt) {
+  const j = () => (R() - .5) * 2.4;
+  g.beginPath(); g.moveTo(x + 1 + j(), y + 1 + j()); g.lineTo(x + w * (.35 + R() * .3), y + j() * .5); g.lineTo(x + w - 1 + j(), y + 1 + j());
+  g.lineTo(x + w - 1 + j(), y + h - 1 + j()); g.lineTo(x + w * (.4 + R() * .3), y + h - 1 + j() * .5); g.lineTo(x + 1 + j(), y + h - 1 + j()); g.closePath();
+  g.fillStyle = lg(g, x, y, x + w * .5, y + h, [shade(col, .14), col, shade(col, -.25)]); g.fill();
+  g.strokeStyle = mt; g.lineWidth = 1.3; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 2, y + h - 2); g.lineTo(x + 2, y + 2); g.lineTo(x + w - 2, y + 2); g.stroke();
+  for (let i = 0, n = w * h / 12; i < n; i++) { g.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.12)'; g.fillRect(x + R() * w, y + R() * h, 1, 1); }
+}
+function lay(g, x0, y0, w, h, cols, R, hmin, hmax, wmin, wmax, mt) {
+  let y = y0; while (y < y0 + h) {
+    const rh = Math.min(hmin + R() * (hmax - hmin), y0 + h - y); let x = x0 - R() * wmin;
+    while (x < x0 + w) { const bw = wmin + R() * (wmax - wmin), sx = Math.max(x, x0), ex = Math.min(x + bw, x0 + w); if (ex - sx > 2) slab(g, sx, y, ex - sx, rh, cols[R() * cols.length | 0], R, mt); x += bw; }
+    y += rh;
+  }
+}
+function crack(g, x, y, R, len, col, w) {
+  g.strokeStyle = col; g.lineWidth = w || 1; g.beginPath(); g.moveTo(x, y); let a = R() * 6.28;
+  for (let i = 0; i < len; i++) { a += (R() - .5) * 1.1; x += Math.cos(a) * (3 + R() * 4); y += Math.sin(a) * (3 + R() * 4); g.lineTo(x, y); if (R() < .14) { const s = a + (R() < .5 ? 1 : -1) * .9; g.lineTo(x + Math.cos(s) * 6, y + Math.sin(s) * 6); g.moveTo(x, y); } }
+  g.stroke();
+}
+function rubble(g, x, y, R, F) {
+  for (let i = 0, n = 2 + (R() * 3 | 0); i < n; i++) {
+    const cx = x + (R() - .5) * 14, cy = y + (R() - .5) * 9, s = 2 + R() * 4;
+    el(g, cx + 1, cy + s * .5, s * 1.1, s * .5, 'rgba(0,0,0,.4)');
+    g.fillStyle = lg(g, cx - s, cy - s, cx + s, cy + s, F === 1 ? ['#767b8a', '#2f323c'] : ['#774040', '#2a1214']);
+    g.beginPath(); g.moveTo(cx - s, cy); g.lineTo(cx - s * .3, cy - s * .9); g.lineTo(cx + s * .8, cy - s * .5); g.lineTo(cx + s, cy + s * .3); g.lineTo(cx, cy + s * .7); g.closePath(); g.fill();
+  }
+}
 
-    enterRoom(destId, EX[d][0], EX[d][1]);
-  };
+/* ---------- fundo da sala (pré-renderizado) ---------- */
+const BG = new Map();
+function floorDetail(g, room, G, R, F) {
+  const ts = t => { const a = []; for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) if (G[y][x] === t) a.push([x * T + 12, y * T + 12]); return a; };
+  for (let i = 0; i < 8; i++) crack(g, 40 + R() * 400, 40 + R() * 280, R, 6 + R() * 8, 'rgba(0,0,0,.65)', 1.2);
+  for (let i = 0; i < 3; i++) crack(g, 40 + R() * 400, 40 + R() * 280, R, 5, 'rgba(255,255,255,.07)', 1);
+  if (F === 1) {
+    for (let i = 0; i < 18; i++) blob(g, R() < .5 ? 30 + R() * 90 : 350 + R() * 100, 30 + R() * 300, 5 + R() * 9, 'rgba(36,58,32,.55)', R);
+    for (let i = 0; i < 26; i++) rubble(g, 30 + R() * 420, 30 + R() * 300, R, 1);
+  } else {
+    for (let i = 0; i < 26; i++) blob(g, 30 + R() * 420, 30 + R() * 300, 6 + R() * 16, 'rgba(58,6,9,.6)', R);
+    for (let i = 0; i < 9; i++) { const x = 40 + R() * 400, y = 44 + R() * 270, r = 12 + R() * 22; if (i % 3 === 0) { g.strokeStyle = 'rgba(70,5,8,.7)'; g.lineWidth = 4 + R() * 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (R() - .5) * 70, y + (R() - .5) * 50, x + (R() - .5) * 120, y + (R() - .5) * 80); g.stroke(); } blob(g, x, y, r, 'rgba(60,4,7,.95)', R); blob(g, x, y, r * .75, 'rgba(140,12,18,.95)', R); blob(g, x - 2, y - 2, r * .4, 'rgba(200,40,40,.7)', R); el(g, x - r * .3, y - r * .35, r * .22, r * .1, 'rgba(255,190,180,.45)'); }
+    g.save(); g.shadowColor = 'rgba(255,40,30,.8)'; g.shadowBlur = 5;
+    for (let i = 0; i < 6; i++) crack(g, 30 + R() * 420, 30 + R() * 300, R, 8 + R() * 8, 'rgba(150,16,22,.85)', 1.3);
+    for (let i = 0; i < 2; i++) crack(g, 60 + R() * 360, 60 + R() * 240, R, 10, '#050102', 2.2);
+    g.restore();
+  }
+  ts('water').forEach(([x, y]) => { blob(g, x, y, 13, 'rgba(12,24,32,.95)', R); blob(g, x - 2, y - 1, 9, 'rgba(42,72,90,.6)', R); g.strokeStyle = 'rgba(150,190,210,.4)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x - 2, y - 2, 5, 2, 0, 3.4, 5.8); g.stroke(); });
+  ts('blood').forEach(([x, y]) => { blob(g, x, y, 14, 'rgba(66,5,8,.95)', R); blob(g, x, y - 1, 9, 'rgba(128,14,18,.92)', R); el(g, x - 3, y - 3, 3, 1.4, 'rgba(255,160,150,.35)'); });
+  if (room.floor === 'garden') ts('garden').forEach(([x, y]) => { if (R() < .35) { g.strokeStyle = 'rgba(70,100,52,.8)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(x + i * 2 - 6, y + 5); g.quadraticCurveTo(x + i * 2 - 6 + (R() - .5) * 5, y, x + i * 2 - 6 + (R() - .5) * 8, y - 5 - R() * 4); g.stroke(); } blob(g, x, y + 3, 7, 'rgba(36,58,30,.5)', R); } else if (R() < .1) crack(g, x, y, R, 4, '#3a2a1e', 2); });
+  if (room.floor === 'clockwork') { g.strokeStyle = '#8c6d32'; for (const r of [70, 52, 30]) { g.lineWidth = 3; g.beginPath(); g.arc(240, 180, r, 0, 7); g.stroke(); } g.lineWidth = 6; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; g.beginPath(); g.moveTo(240 + Math.cos(a) * 70, 180 + Math.sin(a) * 70); g.lineTo(240 + Math.cos(a) * 77, 180 + Math.sin(a) * 77); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(240, 180, 26, 0, 7); g.fill(); }
+  if (room.floor === 'throne') { g.fillStyle = lg(g, 0, 0, 480, 0, ['rgba(60,6,14,0)', 'rgba(110,14,26,.65)', 'rgba(60,6,14,0)']); g.fillRect(0, 160, 480, 56); g.strokeStyle = 'rgba(200,150,60,.5)'; g.lineWidth = 1; g.strokeRect(24, 166, 432, 44); }
+  ts('abyss').forEach(([x, y]) => { g.fillStyle = '#040307'; g.fillRect(x - 12, y - 12, T, T); });
+  if (room.floor === 'abyss') { g.fillStyle = rg(g, 240, 180, 20, 150, ['rgba(20,12,34,.9)', 'rgba(0,0,0,0)']); g.fillRect(120, 48, 240, 264); }
+  ts('bridge').forEach(([x, y]) => { for (let i = 0; i < 3; i++) { g.fillStyle = lg(g, x, y - 12 + i * 8, x, y - 4 + i * 8, ['#6b4a2c', '#33200f']); g.fillRect(x - 12, y - 12 + i * 8, T, 7); g.fillStyle = '#c9a063'; g.fillRect(x - 10, y - 10 + i * 8, 1, 1); g.fillRect(x + 9, y - 10 + i * 8, 1, 1); } });
+  ts('grate').forEach(([x, y]) => { g.fillStyle = '#05040a'; g.fillRect(x - 11, y - 11, 22, 22); g.strokeStyle = '#4a505c'; g.lineWidth = 2; for (let i = -8; i <= 8; i += 8) { g.beginPath(); g.moveTo(x + i, y - 11); g.lineTo(x + i, y + 11); g.moveTo(x - 11, y + i); g.lineTo(x + 11, y + i); g.stroke(); } });
+}
+function slit(g, x, F) {
+  g.save(); g.beginPath(); g.moveTo(x, T - 3); g.lineTo(x, 9); g.quadraticCurveTo(x + 6, 0, x + 12, 9); g.lineTo(x + 12, T - 3); g.closePath();
+  g.fillStyle = lg(g, 0, 0, 0, T, F === 1 ? ['#dbe8f8', '#5b6f8c'] : ['#ff7a5a', '#6a0c10']); g.fill(); g.strokeStyle = '#06060a'; g.lineWidth = 2; g.stroke(); g.restore();
+  g.fillStyle = lg(g, 0, T, 0, T + 70, F === 1 ? ['rgba(170,200,235,.2)', 'rgba(170,200,235,0)'] : ['rgba(255,70,50,.17)', 'rgba(255,70,50,0)']);
+  g.beginPath(); g.moveTo(x, T); g.lineTo(x + 12, T); g.lineTo(x + 34, T + 70); g.lineTo(x - 22, T + 70); g.closePath(); g.fill();
+}
+function pillar(g, x, R, F, broken) {
+  const c = F === 1 ? ['#262833', '#6a6f80', '#262833'] : ['#2a0f12', '#7a3a3c', '#2a0f12'];
+  g.fillStyle = lg(g, x, 0, x + 15, 0, c); g.fillRect(x, 0, 15, T + 2);
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 2, T - 4, 19, 6); g.fillStyle = lg(g, 0, 0, 0, 6, ['#8a8fa0', '#3a3d4a']); g.fillRect(x - 2, 0, 19, 4);
+  if (broken) { g.fillStyle = '#07070b'; g.beginPath(); g.moveTo(x - 2, 0); g.lineTo(x + 5, 8 + R() * 4); g.lineTo(x + 9, 3); g.lineTo(x + 17, 11 + R() * 3); g.lineTo(x + 17, 0); g.closePath(); g.fill(); rubble(g, x + 7, T + 8, R, F); }
+  g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 7, 4); g.lineTo(x + 6, T); g.stroke();
+}
+function bg(room) {
+  const F = FL(), k = F + '|' + room.id + '|' + (+!!room.secretOpened) + (+!!room.secretWestOpened) + (+!!room.secretSouthOpened) + '|' + Object.keys(room.exits || {}).join('');
+  if (BG.has(k)) return BG.get(k);
+  if (BG.size > 26) BG.delete(BG.keys().next().value);
+  const c = createOffscreen(CW, CH), g = c.getContext('2d'), R = RN(room.id * 7919 + F * 131), pal = P[F], G = room.tileGrid;
+  g.fillStyle = pal.mt; g.fillRect(0, 0, CW, CH);
+  lay(g, 0, 0, CW, CH, pal.wl, R, 7, 11, 12, 30, pal.mt);
+  g.save(); g.beginPath();
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) if (!isW(G[y][x])) g.rect(x * T, y * T, T, T);
+  g.clip(); g.fillStyle = pal.mt; g.fillRect(0, 0, CW, CH);
+  lay(g, 0, 0, CW, CH, pal.fl, R, 15, 27, 20, 46, pal.mt);
+  floorDetail(g, room, G, R, F);
+  g.restore();
+  // sombras suaves nas bordas das paredes
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) {
+    const t = G[y][x];
+    if (isW(t)) { if (y < 14 && !isW(G[y + 1][x])) { g.fillStyle = lg(g, 0, y * T + 12, 0, y * T + T, ['rgba(0,0,0,0)', 'rgba(0,0,0,.45)']); g.fillRect(x * T, y * T + 12, T, 12); } continue; }
+    if (t === 'abyss') continue;
+    if (y > 0 && isW(G[y - 1][x])) { g.fillStyle = lg(g, 0, y * T, 0, y * T + 11, ['rgba(0,0,0,.72)', 'rgba(0,0,0,0)']); g.fillRect(x * T, y * T, T, 11); }
+    if (x > 0 && isW(G[y][x - 1])) { g.fillStyle = lg(g, x * T, 0, x * T + 7, 0, ['rgba(0,0,0,.45)', 'rgba(0,0,0,0)']); g.fillRect(x * T, y * T, 7, T); }
+    if (x < 19 && isW(G[y][x + 1])) { g.fillStyle = lg(g, x * T + T, 0, x * T + T - 7, 0, ['rgba(0,0,0,.45)', 'rgba(0,0,0,0)']); g.fillRect(x * T + T - 7, y * T, 7, T); }
+    if (y < 14 && isW(G[y + 1][x])) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x * T, y * T + T - 4, T, 4); }
+  }
+  // decoração das paredes (fora das zonas das portas)
+  const free = x => x < 196 || x > 284;
+  [58, 112, 330, 398].forEach(x => { if (R() < .78 && free(x + 6)) slit(g, x + (R() * 12 | 0), F); });
+  [24, 150, 306, 436].forEach(x => { if (R() < .7 && free(x + 7)) pillar(g, x + (R() * 14 | 0), R, F, R() < .65); });
+  for (let i = 0; i < 9; i++) { const x = 8 + R() * 464; if (!free(x)) continue; if (F === 1) { crack(g, x, 6 + R() * 8, R, 4, 'rgba(0,0,0,.7)', 1.2); if (R() < .6) blob(g, x, 3 + R() * 4, 4 + R() * 5, 'rgba(38,60,34,.7)', R); } else { const hh = 8 + R() * 22; g.fillStyle = lg(g, 0, 0, 0, hh, ['rgba(120,10,16,.85)', 'rgba(70,4,8,.9)']); g.fillRect(x, 0, 2 + R() * 2, hh); el(g, x + 1.5, hh, 2.6, 3, 'rgba(110,8,14,.95)'); } }
+  for (let i = 0; i < 6; i++) { const y = 20 + R() * 300, fx = R() < .5 ? 0 : 456; if (y > 150 && y < 234) continue; crack(g, fx + 12, y, R, 3, 'rgba(0,0,0,.7)', 1.2); if (F === 2) { g.fillStyle = 'rgba(110,8,14,.8)'; g.fillRect(fx + (R() < .5 ? 4 : 18), y, 2, 12 + R() * 14); } }
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) if (G[y][x] === 'cracked_wall') { g.save(); g.shadowColor = F === 1 ? 'rgba(180,200,230,.6)' : 'rgba(255,60,40,.7)'; g.shadowBlur = 6; crack(g, x * T + 12, y * T + 2, R, 5, '#020104', 2.4); g.restore(); }
+  if (room.secretCell && window.v7CellDecor) window.v7CellDecor(g, R, F);
+  g.fillStyle = rg(g, 240, 180, 110, 340, ['rgba(0,0,0,0)', 'rgba(0,0,0,.5)']); g.fillRect(0, 0, CW, CH);
+  g.fillStyle = pal.tint; g.fillRect(0, 0, CW, CH);
+  BG.set(k, c); return c;
+}
 
-  window.v6DoorFreeze = function (dt) {
-    if (!V.door) return false;
-    V.door.t += dt;
-    if (V.door.t >= V.door.dur) {
-      const d = V.door.dir;
-      V.door = null;
-      window.v6Go(d, true);
-    }
-    return true;
-  };
+/* ---------- portas góticas ---------- */
+const DSP = {};
+function mkDoor(F, o) {
+  const c = createOffscreen(96, 72), g = c.getContext('2d'), R = RN(F * 77); g.scale(2, 2);
+  rr(g, 0, 0, 48, 36, 5); g.fillStyle = lg(g, 0, 0, 48, 36, F === 1 ? ['#767b8c', '#464a58', '#20222b'] : ['#744042', '#42201f', '#1a0b0d']); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = .8;
+  for (let y = 6; y < 36; y += 7) { g.beginPath(); g.moveTo(0, y); g.lineTo(48, y); g.stroke(); for (let x = (y / 7 | 0) % 2 ? 4 : 9; x < 48; x += 10) { g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x, y); g.stroke(); } }
+  const op = () => { g.beginPath(); g.moveTo(7, 31); g.lineTo(7, 20); g.arc(24, 20, 17, Math.PI, 0); g.lineTo(41, 31); g.closePath(); };
+  op(); g.fillStyle = '#050407'; g.fill();
+  if (o > 0) { op(); g.fillStyle = rg(g, 24, 34, 2, 28, ['rgba(255,205,130,' + (.6 * o) + ')', 'rgba(255,150,70,0)']); g.fill(); }
+  g.save(); op(); g.clip(); g.translate(7, 0); g.scale(1 - .86 * o, 1); g.translate(-7, 0);
+  const wc = F === 1 ? ['#6e4c30', '#523620'] : ['#4a3022', '#33201a'];
+  for (let i = 0; i < 5; i++) { const x = 7 + i * 6.8; g.fillStyle = lg(g, x, 0, x + 6.8, 0, [shade(wc[i % 2], .1), wc[i % 2], shade(wc[i % 2], -.2)]); g.fillRect(x, 3, 6.8, 29); g.fillStyle = 'rgba(255,205,130,' + (.4 * (1 - o)) + ')'; g.fillRect(x + 6.5, 4, .6, 27); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = .5; g.beginPath(); g.moveTo(x + 2, 6); g.lineTo(x + 3, 30); g.stroke(); }
+  [11, 24].forEach(y => { g.fillStyle = lg(g, 0, y, 0, y + 3.4, ['#4a4448', '#1c191b']); g.fillRect(7, y, 34, 3.4); for (let x = 11; x < 41; x += 8) el(g, x, y + 1.7, .9, .9, F === 1 ? '#8a5a38' : '#5a2a20'); g.fillStyle = '#201c1e'; rr(g, 7, y - 1, 9, 5.4, 1); g.fill(); });
+  if (F === 2) { g.strokeStyle = 'rgba(110,8,14,.85)'; g.lineWidth = 1.4; for (let i = 0; i < 6; i++) { const x = 9 + R() * 30; g.beginPath(); g.moveTo(x, 3); g.lineTo(x + R() * 2, 8 + R() * 18); g.stroke(); } blob(g, 30, 30, 6, 'rgba(80,6,10,.7)', R); }
+  else { g.fillStyle = 'rgba(210,170,110,.5)'; for (let i = 0; i < 5; i++) g.fillRect(8 + R() * 30, 28 + R() * 3, 1 + R() * 3, 1); }
+  g.restore();
+  g.strokeStyle = F === 1 ? '#a58a5a' : '#6a4a3a'; g.lineWidth = 1; g.beginPath(); g.arc(34 - o * 22, 19, 2.4, 0, 7); g.stroke(); el(g, 34 - o * 22, 16.4, 1.4, 1.4, '#2a2224');
+  op(); g.strokeStyle = '#06050a'; g.lineWidth = 1.5; g.stroke();
+  g.beginPath(); g.arc(24, 20, 19, Math.PI * 1.05, Math.PI * 1.9); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.stroke();
+  rr(g, 4, 31, 40, 5, 1.5); g.fillStyle = lg(g, 0, 31, 0, 36, ['#5a5e6c', '#2b2d36']); g.fill();
+  return c;
+}
+function doorOn(room, d) { if (!room.exits[d]) return false; return !((d === 'S' && room.secretSouth && !room.secretSouthOpened) || (d === 'W' && room.secretWest && !room.secretWestOpened) || (d === 'E' && room.secretEast && !room.secretOpened)); }
+function openOf(d, p) {
+  if (V.door && V.door.dir === d) return Math.min(1, V.door.t / V.door.dur);
+  const c = DC[d], dist = Math.hypot(p.px - c[0], p.py - c[1]);
+  if (V.arr && V.arr.dir === d) { if (dist > 64) V.arr = null; else return Math.max(0, 1 - V.arr.t / .7); }
+  return Math.max(0, Math.min(1, (58 - dist) / 34)) * .92;
+}
+function drawDoors(room, p) {
+  const F = FL();
+  ['N', 'S', 'W', 'E'].forEach(d => {
+    if (!doorOn(room, d)) return;
+    const o = openOf(d, p), q = Math.round(o * 10), k = F + '|' + q;
+    const spr = DSP[k] || (DSP[k] = mkDoor(F, q / 10));
+    const cx = d === 'W' ? 18 : d === 'E' ? 462 : 240, cy = d === 'N' ? 18 : d === 'S' ? 342 : 192;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate({ N: 0, S: Math.PI, W: -Math.PI / 2, E: Math.PI / 2 }[d]);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(spr, -24, -18, 48, 36); ctx.restore();
+    if (o > .05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gx = d === 'W' ? 30 : d === 'E' ? 450 : 240, gy = d === 'N' ? 32 : d === 'S' ? 328 : 192; ctx.fillStyle = rg(ctx, gx, gy, 2, 36, ['rgba(255,190,110,' + (.22 * o) + ')', 'rgba(255,190,110,0)']); ctx.fillRect(gx - 40, gy - 40, 80, 80); ctx.restore(); }
+  });
+}
 
-  window.v6Interact = function (room, p) {
-    if (room.stairsOpen) {
-      const sx = room.stairsPos ? room.stairsPos.x : 420;
-      const sy = room.stairsPos ? room.stairsPos.y : 180;
-      if (Math.hypot(p.px - sx, p.py - sy) <= 56) {
-        v3Descend();
-        return true;
-      }
-    }
-    for (const d of ['N', 'S', 'W', 'E']) {
-      if (!room.exits[d]) continue;
-      if (d === 'S' && room.secretSouth && !room.secretSouthOpened) continue;
-      if (d === 'W' && room.secretWest && !room.secretWestOpened) continue;
-      if (d === 'E' && room.secretEast && !room.secretOpened) continue;
-      const c = DC[d];
-      if (Math.hypot(p.px - c[0], p.py - c[1]) <= 46) {
-        if (!V.door) {
-          V.door = { dir: d, t: 0, dur: 0.25 };
-          playSfx('door');
-        }
-        return true;
-      }
-    }
-    return false;
-  };
+/* ---------- arte orgânica dos interagíveis ---------- */
+const SPC = {};
+function SP(k, w, h, fn, F, ex) { const key = k + F + (ex || ''); if (SPC[key]) return SPC[key]; const c = createOffscreen(w * 3, h * 3), g = c.getContext('2d'); g.scale(3, 3); g.lineJoin = 'round'; fn(g, w, h, F, ex); return SPC[key] = c; }
+const ST = '#0a0604';
+function aBed(g, w, h, F) {
+  const wd = F === 1 ? ['#80583a', '#4e321e', '#2a1a0e'] : ['#54484e', '#2c262b', '#121013'];
+  g.fillStyle = wd[2]; [[8, 42], [68, 42]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 3, y - 3); g.quadraticCurveTo(x - 4, y + 5, x - 1, y + 5); g.quadraticCurveTo(x + 1, y + 2, x + 3, y + 5); g.quadraticCurveTo(x + 4, y, x + 3, y - 3); g.fill(); });
+  rr(g, 3, 16, 70, 26, 5); g.fillStyle = lg(g, 0, 16, 0, 42, wd); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  g.beginPath(); g.moveTo(3, 40); g.lineTo(3, 11); g.quadraticCurveTo(9, 1, 15, 11); g.lineTo(15, 40); g.closePath(); g.fillStyle = lg(g, 3, 0, 15, 0, [wd[0], wd[1], wd[2]]); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(255,220,160,.25)'; g.beginPath(); g.arc(9, 14, 3, 3.3, 6); g.stroke();
+  rr(g, 12, 19, 58, 21, 7); g.fillStyle = lg(g, 0, 19, 0, 40, F === 1 ? ['#a09580', '#6d6454', '#463f35'] : ['#8f7e7e', '#5b4d4f', '#3a2f31']); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(30,22,16,.45)'; g.lineWidth = .8; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(26 + i * 8, 21); g.quadraticCurveTo(29 + i * 8, 29, 25 + i * 8, 38); g.stroke(); }
+  g.fillStyle = lg(g, 14, 21, 28, 37, ['#e6dcca', '#b3a791', '#80755f']); g.beginPath(); g.moveTo(15, 24); g.quadraticCurveTo(22, 19, 29, 24); g.quadraticCurveTo(31, 30, 29, 36); g.quadraticCurveTo(22, 40, 15, 36); g.quadraticCurveTo(13, 30, 15, 24); g.fill(); g.lineWidth = 1; g.strokeStyle = ST; g.stroke();
+  g.strokeStyle = 'rgba(60,50,40,.5)'; g.lineWidth = .7; g.beginPath(); g.moveTo(18, 28); g.quadraticCurveTo(22, 30, 26, 27); g.moveTo(18, 33); g.quadraticCurveTo(22, 35, 26, 32); g.stroke();
+  g.fillStyle = lg(g, 32, 19, 60, 40, F === 1 ? ['#74525a', '#4a2e36', '#2c1a20'] : ['#62303a', '#3a1519', '#220a0d']); g.beginPath(); g.moveTo(34, 20); g.quadraticCurveTo(52, 17, 70, 20); g.lineTo(70, 38); g.lineTo(65, 35); g.lineTo(60, 41); g.lineTo(54, 36); g.lineTo(49, 41); g.lineTo(44, 36); g.lineTo(38, 40); g.quadraticCurveTo(33, 30, 34, 20); g.fill(); g.strokeStyle = ST; g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.moveTo(40, 22); g.quadraticCurveTo(46, 30, 42, 38); g.moveTo(54, 20); g.quadraticCurveTo(58, 29, 55, 37); g.stroke();
+  const R = RN(5); blob(g, 56, 28, 4, 'rgba(100,14,16,.55)', R); blob(g, 42, 33, 2.6, 'rgba(90,12,14,.5)', R);
+}
+function aChest(g, w, h, F, open) {
+  open = open === 'o';
+  const wd = F === 1 ? ['#94653a', '#5c3d22', '#2e1c0e'] : ['#66504a', '#3a292c', '#1b1214'], ir = F === 1 ? '#4a3c36' : '#2e2426';
+  g.beginPath(); g.moveTo(4, 16); g.lineTo(36, 16); g.lineTo(37, 30); g.quadraticCurveTo(20, 34, 3, 30); g.closePath(); g.fillStyle = lg(g, 0, 16, 0, 32, wd); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = .7; [21, 26].forEach(y => { g.beginPath(); g.moveTo(4, y); g.quadraticCurveTo(20, y + 2, 37, y); g.stroke(); });
+  if (!open) { g.beginPath(); g.moveTo(3, 17); g.quadraticCurveTo(3, 3, 20, 3); g.quadraticCurveTo(37, 3, 37, 17); g.quadraticCurveTo(20, 19.5, 3, 17); g.fillStyle = lg(g, 0, 3, 0, 19, [wd[0], wd[1], wd[2]]); g.fill(); g.stroke(); }
+  else { g.beginPath(); g.moveTo(6, 14); g.quadraticCurveTo(6, 0, 20, 0); g.quadraticCurveTo(34, 0, 34, 14); g.closePath(); g.fillStyle = wd[2]; g.fill(); g.stroke(); el(g, 20, 17, 15, 3.6, '#050304'); el(g, 20, 17.6, 12, 2, '#120c0a'); }
+  [10, 20, 30].forEach(x => { g.fillStyle = lg(g, x - 2.4, 0, x + 2.4, 0, [ir, '#6a5a50', ir]); if (!open) { g.beginPath(); g.moveTo(x - 2.4, 17.6); g.quadraticCurveTo(x - 3, 6, x, 3.6); g.quadraticCurveTo(x + 3, 6, x + 2.4, 17.6); g.fill(); } g.fillRect(x - 2.4, 17, 4.8, 14); el(g, x, 20, .8, .8, '#9a7a58'); el(g, x, 28, .8, .8, '#9a7a58'); });
+  if (!open) { rr(g, 17, 16, 6, 7, 1.4); g.fillStyle = '#a8883a'; g.fill(); g.stroke(); el(g, 20, 19.5, 1, 1.3, '#120c06'); g.strokeStyle = 'rgba(255,190,70,.85)'; g.lineWidth = .9; g.beginPath(); g.moveTo(4, 17.4); g.quadraticCurveTo(20, 20, 36, 17.4); g.stroke(); }
+  g.fillStyle = F === 1 ? 'rgba(130,70,30,.4)' : 'rgba(90,20,18,.5)'; g.fillRect(6, 24, 4, 5);
+}
+function aWell(g, w, h, F) {
+  el(g, 26, 36, 22, 10, '#07060a');
+  g.fillStyle = lg(g, 0, 20, 0, 44, ['#7a7e8c', '#3a3d48', '#1c1d25']); g.beginPath(); g.ellipse(26, 33, 22, 12, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(4, 33); g.lineTo(4, 40); g.quadraticCurveTo(26, 56, 48, 40); g.lineTo(48, 33); g.fillStyle = lg(g, 0, 33, 0, 50, ['#585c6a', '#22232b']); g.fill();
+  const R = RN(3); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = .9;
+  for (let i = 0; i < 12; i++) { const a = 3.14 * i / 12; g.beginPath(); g.moveTo(26 + Math.cos(a) * 22, 33 + Math.sin(a) * 12); g.lineTo(26 + Math.cos(a) * 22, 33 + Math.sin(a) * 12 + 11 + R() * 3); g.stroke(); }
+  g.beginPath(); g.ellipse(26, 32, 17, 8.5, 0, 0, 7); g.fillStyle = '#040307'; g.fill();
+  g.beginPath(); g.ellipse(26, 33, 14, 6, 0, 0, 7); g.fillStyle = rg(g, 24, 31, 1, 14, F === 1 ? ['#4f7488', '#17262f'] : ['#9a1c22', '#2a0508']); g.fill(); el(g, 21, 31, 4, 1.2, 'rgba(255,255,255,.35)');
+  for (let i = 0; i < 6; i++) blob(g, 8 + i * 7.5, 25 + Math.sin(i * 2) * 5 + 6, 3 + R() * 2, F === 1 ? 'rgba(52,80,40,.8)' : 'rgba(90,20,22,.7)', R);
+  g.fillStyle = lg(g, 0, 0, 0, 30, ['#6a4a2e', '#33200f']); g.fillRect(6, 6, 4, 28); g.fillRect(42, 6, 4, 28); g.fillRect(4, 4, 44, 4);
+  g.beginPath(); g.moveTo(2, 6); g.lineTo(26, 0); g.lineTo(50, 6); g.lineTo(26, 5); g.closePath(); g.fillStyle = '#2e1c0e'; g.fill();
+  g.fillStyle = '#8a6a3a'; g.fillRect(22, 9, 8, 6); g.strokeStyle = '#cdb78a'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(22, 10 + i * 1.4); g.lineTo(30, 10 + i * 1.4); g.stroke(); }
+  g.strokeStyle = '#a08a60'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(26, 15); g.quadraticCurveTo(25, 24, 26, 31); g.stroke();
+}
+function aAltar(g, w, h, F) {
+  el(g, 30, 36, 28, 7, 'rgba(60,8,24,.55)'); g.strokeStyle = 'rgba(190,60,150,.55)'; g.lineWidth = .8; g.beginPath(); g.ellipse(30, 36, 26, 6, 0, 0, 7); g.stroke();
+  g.fillStyle = lg(g, 0, 24, 0, 42, ['#5e5868', '#2a2630']); rr(g, 6, 28, 48, 14, 3); g.fill(); g.strokeStyle = ST; g.stroke();
+  g.fillStyle = lg(g, 0, 14, 0, 32, ['#7e7888', '#403b48', '#201d26']); g.beginPath(); g.moveTo(10, 30); g.lineTo(13, 14); g.quadraticCurveTo(30, 10, 47, 14); g.lineTo(50, 30); g.quadraticCurveTo(30, 34, 10, 30); g.fill(); g.stroke();
+  g.fillStyle = '#7e1218'; g.beginPath(); g.moveTo(15, 15); g.quadraticCurveTo(30, 12, 45, 15); g.lineTo(46, 28); g.lineTo(42, 25); g.lineTo(38, 31); g.lineTo(33, 26); g.lineTo(28, 32); g.lineTo(22, 26); g.lineTo(17, 30); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#d8c9a0'; rr(g, 17, 17, 9, 5, 1.5); g.fill(); g.strokeStyle = '#8a7a50'; g.lineWidth = .5; g.beginPath(); g.moveTo(19, 19); g.lineTo(24, 19); g.stroke();
+  el(g, 38, 21, 2.2, 2.6, '#3fd08a'); el(g, 42, 22, 1.8, 2.2, '#5c9ce6'); g.fillStyle = '#cfd6de'; g.fillRect(37.4, 17, 1.2, 2);
+  [[14, 12], [30, 8], [46, 12]].forEach(([x, y]) => { g.fillStyle = lg(g, x - 2, 0, x + 2, 0, ['#d8ceb4', '#a89a7c']); g.fillRect(x - 2, y, 4, 8); el(g, x, y + 8, 3.4, 1.4, '#d8ceb4'); g.fillStyle = '#d8ceb4'; g.fillRect(x + 1.5, y + 2, 1, 5); });
+}
+function aAlchemy(g, w, h, F) {
+  el(g, 26, 34, 24, 4, 'rgba(0,0,0,.3)');
+  g.fillStyle = '#2a190c'; [[6, 28], [44, 28]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 2, y); g.quadraticCurveTo(x - 3, y + 8, x, y + 9); g.lineTo(x + 3, y + 9); g.quadraticCurveTo(x + 4, y + 4, x + 3, y); g.fill(); });
+  rr(g, 2, 16, 48, 14, 4); g.fillStyle = lg(g, 0, 16, 0, 30, ['#7a5a3c', '#4a3020', '#26170c']); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = .6; g.beginPath(); g.moveTo(5, 22); g.quadraticCurveTo(26, 24, 47, 22); g.stroke();
+  g.fillStyle = '#d8c9a0'; g.beginPath(); g.moveTo(32, 18); g.lineTo(46, 17); g.lineTo(45, 22); g.lineTo(31, 23); g.closePath(); g.fill();
+  const fl = (x, y, c, r) => { g.beginPath(); g.moveTo(x - 1.4, y - r); g.lineTo(x + 1.4, y - r); g.lineTo(x + 1.4, y - r * .5); g.quadraticCurveTo(x + r, y, x + r * .6, y + r * .8); g.lineTo(x - r * .6, y + r * .8); g.quadraticCurveTo(x - r, y, x - 1.4, y - r * .5); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = ST; g.lineWidth = .7; g.stroke(); };
+  fl(11, 14, 'rgba(70,215,140,.9)', 5); fl(21, 12, 'rgba(90,150,235,.9)', 6); fl(28, 15, 'rgba(220,70,70,.9)', 4);
+  g.fillStyle = '#5a5058'; g.beginPath(); g.ellipse(40, 14, 5, 3, 0, 0, 7); g.fill(); g.stroke();
+}
+function aFire(g, w, h, F) {
+  el(g, 22, 26, 20, 6, 'rgba(0,0,0,.35)');
+  const R = RN(9); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, x = 22 + Math.cos(a) * 15, y = 24 + Math.sin(a) * 6; el(g, x, y, 4.2, 3, lg(g, x - 3, y - 3, x + 3, y + 3, ['#8a8e9c', '#2a2c34'])); g.strokeStyle = ST; g.lineWidth = .7; g.stroke(); }
+  el(g, 22, 24, 11, 4, '#1a0c06'); el(g, 22, 24, 8, 3, 'rgba(230,90,20,.6)');
+  [[-28, 0], [28, 0], [8, 0]].forEach(([a], i) => { g.save(); g.translate(22, 22); g.rotate(a * Math.PI / 180 + (i === 2 ? 1.6 : 0)); g.fillStyle = lg(g, 0, -3, 0, 3, ['#7a5230', '#4a2f1a', '#2a190c']); rr(g, -13, -2.6, 26, 5.2, 2.4); g.fill(); g.strokeStyle = ST; g.lineWidth = .8; g.stroke(); el(g, 13, 0, 1.4, 2.4, '#d8b078'); g.restore(); });
+}
+function aStairs(g, w, h, F) {
+  g.fillStyle = lg(g, 0, 0, 0, 52, F === 1 ? ['#8e93a2', '#464a58'] : ['#8a4a4c', '#42201f']); rr(g, 1, 3, 58, 46, 7); g.fill(); g.strokeStyle = ST; g.lineWidth = 1.2; g.stroke();
+  rr(g, 6, 8, 48, 38, 4); g.fillStyle = '#030204'; g.fill();
+  for (let i = 0; i < 6; i++) { const y = 10 + i * 5.6, ins = i * 2; g.fillStyle = lg(g, 0, y, 0, y + 5.6, [shade(F === 1 ? '#a8adbc' : '#b06a6c', -i * .13), shade(F === 1 ? '#6a6e7c' : '#703a3c', -i * .17)]); g.beginPath(); g.moveTo(8 + ins, y); g.lineTo(52 - ins, y); g.lineTo(52 - ins - 1, y + 5.4); g.lineTo(9 + ins, y + 5.4); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = .7; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.15)'; g.beginPath(); g.moveTo(9 + ins, y + .5); g.lineTo(51 - ins, y + .5); g.stroke(); }
+  g.fillStyle = lg(g, 0, 0, 0, 52, ['#2a2c36', '#14151b']); g.fillRect(8, 40, 44, 6);
+  const R = RN(2); for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.arc(4 + i * 8.6, 6 + R() * 3, 3.4, 0, 7); g.fill(); }
+}
+function aBell(g, w, h, F) {
+  g.fillStyle = lg(g, 0, 0, 0, 40, ['#5a3a20', '#2a190c']); g.fillRect(2, 4, 4, 38); g.fillRect(38, 4, 4, 38); rr(g, 0, 2, 44, 5, 2); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  g.beginPath(); g.moveTo(14, 8); g.quadraticCurveTo(12, 24, 6, 34); g.quadraticCurveTo(22, 40, 38, 34); g.quadraticCurveTo(32, 24, 30, 8); g.closePath(); g.fillStyle = lg(g, 6, 0, 38, 0, ['#5a3f14', '#d2a846', '#6a4a18']); g.fill(); g.stroke();
+  g.strokeStyle = '#120a02'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(24, 20); g.lineTo(22, 26); g.lineTo(25, 30); g.lineTo(23, 37); g.stroke(); el(g, 22, 38, 3, 3, '#3a2a0c');
+}
+function aShelf(g, w, h, F) {
+  g.fillStyle = lg(g, 0, 0, 0, 34, ['#6a482c', '#3a2414']); rr(g, 1, 1, 34, 34, 2); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  const R = RN(4), C = ['#8a2424', '#2e5941', '#384e73', '#8c6b27', '#5a3a62'];
+  [4, 15, 26].forEach(y => { g.fillStyle = '#1c1008'; g.fillRect(3, y + 8, 30, 2); let x = 4; while (x < 31) { const bw = 2 + R() * 2.4, bh = 6 + R() * 2; g.fillStyle = C[R() * C.length | 0]; g.save(); if (R() < .15) { g.translate(x, y + 9); g.rotate(.25); g.fillRect(0, -bh, bw, bh); } else g.fillRect(x, y + 9 - bh, bw, bh); g.restore(); x += bw + .5; } });
+  g.strokeStyle = 'rgba(220,220,220,.35)'; g.lineWidth = .5; g.beginPath(); g.moveTo(2, 2); g.lineTo(12, 10); g.moveTo(2, 4); g.lineTo(9, 12); g.stroke();
+}
+function aHanged(g, w, h, F) {
+  g.strokeStyle = '#8a7048'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(12, 0); g.lineTo(12, 10); g.stroke();
+  g.fillStyle = lg(g, 4, 0, 20, 0, ['#4a443e', '#7a7268', '#3a352f']); g.beginPath(); g.moveTo(8, 12); g.quadraticCurveTo(12, 8, 16, 12); g.lineTo(18, 28); g.quadraticCurveTo(12, 32, 6, 28); g.closePath(); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  el(g, 12, 11, 3.6, 4, '#b0a590'); g.fillStyle = '#1a1210'; g.fillRect(10.4, 10, 1.2, 1.6); g.fillRect(12.8, 10, 1.2, 1.6);
+  g.fillStyle = '#4a443e'; g.fillRect(9, 28, 2.4, 10); g.fillRect(13, 28, 2.4, 9);
+}
+function aTree(g, w, h, F) {
+  el(g, 20, 52, 16, 4, 'rgba(0,0,0,.45)'); g.fillStyle = lg(g, 12, 0, 28, 0, ['#2e2824', '#6a5f56', '#2a2420']);
+  g.beginPath(); g.moveTo(14, 54); g.quadraticCurveTo(17, 36, 16, 22); g.quadraticCurveTo(15, 10, 18, 2); g.lineTo(22, 4); g.quadraticCurveTo(24, 20, 24, 30); g.quadraticCurveTo(24, 44, 28, 54); g.closePath(); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = '#4a423a'; g.lineWidth = 2.4; [[17, 20, 4, 8], [23, 14, 36, 4], [17, 30, 5, 26], [24, 28, 35, 22]].forEach(([x, y, a, b]) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + a) / 2, y - 6, a, b); g.stroke(); });
+}
+function aManoel(g, w, h, F) {
+  el(g, 32, 24, 29, 9, 'rgba(14,16,60,.8)'); blob(g, 32, 24, 26, 'rgba(120,8,14,.55)', RN(8));
+  g.fillStyle = lg(g, 0, 8, 0, 30, ['#3a6ad0', '#2956b8', '#10285e']); g.beginPath(); g.moveTo(14, 14); g.quadraticCurveTo(30, 6, 48, 12); g.quadraticCurveTo(58, 20, 54, 28); g.quadraticCurveTo(34, 33, 12, 28); g.quadraticCurveTo(7, 22, 14, 14); g.fill(); g.strokeStyle = ST; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = '#ffd24d'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(16, 27); g.quadraticCurveTo(34, 31, 52, 27); g.stroke(); g.strokeStyle = 'rgba(0,0,30,.5)'; g.lineWidth = .8; g.beginPath(); g.moveTo(24, 12); g.quadraticCurveTo(27, 20, 22, 28); g.moveTo(38, 10); g.quadraticCurveTo(41, 19, 38, 29); g.stroke();
+  g.fillStyle = lg(g, 4, 8, 16, 22, ['#e6c9a6', '#a88460']); g.beginPath(); g.ellipse(9, 18, 7, 6.4, -.3, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = '#2a1a10'; g.fillRect(5.4, 16, 3, .9); g.fillRect(9.6, 16.4, 3, .9); g.fillStyle = '#30241a'; g.beginPath(); g.ellipse(7, 13.4, 5, 2, -.3, 3.4, 6); g.fill();
+  g.fillStyle = '#d6b896'; g.beginPath(); g.ellipse(55, 25, 4, 2.8, 0, 0, 7); g.fill(); g.stroke();
+  g.save(); g.translate(58, 30); g.rotate(-.4); g.fillStyle = '#2f6ee0'; g.fillRect(-9, -1.4, 12, 2.8); g.fillStyle = '#ffd24d'; g.fillRect(3, -1.4, 3, 2.8); g.restore(); el(g, 54, 33, 2.6, 1.2, 'rgba(40,90,240,.8)');
+}
+const objSprite = {
+  bed: [76, 48, aBed], chest: [40, 36, aChest], well: [52, 52, aWell], altar: [60, 44, aAltar], alchemy: [52, 38, aAlchemy], fire: [44, 34, aFire],
+  stairs: [60, 52, aStairs], bell: [44, 44, aBell], shelf: [36, 36, aShelf], hanged: [24, 40, aHanged], tree: [40, 56, aTree], manoel: [64, 36, aManoel]
+};
 
-  window.v6PlaceStairs = function (room) {
-    const m = (room.enemyStates || []).find(e => e.type === 'manoel_gomes');
-    const cx = m ? m.px : 348;
-    const cy = m ? m.py : 180;
-    return { x: Math.max(60, Math.min(420, cx + 62)), y: Math.max(70, Math.min(300, cy)) };
-  };
+/* ---------- lista de objetos interativos da sala ---------- */
+function stairsPos(room) {
+  if (room.stairsPos) return room.stairsPos;
+  const m = (room.enemyStates || []).find(e => e.type === 'manoel_gomes');
+  return m ? placeStairs(room, m) : { x: 420, y: 180 };
+}
+function okSpot(room, x, y) {
+  for (const [dx, dy] of [[0, 0], [-24, -18], [24, -18], [-24, 18], [24, 18], [0, -22], [0, 22], [-28, 0], [28, 0]]) {
+    const tx = Math.floor((x + dx) / T), ty = Math.floor((y + dy) / T);
+    if (tx < 1 || tx > 18 || ty < 1 || ty > 13) return false;
+    const t = room.tileGrid[ty][tx]; if (isW(t) || t === 'abyss') return false;
+  }
+  return !(room.chests || []).some(c => Math.hypot(c.x * T + 12 - x, c.y * T + 12 - y) < 34);
+}
+function placeStairs(room, m) {
+  m = m || (room.enemyStates || []).find(e => e.type === 'manoel_gomes');
+  const cx = m ? m.px : 348, cy = m ? m.py : 180;
+  for (const [ox, oy] of [[62, 0], [-62, 0], [0, -56], [0, 56], [58, -44], [-58, -44], [58, 44], [-58, 44], [92, 0], [-92, 0]]) if (okSpot(room, cx + ox, cy + oy)) return { x: cx + ox, y: cy + oy };
+  return { x: Math.max(60, Math.min(420, cx + 62)), y: Math.max(70, Math.min(300, cy)) };
+}
+function objs(room) {
+  const L = [], A = o => L.push(o);
+  if (room.bed) { const b = getBedRect(room); A({ k: 'bed', x: b.x + 24, y: b.y + b.h + 3, ix: b.x + b.w / 2, iy: b.y + b.h / 2, d: 44, lab: 'Descansar', col: '255,200,120', gl: 46 }); }
+  (room.chests || []).forEach(c => A({ k: 'chest', op: c.opened, x: c.x * T + 12, y: c.y * T + 21, ix: c.x * T + 12, iy: c.y * T + 12, d: 36, lab: c.opened ? '' : 'Abrir', col: '255,180,60', gl: c.opened ? 0 : 34 }));
+  if (room.campfire) A({ k: 'fire', x: room.campfire.x * T + 12, y: room.campfire.y * T + 22, ix: room.campfire.x * T + 12, iy: room.campfire.y * T + 12, d: 38, lab: 'Fogueira', col: '255,140,50', gl: 70, fire: 1 });
+  if (room.alchemyTable) A({ k: 'alchemy', x: room.alchemyTable.x * T + 12, y: room.alchemyTable.y * T + 22, ix: room.alchemyTable.x * T + 12, iy: room.alchemyTable.y * T + 12, d: 38, lab: 'Alquimia', col: '90,230,160', gl: 44 });
+  if (room.altar) A({ k: 'altar', x: 240, y: 4 * T + 24, ix: 240, iy: 4.5 * T, d: 38, lab: 'Altar / Hexen', col: '200,80,170', gl: 52 });
+  if (room.astralClock) A({ k: 'clock', x: 240, y: 7 * T + 24, ix: 240, iy: 7 * T, d: 46, lab: 'Relógio', col: '240,200,110', gl: 54 });
+  (room.props || []).forEach(pr => {
+    const cx = pr.x * T + 12, cy = pr.y * T + 12;
+    if (pr.type === 'bell') A({ k: 'bell', x: 252, y: 150, ix: 10.5 * T, iy: 5.5 * T, d: 40, lab: room.bellRung ? '' : 'Tocar', col: '230,190,90', gl: 40 });
+    else if (pr.type === 'bookshelf') A({ k: 'shelf', x: cx, y: pr.y * T + 24, ix: cx, iy: cy, d: 38, lab: pr.looted ? '' : 'Examinar', col: '200,160,100', gl: pr.looted ? 0 : 28 });
+    else if (pr.type === 'hanged') A({ k: 'hanged', x: cx, y: pr.y * T + 24, ix: cx, iy: cy, d: 38, lab: pr.looted ? '' : 'Revistar', col: '170,160,150', gl: pr.looted ? 0 : 22 });
+    else if (pr.type === 'well') A({ k: 'well', x: cx, y: cy + 20, ix: cx, iy: cy + 6, d: 46, lab: 'Poço', col: FL() === 1 ? '100,170,210' : '230,60,60', gl: 46 });
+    else if (pr.type === 'dead_tree') A({ k: 'tree', x: cx, y: pr.y * T + 24, ix: -999, iy: -999, d: 0, lab: '', col: '0,0,0', gl: 0 });
+  });
+  (room.enemyStates || []).forEach(e => { if (!e.alive && e.type === 'manoel_gomes') A({ k: 'manoel', x: e.px, y: e.py + 14, ix: e.px, iy: e.py, d: 36, lab: e.looted ? '' : 'Saquear', col: '90,130,255', gl: 36 }); });
+  if (room.stairsOpen) { const s = stairsPos(room); A({ k: 'stairs', x: s.x, y: s.y + 26, ix: s.x, iy: s.y, d: 56, lab: room.secretCell && gameState.floor === 2 ? 'Avançar' : 'Descer', col: '255,215,110', gl: 100, stairs: 1 }); }
+  return L.sort((a, b) => a.y - b.y);
+}
+
+/* ---------- efeitos dinâmicos ---------- */
+function fx(o, t, room) {
+  const g = ctx;
+  if (o.fire) {
+    const x = o.x, y = o.y - 11, f = Math.sin(t * 13) * 1.6 + Math.sin(t * 7.3);
+    [['#c8421a', 15, 25], ['#ff8a1e', 10, 19], ['#ffe07a', 5, 12]].forEach(([c, w, hh], i) => { const H = hh + f * (1 - i * .25); g.fillStyle = c; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x - w / 2 - 1, y - H * .5, x + Math.sin(t * 9 + i) * 2, y - H); g.quadraticCurveTo(x + w / 2 + 1, y - H * .5, x + w / 2, y); g.closePath(); g.fill(); });
+    for (let i = 0; i < 4; i++) { const k = (t * .9 + i * .27) % 1; g.fillStyle = 'rgba(255,' + (150 + i * 20) + ',60,' + (1 - k) + ')'; g.fillRect(x + Math.sin(t * 3 + i * 5) * 8, y - 8 - k * 30, 1.5, 1.5); }
+  } else if (o.k === 'altar') {
+    [[-16, -34], [0, -38], [16, -34]].forEach(([dx, dy], i) => { const x = o.x + dx, y = o.y + dy, f = Math.sin(t * 11 + i * 2) * .8; g.fillStyle = '#ffb030'; g.beginPath(); g.ellipse(x, y - 1.6, 1.5, 3 + f, 0, 0, 7); g.fill(); g.fillStyle = '#fff0b0'; g.fillRect(x - .5, y - 2, 1, 2); });
+  } else if (o.k === 'alchemy') {
+    for (let i = 0; i < 3; i++) { const k = (t * .7 + i * .33) % 1; g.fillStyle = 'rgba(110,240,170,' + (.8 - k * .8) + ')'; g.beginPath(); g.arc(o.x - 15 + i * 9 + Math.sin(t * 4 + i) * 2, o.y - 26 - k * 14, 1.5, 0, 7); g.fill(); }
+  } else if (o.k === 'clock') {
+    g.save(); g.translate(o.x, o.y - 24); g.fillStyle = lg(g, -28, -28, 28, 28, ['#d2a846', '#785a20', '#3a2a0c']); g.beginPath(); g.arc(0, 0, 27, 0, 7); g.fill(); g.strokeStyle = ST; g.lineWidth = 1.2; g.stroke();
+    g.fillStyle = '#6a4c18'; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + t * .2; g.beginPath(); g.arc(Math.cos(a) * 27, Math.sin(a) * 27, 2.2, 0, 7); g.fill(); }
+    g.fillStyle = '#16121c'; g.beginPath(); g.arc(0, 0, 19, 0, 7); g.fill(); g.strokeStyle = '#d2a846'; g.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.beginPath(); g.moveTo(Math.cos(a) * 15, Math.sin(a) * 15); g.lineTo(Math.cos(a) * 18, Math.sin(a) * 18); g.stroke(); }
+    g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(t * .5) * 14, Math.sin(t * .5) * 14); g.stroke(); g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(t * 1.7) * 10, Math.sin(t * 1.7) * 10); g.stroke(); g.restore();
+  } else if (o.k === 'chest' && !o.op) {
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,170,50,' + (.35 + Math.sin(t * 3) * .15) + ')'; g.beginPath(); g.ellipse(o.x, o.y - 18, 14, 2.2, 0, 0, 7); g.fill(); g.restore();
+  } else if (o.stairs) {
+    const k = Math.min(1, (gameState.animTime - (room.stairsT0 == null ? -99 : room.stairsT0)) / 1.4), x = o.x, y = o.y - 24;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = lg(g, 0, y - 80, 0, y, ['rgba(255,215,110,0)', 'rgba(255,215,110,' + (.28 * k) + ')']); g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x - 14, y - 80); g.lineTo(x + 14, y - 80); g.lineTo(x + 24, y); g.fill();
+    g.strokeStyle = 'rgba(255,215,110,' + (.5 + Math.sin(t * 4) * .3) + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + 18, 36 + Math.sin(t * 4) * 3, 12, 0, 0, 7); g.stroke();
+    for (let i = 0; i < 6; i++) { const q = (t * .6 + i / 6) % 1; g.fillStyle = 'rgba(255,225,140,' + (1 - q) + ')'; g.fillRect(x + Math.sin(i * 9) * 22, y + 16 - q * 60, 2, 2); }
+    g.restore(); g.fillStyle = '#ffe9a0'; const b = Math.sin(t * 5) * 2; g.beginPath(); g.moveTo(x - 6, y - 30 + b); g.lineTo(x + 6, y - 30 + b); g.lineTo(x, y - 22 + b); g.closePath(); g.fill();
+    if (k < 1) { g.strokeStyle = 'rgba(220,200,160,' + (1 - k) + ')'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 20, 20 + k * 50, 6 + k * 14, 0, 0, 7); g.stroke(); }
+  }
+}
+function drawObj(o, t, room) {
+  const s = objSprite[o.k]; if (!s && o.k !== 'clock') { return; }
+  const F = FL(), g = ctx;
+  el(g, o.x, o.y - 1, (s ? s[0] : 56) * .42, o.stairs ? 7 : 5, 'rgba(0,0,0,.55)');
+  if (o.k === 'clock') { fx(o, t, room); return; }
+  const spr = SP(o.k, s[0], s[1], s[2], F, o.k === 'chest' ? (o.op ? 'o' : 'c') : '');
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  let k = 1; if (o.stairs) k = Math.min(1, (gameState.animTime - (room.stairsT0 == null ? -99 : room.stairsT0)) / 1.4);
+  if (o.gl > 0) { g.shadowColor = 'rgba(' + o.col + ',' + (.55 + Math.sin(t * 3) * .15) + ')'; g.shadowBlur = 7; }
+  g.globalAlpha = Math.min(1, k * 2);
+  g.translate(o.x, o.y); g.scale(1, o.stairs ? .25 + .75 * k : 1);
+  g.drawImage(spr, -s[0] / 2, -s[1], s[0], s[1]);
+  g.restore(); fx(o, t, room);
+}
+function nearest(room, p) {
+  let best = null, bd = 9;
+  objs(room).forEach(o => { if (!o.lab) return; const r = Math.hypot(p.px - o.ix, p.py - o.iy) / o.d; if (r <= 1 && r < bd) { bd = r; best = { x: o.x, y: o.y - (objSprite[o.k] ? objSprite[o.k][1] : 50), lab: o.lab }; } });
+  return best;
+}
+function prompt(b, t) {
+  const g = ctx, y = b.y - 10 + Math.sin(t * 4) * 1.5; g.font = 'bold 10px VT323, monospace'; const w = g.measureText(b.lab).width + 26, x = Math.max(w / 2 + 2, Math.min(CW - w / 2 - 2, b.x));
+  rr(g, x - w / 2, y - 11, w, 15, 4); g.fillStyle = 'rgba(10,8,12,.92)'; g.fill(); g.strokeStyle = '#d4a64a'; g.lineWidth = 1; g.stroke();
+  rr(g, x - w / 2 + 3, y - 9, 11, 11, 2); g.fillStyle = '#d4a64a'; g.fill(); g.fillStyle = '#120c06'; g.textAlign = 'center'; g.fillText('E', x - w / 2 + 8.5, y - .5);
+  g.fillStyle = '#f3e3b8'; g.textAlign = 'left'; g.fillText(b.lab, x - w / 2 + 17, y - .5);
+}
+
+/* ---------- cena de exploração ---------- */
+const orig = window.drawExplorationScene;
+function drawScene(t) {
+  const room = getCurrentRoom(), p = gameState.player; if (!room || !p || !room.tileGrid) return;
+  const dt = Math.min(.05, t - (V.lt || t)); V.lt = t; if (V.fade) V.fade.t += dt; if (V.arr) V.arr.t += dt;
+  const W = canvas.width || 480, H = canvas.height || 360, sc = Math.min(W / CW, H / CH), ox = Math.floor((W - CW * sc) / 2), oy = Math.floor((H - CH * sc) / 2), F = FL();
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc);
+  ctx.drawImage(bg(room), 0, 0);
+  if (F === 1) { ctx.fillStyle = rg(ctx, 240 + Math.sin(t * .3) * 90, 200, 10, 150, ['rgba(160,185,215,.07)', 'rgba(160,185,215,0)']); ctx.fillRect(0, 0, CW, CH); ctx.fillStyle = rg(ctx, 240 - Math.cos(t * .25) * 110, 120, 10, 130, ['rgba(160,185,215,.05)', 'rgba(160,185,215,0)']); ctx.fillRect(0, 0, CW, CH); }
+  else { ctx.fillStyle = 'rgba(170,10,20,' + (.05 + Math.sin(t * 1.3) * .025) + ')'; ctx.fillRect(0, 0, CW, CH); }
+  (room.props || []).forEach(pr => { if (pr.type === 'rug') { const x = pr.x * T, y = pr.y * T; ctx.save(); rr(ctx, x - 12, y - 6, 48, 36, 6); ctx.fillStyle = lg(ctx, 0, y - 6, 0, y + 30, F === 1 ? ['#8a2a2a', '#521313', '#3a0c0c'] : ['#5a0c10', '#33060a', '#1c0305']); ctx.fill(); ctx.strokeStyle = 'rgba(184,138,50,.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; rr(ctx, x - 6, y, 36, 24, 4); ctx.stroke(); ctx.restore(); } });
+  if (room.traps) room.traps.forEach(tr => { const tx = tr.x * T + 4, ty = tr.y * T + 4; if (tr.triggered) { drawCelBlock(ctx, tx, ty, 16, 16, '#8a2222', '#521111', '#290707', '#0d0303'); ctx.fillStyle = '#cfd6de'; [[3, 3], [10, 3], [3, 10], [10, 10]].forEach(([a, b]) => ctx.fillRect(tx + a, ty + b, 3, 3)); } else drawCelBlock(ctx, tx + 2, ty + 2, 12, 12, '#342f3d', '#24202b', '#16131a', '#0c0a10'); });
+  drawDoors(room, p);
+  const L = objs(room);
+  (room.enemyStates || []).forEach(es => { if (!es.alive && es.type !== 'manoel_gomes') { const ex = es.px - 12, ey = es.py - 12; blob(ctx, es.px, es.py + 6, 15, 'rgba(90,10,14,.85)', RN(es.px | 0)); drawCelBlock(ctx, ex + 5, ey + 11, 12, 6, '#9e9084', '#6e635a', '#453d37', '#14110f'); } });
+  L.forEach(o => { if (!o.fire && !o.stairs && o.k !== 'tree') drawObj(o, t, room); });
+  L.forEach(o => { if (o.k === 'tree') drawObj(o, t, room); });
+  L.forEach(o => { if (o.fire || o.stairs) drawObj(o, t, room); });
+  gameState.npcs.filter(n => n.roomId === room.id).forEach(n => { const nx = n.px - 12, ny = n.py - 12; drawTopDownCharacter(nx, ny, getClassCloakColor(n.character.classId), '#d4c3b0', false, 0, n.character.arms, false); const bob = Math.round(Math.sin(t * 5)); drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a'); });
+  (room.enemyStates || []).forEach(es => {
+    if (!es.alive) return; const ex = es.px - 12, ey = es.py - 12;
+    ctx.save(); ctx.fillStyle = es.alerted ? 'rgba(215,45,45,.16)' : 'rgba(220,175,65,.09)'; ctx.beginPath(); ctx.moveTo(es.px, es.py); ctx.arc(es.px, es.py, 135, es.facingAngle - .96, es.facingAngle + .96); ctx.closePath(); ctx.fill(); ctx.restore();
+    drawTopDownEnemy(ex, ey, es.type, Math.floor(t * 4) % 2);
+    if (es.alerted) { const ab = Math.round(Math.sin(t * 14) * 2); drawCelBlock(ctx, es.px - 5, ey - 13 + ab, 10, 11, '#ff4d4d', '#b81d1d', '#4f0808', '#08070a'); ctx.fillStyle = '#fff5f5'; ctx.font = 'bold 11px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText('!', es.px, ey - 4 + ab); }
+  });
+  drawTopDownCharacter(p.px - 12, p.py - 12, getClassCloakColor(p.classId), '#d4c3b0', false, p.walkFrame, p.arms, false);
+  // máscara de escuridão com iluminação local nos interagíveis
+  const eyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
+  const lc = createOffscreen(480, 360), lx = lc.getContext('2d'); lx.fillStyle = 'rgba(4,3,6,.87)'; lx.fillRect(0, 0, 480, 360); lx.globalCompositeOperation = 'destination-out';
+  ['N', 'S', 'W', 'E'].forEach(d => { if (!doorOn(room, d)) return; const c = DC[d], q = d === 'W' ? 30 : d === 'E' ? 450 : 240, w = d === 'N' ? 30 : d === 'S' ? 330 : c[1]; lx.fillStyle = rg(lx, q, w, 2, 46, ['rgba(0,0,0,.62)', 'rgba(0,0,0,0)']); lx.beginPath(); lx.arc(q, w, 46, 0, 7); lx.fill(); });
+  const fl = Math.sin(t * 14) * 3; let radius = 150 + fl; if (!eyes) radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * 118 + fl;
+  lx.fillStyle = rg(lx, p.px, p.py, radius * .25, radius, ['rgba(0,0,0,1)', 'rgba(0,0,0,.75)', 'rgba(0,0,0,0)'].map((c, i, a) => c)); lx.beginPath(); lx.arc(p.px, p.py, radius, 0, 7); lx.fill();
+  L.forEach(o => { if (o.gl > 0) { const r = o.gl * (o.fire ? 1.6 + Math.sin(t * 12) * .1 : 1.5); lx.fillStyle = rg(lx, o.x, o.y - 12, 2, r, ['rgba(0,0,0,.7)', 'rgba(0,0,0,0)']); lx.beginPath(); lx.arc(o.x, o.y - 12, r, 0, 7); lx.fill(); } });
+  ctx.drawImage(lc, 0, 0);
+  if (p.torchSeconds > 0 || eyes) { ctx.fillStyle = eyes ? 'rgba(90,115,150,.06)' : 'rgba(220,140,45,.08)'; ctx.beginPath(); ctx.arc(p.px, p.py, radius * .72, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; L.forEach(o => { if (o.gl > 0) { const a = (o.fire ? .28 + Math.sin(t * 12) * .05 : .14) * (o.stairs ? 1.4 : 1); ctx.fillStyle = rg(ctx, o.x, o.y - 12, 2, o.gl, ['rgba(' + o.col + ',' + a + ')', 'rgba(' + o.col + ',0)']); ctx.fillRect(o.x - o.gl, o.y - 12 - o.gl, o.gl * 2, o.gl * 2); } }); ctx.restore();
+  const nb = nearest(room, p); if (nb) prompt(nb, t);
+  if (window.v7Draw) window.v7Draw(t);
+  ctx.restore();
+  if (V.fade && V.fade.t < .45) { ctx.fillStyle = 'rgba(0,0,0,' + (1 - V.fade.t / .45) + ')'; ctx.fillRect(0, 0, W, H); } else V.fade = null;
+  renderHudMinimap(t);
+}
+window.drawExplorationScene = function (t) {
+  if (V.broken) return orig(t);
+  try { drawScene(t); } catch (e) { console.error('v6 render', e); V.broken = true; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; orig(t); }
+};
+
+/* ---------- portas: transição, interação, som ---------- */
+window.v6Go = function (d, silent) {
+  const room = getCurrentRoom(); if (!room) return;
+  if (!silent) playSfx('door');
+  V.arr = null; V.cool = 1.1;
+  if (room.secretCell) { if (window.v7Return) window.v7Return(); V.fade = { t: 0 }; return; }
+  const tid = room.exits[d]; if (!gameState.rooms.some(r => r.id === tid)) return;
+  enterRoom(tid, EX[d][0], EX[d][1]); V.arr = { dir: OPP[d], t: 0 }; V.fade = { t: 0 };
+  if (window.v7AfterDoor) window.v7AfterDoor(EX[d][0], EX[d][1]);
+};
+window.v6Fade = function (d) { V.fade = { t: -d }; };
+window.v6DoorFreeze = function (dt) {
+  if (window.v7Freeze && window.v7Freeze(dt)) return true;
+  if (V.cool > 0) V.cool -= dt;
+  if (V.door) { V.door.t += dt; if (V.door.t >= V.door.dur) { const d = V.door.dir; V.door = null; window.v6Go(d, true); } return true; }
+  const room = getCurrentRoom(), p = gameState.player;
+  if (room && p && !(V.cool > 0) && gameState.mode === 'EXPLORACAO_TOP_DOWN') for (const d of ['N', 'S', 'W', 'E']) {
+    if (!doorOn(room, d)) continue; const c = DC[d];
+    if (Math.hypot(p.px - c[0], p.py - c[1]) <= 22 && (room.secretCell || gameState.rooms.some(r => r.id === room.exits[d]))) { V.door = { dir: d, t: 0, dur: .32 }; playSfx('door'); return true; }
+  }
+  return false;
+};
+window.v6Interact = function (room, p) {
+  if (room.stairsOpen) { const s = stairsPos(room); if (Math.hypot(p.px - s.x, p.py - s.y) <= 56) {
+    if (room.secretCell && gameState.floor === 2) { const id = room.id; enterRoom(50, T + 12, 192); gameState.rooms = gameState.rooms.filter(r => r.id !== id); V.fade = { t: 0 }; addLog('⬇ A escada o conduz às profundezas finais: o Abismo da Caneta Eterna!', 'gold'); }
+    else v3Descend();
+    return true; } }
+  const w = (room.props || []).find(pr => pr.type === 'well' && Math.hypot(pr.x * T + 12 - p.px, pr.y * T + 18 - p.py) <= 46);
+  if (w) { addLog(FL() === 1 ? 'Você olha o poço: lá embaixo, água negra devolve um reflexo que não é o seu.' : 'Você olha o poço: o fundo borbulha, vermelho e quente. Algo respira lá embaixo.', 'system'); return true; }
+  return false;
+};
+window.v6PlaceStairs = placeStairs;
+const _ps = window.playSfx;
+window.playSfx = function (type) {
+  if (type !== 'door') return _ps(type);
+  if (!audioEnabled || !audioCtx || !masterGainNode) return;
+  const n = audioCtx.currentTime, o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(70, n); o.frequency.linearRampToValueAtTime(118, n + .18); o.frequency.linearRampToValueAtTime(60, n + .42);
+  f.type = 'bandpass'; f.frequency.value = 430; f.Q.value = 6; o.connect(f); f.connect(g); g.connect(masterGainNode);
+  g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.17, n + .06); g.gain.exponentialRampToValueAtTime(.001, n + .5); o.start(n); o.stop(n + .52);
+  const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain(); o2.type = 'sine'; o2.frequency.setValueAtTime(58, n + .3); o2.frequency.exponentialRampToValueAtTime(34, n + .5);
+  o2.connect(g2); g2.connect(masterGainNode); g2.gain.setValueAtTime(0, n); g2.gain.setValueAtTime(.3, n + .3); g2.gain.exponentialRampToValueAtTime(.001, n + .52); o2.start(n + .3); o2.stop(n + .55);
+};
+
+/* ---------- poços (colisão só na base) ---------- */
+const _cf = window.checkFootWorldCollision;
+window.checkFootWorldCollision = function (room, cx, cy, ip) {
+  if (_cf(room, cx, cy, ip)) return true;
+  if (room && room.props) for (const pr of room.props) if (pr.type === 'well') { const dx = (cx - (pr.x * T + 12)) / 19, dy = (cy + 5 - (pr.y * T + 20)) / 9; if (dx * dx + dy * dy < 1) return true; }
+  return false;
+};
+[ROOMS_DATA, V3.F1_BASE].forEach(arr => { [[21, 3, 10], [22, 4, 10], [12, 14, 10]].forEach(([id, x, y]) => { const r = arr.find(q => q.id === id); if (r) { r.props = r.props || []; if (!r.props.some(q => q.type === 'well')) r.props.push({ type: 'well', x, y }); } }); });
+})();
+
+/* ============================================================================
+   V7 — GRAFO DO ANDAR 2, TECLAS DE ATALHO, INSPEÇÃO DE BOSS E SEQUESTRO
+   ============================================================================ */
+(function () {
+const T = 24, KT = 'carcereiro_correntes';
+const V7 = { kid: null, banner: null, modal: null, insIdx: null, lt: 0 };
+window.V7 = V7;
+const $ = id => document.getElementById(id);
+const clearKeys = () => { for (const k in keysPressed) keysPressed[k] = false; dpadInput = { dx: 0, dy: 0 }; };
+const lg = (g, x0, y0, x1, y1, s) => { const q = g.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => q.addColorStop(i / (s.length - 1), c)); return q; };
+
+/* ---------- 1. grafo de salas consistente (Andar 1 e 2) ---------- */
+function fixGraph(arr) {
+  const by = new Map(arr.map(r => [r.id, r])), D = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }, O = { E: 'W', W: 'E', S: 'N', N: 'S' };
+  if (by.get(9)) by.get(9).exits.W = 5;
+  if (by.get(10)) by.get(10).exits.S = 19;
+  if (by.get(24)) by.get(24).exits.S = 30;
+  arr.forEach(r => Object.keys(r.exits).forEach(d => { const o = by.get(r.exits[d]); if (!o || o.gx !== r.gx + D[d][0] || o.gy !== r.gy + D[d][1]) delete r.exits[d]; }));
+  arr.forEach(r => Object.keys(r.exits).forEach(d => { const o = by.get(r.exits[d]); if (o.exits[O[d]] === undefined) o.exits[O[d]] = r.id; else if (o.exits[O[d]] !== r.id) delete r.exits[d]; }));
+}
+[ROOMS_DATA, V3.F1_BASE].forEach(fixGraph);
+window.v7Adj = (r, tid, dx, dy) => { const o = gameState.rooms.find(q => q.id === tid); return !!o && o.gx === r.gx + dx && o.gy === r.gy + dy; };
+
+/* ---------- 5. teclas de atalho ---------- */
+const modalOpen = () => $('modal-backdrop').classList.contains('active');
+const _om = window.openModal; window.openModal = function () { V7.modal = 'other'; clearKeys(); return _om.apply(this, arguments); };
+const _cm = window.closeModal; window.closeModal = function () { V7.modal = null; clearKeys(); return _cm.apply(this, arguments); };
+const _cbd = window.closeBottomDialogue; window.closeBottomDialogue = function () { clearKeys(); return _cbd.apply(this, arguments); };
+[['Inventory', 'openInventoryModal'], ['Bestiary', 'openBestiaryModal'], ['Map', 'openMapModal']].forEach(([n, fn]) => { const o = window[fn]; window[fn] = function () { const r = o.apply(this, arguments); if (modalOpen()) V7.modal = n; return r; }; });
+window.v7Key = function (e) {
+  const tg = e.target; if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return false;
+  const k = e.key.toLowerCase(), open = modalOpen();
+  if (k === 'escape') { if (open) { e.preventDefault(); if (!e.repeat) closeModal(); return true; } return false; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  const name = { i: 'Inventory', b: 'Bestiary', m: 'Map' }[k];
+  if (name) {
+    e.preventDefault(); if (e.repeat) return true;
+    if (open) { if (V7.modal === name) { closeModal(); return true; } if (!['Inventory', 'Bestiary', 'Map'].includes(V7.modal)) return true; closeModal(); }
+    else if (gameState.mode !== 'EXPLORACAO_TOP_DOWN' || isBottomDialogueOpen()) return false;
+    clearKeys(); ({ Inventory: openInventoryModal, Bestiary: openBestiaryModal, Map: openMapModal })[name](); return true;
+  }
+  return open;
+};
+
+/* ---------- 3. painel de inspeção do inimigo / boss ---------- */
+function bar(p, c) { return '<div style="height:9px;background:#120d10;border:1px solid #3a2c2c;border-radius:2px;overflow:hidden"><div style="width:' + Math.max(0, Math.min(100, p)) + '%;height:100%;background:' + c + '"></div></div>'; }
+function inspectHtml() {
+  const c = gameState.combat; if (!c) return '<p>Nenhum combate ativo.</p>';
+  const en = c.enemies[V7.insIdx != null && c.enemies[V7.insIdx] ? V7.insIdx : c.selectedEnemyIdx] || getActiveCombatEnemy(); if (!en) return '';
+  const am = gameState.party[Math.max(0, c.activePartyIdx)] || gameState.party[0], rec = (loadBestiaryData()[en.type]) || {};
+  const kind = en.isBoss ? '👑 BOSS' : en.isMiniBoss ? '☠ MINI-BOSS' : '👹 INIMIGO', pct = en.hp / en.maxHp * 100;
+  const S = [];
+  const add = (on, ic, nm, det) => { if (on) S.push([ic, nm, det]); };
+  add(en.bleed > 0, '🩸', 'Sangrando', en.bleed + ' turno(s) · perde HP a cada turno');
+  add(en.burn > 0, '🔥', 'Queimando', en.burn + ' turno(s) · dano de fogo contínuo');
+  add(en.cursed > 0, '☠', 'Amaldiçoado', en.cursed + ' turno(s) · ataque enfraquecido');
+  add(en.stunned > 0, '💫', 'Atordoado', en.stunned + ' turno(s) · perde a próxima ação');
+  add(en.enraged, '💢', 'Enfurecido', 'ataca com mais violência');
+  add(en.vulnerable, '🎯', 'Vulnerável', 'exposto — golpes causam dano extra');
+  add(en.evasionBoost > 0, '💨', 'Esquivando', 'mira do grupo −' + Math.round(en.evasionBoost * 100) + '%');
+  add(en.spdBuffTurns > 0, '⚡', 'Acelerado', '+' + en.spdBuff + ' VEL · ' + en.spdBuffTurns + ' turno(s)');
+  add(en.reflectGuard > 0, '🛡', 'Guarda refletora', 'devolve parte do dano · ' + en.reflectGuard);
+  add(en.markedTargetIdx >= 0 && gameState.party[en.markedTargetIdx], '📌', 'Alvo marcado', gameState.party[en.markedTargetIdx] ? gameState.party[en.markedTargetIdx].shortName : '');
+  add(en.telegraphingSpecial, '⚠', 'Preparando ataque especial', 'defenda ou interrompa o quanto antes');
+  [['poison', '🧪', 'Envenenado'], ['infection', '☣', 'Infectado'], ['blind', '🕶', 'Cego'], ['blinded', '🕶', 'Cego']].forEach(([k, ic, nm]) => add(en[k] > 0, ic, nm, en[k] + ' turno(s)'));
+  const stHtml = S.length ? S.map(s => '<div style="padding:3px 6px;border-left:3px solid #c05050;background:#1a1114;margin:2px 0">' + s[0] + ' <b>' + s[1] + '</b> <span style="color:#b5aa9d">— ' + s[2] + '</span></div>').join('') : '<div style="color:#8fd98f">Nenhuma condição ativa no momento.</div>';
+  const limbs = Object.keys(en.limbs).map(k => {
+    const l = en.limbs[k], lp = l.maxHp ? l.hp / l.maxHp * 100 : 0, sev = l.severed, st = sev ? '<b style="color:#ff6a6a">MUTILADA</b>' : lp <= 25 ? '<b style="color:#ff9a4a">Crítica</b>' : lp <= 60 ? '<b style="color:#e0c050">Danificada</b>' : '<b style="color:#8fd98f">Íntegra</b>';
+    const deps = (en.abilities || []).filter(a => a.requires === k).map(a => a.name), wp = en.weakPoint === k;
+    let fx = deps.length ? (sev ? 'Habilidade anulada: ' : 'Sustenta: ') + deps.join(', ') : '';
+    if (k === 'legs') fx += (fx ? ' · ' : '') + (sev ? 'sem pernas: mira +15% (cabeça +28%)' : 'mobilidade e equilíbrio');
+    if (k === 'head' || k === 'bucketHead') fx += (fx ? ' · ' : '') + 'alvo difícil, golpe preciso';
+    const hit = sev ? 0 : Math.round(getLimbHitChance(am, en, k) * 100);
+    return '<div style="margin:5px 0"><div style="display:flex;justify-content:space-between"><span>' + (wp && rec.weakPointDiscovered ? '⚠ ' : '') + l.name + '</span><span>' + st + ' · ' + Math.max(0, l.hp) + '/' + l.maxHp + (sev ? '' : ' · acerto ' + hit + '%') + '</span></div>' + bar(sev ? 0 : lp, sev ? '#444' : '#a83232') + (wp && rec.weakPointDiscovered ? '<div style="color:#ffd878;font-size:15px">⚠ PONTO FRACO descoberto</div>' : '') + (fx ? '<div style="color:#b5aa9d;font-size:15px">' + fx + '</div>' : '') + '</div>';
+  }).join('');
+  const abil = (en.abilities || []).map(a => { const off = a.requires && en.limbs[a.requires] && en.limbs[a.requires].severed; return '<div style="margin:2px 0;' + (off ? 'opacity:.5;text-decoration:line-through' : '') + '">• <b>' + a.name + '</b>' + (a.dmg ? ' · dano ~' + a.dmg : '') + (a.status ? ' · aplica ' + ({ bleed: 'sangramento', burn: 'queimadura', cursed: 'maldição', infection: 'infecção', fracture: 'fratura', panic: 'pânico' }[a.status] || a.status) : '') + (off ? ' <i>(anulada)</i>' : '') + '</div>'; }).join('');
+  const tips = [];
+  tips.push(rec.weakPointDiscovered && en.limbs[en.weakPoint] ? 'Ponto fraco conhecido: <b>' + en.limbs[en.weakPoint].name + '</b>.' : 'Ponto fraco ainda desconhecido — varie os alvos para descobri-lo.');
+  if (en.stunned > 0) tips.push('Janela aberta: ele está atordoado, ataque sem medo.');
+  if (en.telegraphingSpecial) tips.push('Ele prepara um golpe especial — considere Defender.');
+  if (en.enraged) tips.push('Enfurecido: o dano dele aumentou, cuide da vida do grupo.');
+  if (en.vulnerable) tips.push('Vulnerável agora — use seu golpe mais forte.');
+  if (en.limbs.legs && en.limbs.legs.severed) tips.push('Sem pernas: ele erra mais e a cabeça ficou mais fácil de acertar.');
+  const next = Math.min(100, Math.round(en.gauge || 0));
+  const tabs = c.enemies.length > 1 ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + c.enemies.map((x, i) => '<button class="grim-btn ' + (x === en ? 'blood' : '') + '" style="padding:2px 8px;font-size:15px" onclick="v7OpenInspect(' + i + ')">' + x.name + (x.hp <= 0 ? ' [MORTO]' : '') + '</button>').join('') + '</div>' : '';
+  const box = (t, b) => '<div style="border:1px solid #4a3a2a;background:#14100f;padding:8px 10px;margin-bottom:8px"><div style="color:#d4a64a;letter-spacing:1px;margin-bottom:4px">' + t + '</div>' + b + '</div>';
+  return tabs + box(kind + ' · ' + en.name, '<div style="font-size:17px">Nível <b>' + en.level + '</b> · categoria <b>' + (en.category || '—') + '</b></div><div style="display:flex;justify-content:space-between;margin-top:4px"><span>HP</span><b>' + Math.max(0, en.hp) + ' / ' + en.maxHp + '</b></div>' + bar(pct, 'linear-gradient(90deg,#7a1414,#d03a3a)') +
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:#cfc5b8"><span>⚔ ATK <b>' + en.atk + '</b></span><span>🛡 DEF <b>' + en.def + '</b></span><span>✦ RES.MÁG <b>' + en.magDef + '</b></span><span>⚡ VEL <b>' + getEffectiveEnemySpeed(en) + '</b></span><span>⏳ Turno <b>' + next + '%</b></span></div>') +
+    box('ESTADOS E CONDIÇÕES', stHtml) + box('PARTES DO CORPO', limbs) + box('COMPORTAMENTO E DICAS', (abil ? '<div style="margin-bottom:4px">' + abil + '</div>' : '') + tips.map(t => '<div style="color:#e8dcc0;margin:2px 0">➤ ' + t + '</div>').join(''));
+}
+window.v7OpenInspect = function (idx) {
+  if (!gameState.combat) return; if (idx != null) V7.insIdx = idx;
+  const bd = $('modal-body'), st = bd ? bd.scrollTop : 0, wasOpen = V7.modal === 'Inspect' && modalOpen();
+  if (!wasOpen) { const en = getActiveCombatEnemy(); openModal('🔍 ' + (en && en.isBoss ? 'Status do Boss' : 'Status do Inimigo'), inspectHtml()); V7.modal = 'Inspect'; }
+  else { bd.innerHTML = inspectHtml(); bd.scrollTop = st; }
+};
+const _rcc = window.renderCombatControls;
+window.renderCombatControls = function () { const r = _rcc.apply(this, arguments); if (V7.modal === 'Inspect') { if (!gameState.combat || gameState.mode !== 'COMBATE_TURNO') closeModal(); else window.v7OpenInspect(); } return r; };
+
+/* ---------- 2. inimigo sequestrador + sala secreta ---------- */
+ENEMY_TEMPLATES[KT] = {
+  spriteId: KT, displayName: 'O Carcereiro Sem Rosto', levelRange: 'Nv. 10 - 24 (Sequestrador)',
+  lore: 'Um guardião encapuzado de correntes vivas que arrasta viajantes desavisados para uma cela esquecida sob o castelo. Ninguém jamais viu o que há sob o capuz.',
+  soulDrop: 3, hp: 190, atk: 18, def: 7, magDef: 5, spd: 9, category: 'humanoid', isMiniBoss: true, xpBase: 230, weakPoint: 'head',
+  limbs: {
+    head: { name: 'Cabeça Encapuzada', hp: 56, maxHp: 56, hit: 0.46, severed: false },
+    torso: { name: 'Torso Acorrentado', hp: 120, maxHp: 120, hit: 0.90, severed: false },
+    rightArm: { name: 'Braço das Correntes', hp: 52, maxHp: 52, hit: 0.72, severed: false },
+    leftArm: { name: 'Braço do Cadeado', hp: 48, maxHp: 48, hit: 0.74, severed: false },
+    legs: { name: 'Pernas Grilhoadas', hp: 60, maxHp: 60, hit: 0.78, severed: false }
+  },
+  abilities: [
+    { id: 'chicote_correntes', name: 'Chicote de Correntes', requires: 'rightArm', dmg: 19, status: 'bleed', msg: 'estala as correntes num chicote que rasga a carne!' },
+    { id: 'grilhao_pesado', name: 'Grilhão Pesado', requires: 'leftArm', dmg: 23, status: 'bleed', msg: 'desce o cadeado de ferro como uma marreta!' }
+  ],
+  dialogues: [
+    { text: 'Perguntar quem está sob o capuz.', outcome: 'hesitate', msg: 'O Carcereiro congela, as correntes param de tilintar... ele perde o turno!' },
+    { text: 'Zombar de suas correntes enferrujadas.', outcome: 'enrage', msg: 'As correntes rangem em fúria. O Carcereiro está Enfurecido!' },
+    { text: 'Oferecer-se para ocupar a cela voluntariamente.', outcome: 'hesitate', msg: 'Ele inclina o capuz, confuso, e hesita por um turno.' }
+  ],
+  loot: []
+};
+const POOL = ['lamina_fome', 'foice_deus_antigo', 'caneta_azul_profana', 'robalo_petrificado', 'pena_eterna', 'grimorio_carne', 'manto_azul_royal', 'camisa_rubro_negra', 'veste_tinta_eterna', 'bracadeiras_proletario', 'manto_ocultista_supremo', 'espada_claymore', 'lanca_abissal', 'martelo_juizo', 'machado_execucao', 'armadura_placas', 'olho_astral', 'amuleto_maldicoes', 'calice_ritual', 'anel_sorte'];
+function makeCell(returnId, px, py) {
+  const id = gameState.floor === 2 ? 901 : 900, lvl = gameState.floor === 2 ? 24 : 10;
+  const room = { id, name: '⛓ Cela Secreta do Carcereiro', gx: -9, gy: -9, floor: 'normal', exits: {}, enemies: [], chests: [], props: [], bed: false, visited: true, hiddenFromMap: true, secretCell: true, secretOpened: false, secretWestOpened: false, secretSouthOpened: false, bellRung: false, clockSolved: false, traps: [], returnId, returnPx: px, returnPy: py,
+    enemyStates: [{ type: KT, name: 'O Carcereiro Sem Rosto', level: lvl, elite: true, x: 14, y: 7, uid: id + '_en_0', alive: true, looted: false, px: 14 * T + 12, py: 7 * T + 12, facingAngle: Math.PI, patrolTimer: 0, alerted: true }] };
+  gameState.rooms = gameState.rooms.filter(r => r.id !== id); gameState.rooms.push(room); return room;
+}
+function kidnap(rid, px, py) { gameState.sequestroUsadoNoAndar = true; V7.kid = { t: 0, phase: 0, rid, px, py, sx: px < 240 ? px + 170 : px - 170, sy: py < 180 ? py + 110 : py - 110 }; addLog('⛓ Correntes arrastam nas trevas... algo se aproxima por trás de vocês!', 'blood'); playSfx('heartbeat'); }
+window.v7ForceKidnap = () => { const r = getCurrentRoom(), p = gameState.player; if (r && !r.secretCell) kidnap(r.id, p.px, p.py); };
+window.v7AfterDoor = function (px, py) {
+  if (gameState.sequestroUsadoNoAndar || V7.kid || gameState.mode !== 'EXPLORACAO_TOP_DOWN') return;
+  const r = getCurrentRoom(); if (!r || r.secretCell) return;
+  if (Math.random() < 0.03) kidnap(r.id, px, py);
+};
+window.v7Freeze = function (dt) {
+  const k = V7.kid; if (!k) return false; k.t += dt;
+  if (k.t >= 1.7 && k.phase === 0) {
+    k.phase = 1; const cell = makeCell(k.rid, k.px, k.py); V7.kid = null;
+    enterRoom(cell.id, 4 * T + 12, 7 * T + 12); if (window.v6Fade) window.v6Fade(.9); gameState.screenShake = 16; playSfx('heartbeat');
+    V7.banner = { t: 0, text: '⛓ VOCÊ FOI SEQUESTRADO ⛓' };
+    addLog('⛓ VOCÊ FOI SEQUESTRADO! O Carcereiro Sem Rosto o arrastou para uma CELA SECRETA. Derrote-o para escapar!', 'blood');
+    openBottomDialogue('⛓ SEQUESTRADO!', '<p>As correntes o puxam para a escuridão. Você acorda numa <b>cela secreta</b>, e o <b>Carcereiro Sem Rosto</b> o encara.</p><p style="color:#ff9a9a">Derrote-o para destrancar a porta de saída.</p>');
+    setTimeout(() => { const r = getCurrentRoom(); if (gameState.mode === 'EXPLORACAO_TOP_DOWN' && r && r.secretCell && r.enemyStates[0].alive) startCombat([r.enemyStates[0]], true); }, 2600);
+  }
+  return true;
+};
+function secretWin(room, es) {
+  room.rewarded = true; const p = gameState.player, n = 1 + (Math.random() * 3 | 0);
+  const pool = POOL.filter(id => ITEMS_DB[id] && !p.inventory.includes(id)).sort(() => Math.random() - .5), got = [];
+  while (got.length < n && pool.length) got.push(pool.shift());
+  got.forEach(id => { p.inventory.push(id); const u = ITEMS_DB[id].unique; addLog('🎁 Recompensa do Carcereiro: +1 ' + ITEMS_DB[id].name + ' (' + (u ? '★ Relíquia Lendária' : '◆ Épico') + ')', 'gold'); });
+  if (!got.length) addLog('O Carcereiro não guardava mais nada que você já não possua.', 'system');
+  room.exits.S = room.returnId; room.tileGrid = buildRoomTiles(room);
+  room.stairsOpen = true; room.stairsPos = window.v6PlaceStairs(room, es); room.stairsT0 = gameState.animTime; gameState.screenShake = 12; playSfx('heartbeat');
+  addLog(gameState.floor === 2 ? '🔓 A porta de ferro ao sul se destrava e uma ESCADA surge: ela desce direto rumo ao Abismo final!' : '🔓 A porta de ferro ao sul se destrava e uma ESCADA de descida surge na cela!', 'gold');
+  openBottomDialogue('🎁 Tesouros do Carcereiro', got.length ? got.map(id => '<div>' + (ITEMS_DB[id].unique ? '★' : '◆') + ' <b>' + ITEMS_DB[id].name + '</b> <span style="color:#b5aa9d">— ' + (ITEMS_DB[id].desc || '') + '</span></div>').join('') + '<p style="color:#8fd98f">Porta de retorno aberta ao sul · escada de avanço ao lado do corpo.</p>' : '<p>Nada novo nos bolsos do carcereiro.</p>');
+  updateHUD();
+}
+const _ex = window.exitCombatToExploration;
+window.exitCombatToExploration = function () {
+  const r = _ex.apply(this, arguments); if (V7.modal === 'Inspect') closeModal(); clearKeys();
+  const room = getCurrentRoom(); if (room && room.secretCell && !room.rewarded && !room.enemyStates[0].alive) secretWin(room, room.enemyStates[0]);
+  return r;
+};
+window.v7Return = function () {
+  const room = getCurrentRoom(); if (!room || !room.secretCell) return;
+  const id = room.id; enterRoom(room.returnId, room.returnPx, room.returnPy); gameState.rooms = gameState.rooms.filter(r => r.id !== id);
+  addLog('Você retorna às salas do andar, com as correntes ainda tilintando nos ouvidos.', 'system');
+};
+const _vd = window.v3Descend; window.v3Descend = function () { const b = gameState.floor; const r = _vd.apply(this, arguments); if (gameState.floor !== b) { gameState.sequestroUsadoNoAndar = false; V7.kid = null; } return r; };
+const _snd = window.startNewDungeon; window.startNewDungeon = function () { const r = _snd.apply(this, arguments); gameState.sequestroUsadoNoAndar = false; V7.kid = null; V7.banner = null; return r; };
+
+/* ---------- arte: carcereiro (exploração e combate) e cela ---------- */
+function chain(g, x0, y0, x1, y1, sag, n) { g.strokeStyle = '#6a6e78'; g.lineWidth = 1.6; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag; g.beginPath(); g.ellipse(x, y, 2.6, 1.6, (i % 2 ? 1.2 : .2), 0, 7); g.stroke(); } }
+function drawKid(g, cx, base, S, t, frame) {
+  g.save(); g.translate(cx, base); g.scale(S, S); const sw = Math.sin(t * 2.2) * 2;
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(0, 0, 17, 4, 0, 0, 7); g.fill();
+  g.fillStyle = lg(g, 0, -40, 0, 0, ['#3a3540', '#1c1920', '#0c0a10']); g.beginPath(); g.moveTo(-17, 0); g.quadraticCurveTo(-15, -22, -8, -30); g.quadraticCurveTo(-11, -42, 0, -44); g.quadraticCurveTo(11, -42, 8, -30); g.quadraticCurveTo(15, -22, 17, 0); g.closePath(); g.fill(); g.strokeStyle = '#050407'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#020104'; g.beginPath(); g.ellipse(0, -34, 5.5, 7, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,50,40,' + (.7 + Math.sin(t * 6) * .3) + ')'; g.fillRect(-3.4, -35, 2, 1.6); g.fillRect(1.4, -35, 2, 1.6);
+  chain(g, -12, -20, -20 + sw, 2, 4, 5); chain(g, 12, -20, 20 - sw, 2, 4, 5); chain(g, -9, -14, 9, -10, 5, 4);
+  g.fillStyle = '#b79a4a'; g.fillRect(-2.4, -15, 4.8, 4.2); g.strokeStyle = '#b79a4a'; g.lineWidth = 1; g.beginPath(); g.arc(0, -15, 2, Math.PI, 0); g.stroke();
+  g.restore();
+}
+const _dte = window.drawTopDownEnemy;
+window.drawTopDownEnemy = function (x, y, type, frame) { if (type !== KT) return _dte(x, y, type, frame); drawKid(ctx, x + 12, y + 22, 1.15, gameState.animTime || 0, frame); };
+const _dce = window.drawCustomEnemySprite;
+window.drawCustomEnemySprite = function (en, cx, cy, t) {
+  if (en.spriteId !== KT || ENEMY_PROCESSED_SPRITES[KT]) return _dce(en, cx, cy, t);
+  en.limbCoords = { head: { x: cx, y: cy - 36 }, torso: { x: cx, y: cy + 12 }, rightArm: { x: cx - 32, y: cy + 4 }, leftArm: { x: cx + 32, y: cy + 4 }, legs: { x: cx, y: cy + 68 } };
+  drawKid(ctx, cx, cy + 96, 3.6, t, 0);
+};
+window.v7CellDecor = function (g, R, F) {
+  [[40, 130], [346, 436]].forEach(([a, b]) => { g.fillStyle = lg(g, 0, 2, 0, 24, ['#020104', '#0a0710']); g.fillRect(a, 2, b - a, 22); g.strokeStyle = '#8a8d9c'; g.lineWidth = 2; for (let x = a + 4; x < b; x += 8) { g.beginPath(); g.moveTo(x, 2); g.lineTo(x, 24); g.stroke(); } g.fillStyle = '#34363f'; g.fillRect(a - 2, 2, b - a + 4, 3); g.fillRect(a - 2, 20, b - a + 4, 3); g.fillStyle = '#c8bca0'; for (let i = 0; i < 4; i++) g.fillRect(a + 6 + R() * (b - a - 14), 20, 3, 3); });
+  for (let i = 0; i < 9; i++) { const x = 20 + R() * 440; if (x > 196 && x < 284) continue; const y0 = R() < .5 ? 2 : 200 + R() * 120; if (y0 > 100 && (x < 30 || x > 450)) continue; g.strokeStyle = '#7a7e8a'; g.lineWidth = 1.5; const n = 3 + (R() * 4 | 0); for (let j = 0; j < n; j++) { g.beginPath(); g.ellipse(x, y0 + 4 + j * 4, 1.6, 2.4, 0, 0, 7); g.stroke(); } g.strokeStyle = '#2a2c34'; g.lineWidth = 2.4; g.beginPath(); g.arc(x, y0 + 6 + n * 4, 3.4, 0, 7); g.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = 60 + R() * 360, y = 60 + R() * 250; g.strokeStyle = '#555963'; g.lineWidth = 1.3; for (let j = 0; j < 8; j++) { g.beginPath(); g.ellipse(x + j * 5, y + Math.sin(j * .9) * 4, 2.3, 1.4, j % 2 ? 1.2 : .2, 0, 7); g.stroke(); } }
+  for (let i = 0; i < 10; i++) { const x = 40 + R() * 400, y = 50 + R() * 260; g.fillStyle = '#d2c6a6'; g.beginPath(); g.ellipse(x, y, 4, 3.4, 0, 0, 7); g.fill(); g.fillStyle = '#16120e'; g.fillRect(x - 2, y - 1, 1.5, 1.5); g.fillRect(x + .6, y - 1, 1.5, 1.5); g.fillStyle = '#b8ab8a'; g.fillRect(x - 7, y + 3, 14, 1.5); }
+  g.fillStyle = 'rgba(28,8,44,.3)'; g.fillRect(0, 0, 480, 360);
+};
+
+/* ---------- efeitos de tela do sequestro ---------- */
+window.v7Draw = function (t) {
+  const dt = Math.min(.05, t - (V7.lt || t)); V7.lt = t; const g = ctx, p = gameState.player, k = V7.kid;
+  if (k && p) {
+    const e = Math.min(1, k.t / 1.2), q = e * e * (3 - 2 * e), x = k.sx + (p.px - k.sx) * q, y = k.sy + (p.py - k.sy) * q;
+    g.save(); g.fillStyle = 'rgba(30,0,10,' + Math.min(.55, k.t * .4) + ')'; g.fillRect(0, 0, 480, 360); g.restore();
+    chain(g, x, y - 8, p.px, p.py - 6, 10 * (1 - q), 9);
+    drawKid(g, x, y + 10, 1.35, t, 0);
+  }
+  const b = V7.banner; if (b) {
+    b.t += dt; if (b.t > 3.2) V7.banner = null; else { g.save(); g.globalAlpha = Math.min(1, b.t * 2) * Math.min(1, (3.2 - b.t) * 2); g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 140, 480, 44); g.font = 'bold 22px VT323, monospace'; g.textAlign = 'center'; g.fillStyle = '#e04a4a'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(b.text, 240, 170); g.restore(); }
+  }
+};
 })();
 
 window.addEventListener('load', () => {
