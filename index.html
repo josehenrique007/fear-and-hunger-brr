@@ -5514,7 +5514,7 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
   if (limb && !limb.severed) {
     limb.hp = Math.max(0, limb.hp - finalDmg);
     if (limb.hp === 0) {
-      limb.severed = true;
+      limb.severed = true; window.gtRun.limbs++;
       playSfx('dismember');
       addLog(`💀 ${limb.name.toUpperCase()} DE ${enemy.name.toUpperCase()} FOI DESTRUÍDO!`, 'blood');
 
@@ -5589,7 +5589,7 @@ function handleSingleEnemyDown(enemy) {
 
   const tpl = ENEMY_TEMPLATES[enemy.type];
   const soulGain = (tpl && tpl.soulDrop) ? tpl.soulDrop : 1;
-  gameState.player.souls += soulGain;
+  gameState.player.souls += soulGain; window.gtRun.souls += soulGain;
   addLog(`✔ ${enemy.name} (Nv. ${enemy.level}) foi abatido! (+${soulGain} Alma${soulGain > 1 ? 's' : ''})`, 'gold');
 
   if (tpl && tpl.soulItem) {
@@ -5956,7 +5956,7 @@ function applyPermanentMutilation(member) {
   if (!member) return;
   playSfx('dismember');
   if (member.arms >= 2) {
-    member.arms = 1;
+    member.arms = 1; window.gtRun.mut++;
     member.prostheticArm = false;
     const wpn = ITEMS_DB[member.weapon];
     if (wpn && wpn.hands === 2) {
@@ -5968,7 +5968,7 @@ function applyPermanentMutilation(member) {
     }
     spawnFloatingText('BRAÇO AMPUTADO!', 110, 140, '#ff3838');
   } else if (member.legs >= 2) {
-    member.legs = 1;
+    member.legs = 1; window.gtRun.mut++;
     member.prostheticLeg = false;
     addLog(`⚠ MUTILAÇÃO PERMANENTE! ${member.shortName} perdeu uma PERNA em combate! Velocidade reduzida.`, 'blood');
     spawnFloatingText('PERNA AMPUTADA!', 110, 140, '#ff3838');
@@ -6423,7 +6423,7 @@ function useInventoryItem(idx, targetMember = null) {
   }
   if (item.type === 'soul_item') {
     p.inventory.splice(idx, 1);
-    p.souls += item.soulsValue;
+    p.souls += item.soulsValue; window.gtRun.souls += item.soulsValue;
     playSfx('craft');
     addLog(`👻 Você absorveu ${item.name} (+${item.soulsValue} Almas para a Mesa Ritualística)!`, 'mind');
     updateHUD();
@@ -9002,14 +9002,13 @@ window.v7Freeze = function (dt) {
 };
 function secretWin(room, es) {
   room.rewarded = true; const p = gameState.player, n = 1 + (Math.random() * 3 | 0);
-  const pool = POOL.filter(id => ITEMS_DB[id] && !p.inventory.includes(id)).sort(() => Math.random() - .5), got = [];
-  while (got.length < n && pool.length) got.push(pool.shift());
-  got.forEach(id => { p.inventory.push(id); const u = ITEMS_DB[id].unique; addLog('🎁 Recompensa do Coletor: +1 ' + ITEMS_DB[id].name + ' (' + (u ? '★ Relíquia Lendária' : '◆ Épico') + ')', 'gold'); });
+  const got = window.gtSecretLoot(n);
+  got.forEach(id => { p.inventory.push(id); addLog('§H🎁 Recompensa do Coletor: +1 ' + window.gtTag(id), 'gold'); });
   if (!got.length) addLog('O Coletor não guardava mais nada que você já não possua.', 'system');
   room.exits.S = room.returnId; room.tileGrid = buildRoomTiles(room);
   room.stairsOpen = true; room.stairsPos = window.v6PlaceStairs(room, es); room.stairsT0 = gameState.animTime; gameState.screenShake = 12; playSfx('heartbeat');
   addLog('🔓 A porta de retorno foi aberta. A escada secreta leva à câmara do guardião deste andar.', 'gold');
-  openBottomDialogue('🎁 Tesouros do Coletor', got.length ? got.map(id => '<div>' + (ITEMS_DB[id].unique ? '★' : '◆') + ' <b>' + ITEMS_DB[id].name + '</b> <span style="color:#b5aa9d">— ' + (ITEMS_DB[id].desc || '') + '</span></div>').join('') + '<p style="color:#8fd98f">Porta de retorno aberta ao sul · escada de avanço ao lado do corpo.</p>' : '<p>Nada novo nos bolsos do carcereiro.</p>');
+  openBottomDialogue('🎁 Tesouros do Coletor', got.length ? got.map(id => '<div>◆ <b>' + window.gtTag(id) + '</b> <span style="color:#b5aa9d">— ' + (ITEMS_DB[id].desc || '') + '</span></div>').join('') + '<p style="color:#8fd98f">Porta de retorno aberta ao sul · escada de avanço ao lado do corpo.</p>' : '<p>Nada novo nos bolsos do carcereiro.</p>');
   updateHUD();
 }
 const _ex = window.exitCombatToExploration;
@@ -9798,6 +9797,339 @@ const _oldPF = window.drawEnemyPortraitFallback;
 window.drawEnemyPortraitFallback = function (g, id, x, y) {
   try { const m = mini(id, 64); if (!m) return _oldPF(g, id, x, y); g.imageSmoothingEnabled = false; g.drawImage(m, Math.round(x - m.width / 2), Math.round(y + 28 - m.height)); }
   catch (e) { _oldPF(g, id, x, y); }
+};
+})();
+
+/* ============================================================================
+   V13 — RARIDADES, ITENS, MALDIÇÕES, TABELAS DE DROP, ESTATÍSTICAS E EPÍLOGO
+   ============================================================================ */
+(function () {
+'use strict';
+const RAR = {
+  common:    { n: 'Comum',       c: '#9ca3af', b: '#6b7280', o: 0 },
+  rare:      { n: 'Raro',        c: '#3b82f6', b: '#2563eb', o: 1 },
+  epic:      { n: 'Épico',       c: '#c084fc', b: '#a855f7', o: 2 },
+  legendary: { n: 'Lendário',    c: '#facc15', b: '#ca8a04', o: 3 },
+  cursed:    { n: 'Amaldiçoado', c: '#581c87', b: '#7e22ce', o: 4, txt: '#a855f7' },
+  mythic:    { n: 'Mítico',      c: '#ef4444', b: '#b91c1c', o: 5 }
+};
+const RK = Object.keys(RAR), EQ = ['weapon', 'offhand', 'armor', 'helm', 'accessory'];
+const ARC = { M: ['martial'], MH: ['martial', 'hybrid'], H: ['hybrid'], HC: ['hybrid', 'caster'], C: ['caster'] };
+const CUR = {
+  c_hp:     { t: 'Sangria Profana: perde 4% do HP máximo no fim de cada turno.', hp: 4 },
+  c_mind:   { t: 'Dreno de Mente: −3 Mente no fim de cada turno.', mind: 3 },
+  c_mind5:  { t: 'Dreno Voraz: −5 Mente no fim de cada turno.', mind: 5 },
+  c_bleed:  { t: 'Vulnerabilidade a Sangramento: sangramentos causam o dobro de dano.', bleed: 1 },
+  c_infect: { t: 'Carne Corrompida: 20% de chance por turno de contrair Infecção.', infect: .2 },
+  c_slow:   { t: 'Peso do Abismo: −3 VEL e −10% Precisão.', spd: -3, acc: -.10 },
+  c_blind:  { t: 'Visão Turva: −18% Precisão.', acc: -.18 },
+  c_brittle:{ t: 'Carne de Papel: −4 DEF e −4 M.DEF.', def: -4, magDef: -4 }
+};
+const rar = it => (it && it.rarity) || 'common';
+const SPAN = (id, extra) => { const it = ITEMS_DB[id]; if (!it) return ''; const r = RAR[rar(it)]; return `<span class="rar-name" style="color:${r.txt || r.c};${rar(it) === 'cursed' ? 'text-shadow:0 0 6px #7e22ce;' : ''}">${it.name}</span>${extra || ''}<span style="color:${r.txt || r.c};font-size:.8em"> [${r.n}]</span>`; };
+window.gtTag = SPAN;
+
+/* ---------- raridade dos itens existentes + reformulação ---------- */
+const OLD = {
+  common: 'espada_longa lamina_serrilhada bisturi machado_guerra escudo_ferro armadura_enferrujada trapos_ensanguentados sobretudo_couro bata_peste cota_malha capa_sombria habito_cinza traje_teatral bata_alquimista elmo_rachado bandagem_craniana chapeu_inquisidor capuz_couro veu_negro gorro_coveiro venda_sangrenta veu_viuva capuz_carrasco chapeu_bardo mascara_vidro',
+  rare: 'espada_bastarda maca_ferro adaga_ritual besta_pesada turibulo adaga_envenenada garra_enxertada grimorio_flamejante grimorio_peste manto_oculto avental_carrasco manto_eclesiastico vestido_viuva capuz_ritual mascara_corvo anel_sorte amuleto_maldicoes broche_sangue olho_astral',
+  epic: 'espada_claymore lanca_abissal martelo_juizo calice_ritual machado_execucao alaude_ossos armadura_placas manto_ocultista_supremo bracadeiras_proletario manto_azul_royal veste_tinta_eterna',
+  legendary: 'lamina_fome foice_deus_antigo caneta_azul_profana robalo_petrificado pena_eterna grimorio_carne',
+  cursed: 'camisa_rubro_negra'
+};
+Object.entries(OLD).forEach(([r, s]) => s.split(' ').forEach(id => { if (ITEMS_DB[id]) ITEMS_DB[id].rarity = r; }));
+const ADJ = {
+  espada_longa: [{ atk: 10, accBonus: 0 }, 'Aço desgastado e confiável: a lâmina de quem ainda acredita em disciplina.'],
+  bisturi: [{ atk: 8, critBonus: 0.14 }, 'Precisão cirúrgica para dissecar tendões; o fio nunca embota.'],
+  escudo_ferro: [{ def: 5, magDef: 1 }, 'Disco de ferro cravejado, amassado por mil golpes (+5 DEF, +1 M.DEF).'],
+  cota_malha: [{ def: 6, magDef: 2 }, 'Anéis de ferro entrelaçados que desviam lâminas e garras.'],
+  sobretudo_couro: [{ def: 4, magDef: 4, spdBonus: 1 }, 'Couro dos inquisidores, leve e equilibrado (+1 VEL).'],
+  bata_peste: [{ def: 3, magDef: 6, hpBonus: 8 }, 'Encerada contra miasmas e fluidos pútridos (+8 HP).'],
+  habito_cinza: [{ def: 2, magDef: 8, mindBonus: 8 }, 'Hábito abençoado contra horrores arcanos (+8 Mente).'],
+  capuz_ritual: [{ def: 1, magDef: 5, mindBonus: 12 }, 'Capuz gravado com sigilos que silenciam os sussurros (+12 Mente).'],
+  mascara_corvo: [{ def: 1, magDef: 4, mindBonus: 10, accBonus: 0 }, 'Bico oco cheio de ervas que afastam o pânico (+10 Mente).'],
+  anel_sorte: [{ coinBonus: 0.12, critBonus: 0.08 }, 'Anel de osso polido que atrai a sorte (+12% moeda, +8% Crít).'],
+  broche_sangue: [{ hpBonus: 22, atkBonus: 3 }, 'Sangue seco que pulsa ao contato (+22 HP, +3 ATQ).'],
+  olho_astral: [{ accBonus: 0.10, mindBonus: 18 }, 'Olho de vidro que enxerga estrelas onde há trevas (+10% Prec, +18 Mente).'],
+  armadura_placas: [{ def: 12, magDef: 4, spdBonus: -1 }, 'Placas maciças de aço forjado em cadafalsos esquecidos.'],
+  camisa_rubro_negra: [{ def: 22, magDef: 8, hpBonus: 45 }, 'Couro tingido com sangue de mártires: proteção absurda, preço absurdo.', 'c_bleed'],
+  espada_claymore: [{ atk: 23, hands: 2 }, 'Lâmina negra de duas mãos que corta ossos como manteiga.'],
+  lamina_fome: [{ atk: 26 }, 'Quanto mais sangra, mais a lâmina deseja.']
+};
+Object.entries(ADJ).forEach(([id, [st, ds, cu]]) => { const it = ITEMS_DB[id]; if (!it) return; Object.assign(it, st); it.desc = ds; if (cu) it.curse = cu; });
+Object.keys(ITEMS_DB).forEach(id => { const it = ITEMS_DB[id]; if (!it.rarity) it.rarity = it.type === 'soul_item' || it.type === 'prosthetic_arm' || it.type === 'prosthetic_leg' ? 'rare' : it.type === 'recipe_book' ? 'epic' : 'common'; });
+
+/* ---------- novos equipamentos: [id, nome, tipo, raridade, arch, stats, descrição, maldição] ---------- */
+const P = 'phys', O = 'occult', H = 'holy';
+const NEW = [
+  // ELMOS
+  ['elmo_ferro_gotico', 'Elmo de Ferro Gótico', 'helm', 'common', 'M', { def: 5 }, 'Ferro negro com viseira estreita (+5 DEF).'],
+  ['elmo_cruzado', 'Grande Elmo Cruzado', 'helm', 'rare', 'M', { def: 8, spdBonus: -1 }, 'Cruz de ferro cravada na fronte (+8 DEF, −1 VEL).'],
+  ['elmo_aco_vigilia', 'Elmo de Aço da Vigília', 'helm', 'epic', 'M', { def: 11, magDef: 2 }, 'Usado pelos sentinelas que nunca dormiram (+11 DEF).'],
+  ['capuz_inquisidor', 'Capuz de Inquisidor', 'helm', 'rare', 'H', { def: 3, magDef: 4, critBonus: 0.05 }, 'Esconde o rosto de quem julga (+5% Crít).'],
+  ['mascara_alquimica', 'Máscara Alquímica', 'helm', 'epic', 'H', { def: 3, magDef: 7, mindBonus: 12 }, 'Filtros de carvão e vidro tingido (+12 Mente).'],
+  ['venda_ritual', 'Venda Ritual do Cego', 'helm', 'rare', 'H', { magDef: 4, critBonus: 0.05, mindBonus: 8 }, 'Quem não vê, enxerga o que importa (+8 Mente).'],
+  ['capuz_astral', 'Capuz Astral', 'helm', 'rare', 'C', { magDef: 6, mindBonus: 14 }, 'Bordado com constelações que não existem (+14 Mente).'],
+  ['coroa_espinhos_prof', 'Coroa de Espinhos Profana', 'helm', 'epic', 'C', { magDef: 9, mindBonus: 22, mindRegen: true }, 'Cada espinho sussurra uma prece (+22 Mente, regenera Mente).'],
+  ['mitra_profana', 'Mitra Profana', 'helm', 'legendary', 'C', { def: 2, magDef: 12, mindBonus: 30 }, 'Tiara dos bispos que ouviram o Abismo (+30 Mente).'],
+  ['capuz_sem_rosto', 'Capuz do Sem-Rosto', 'helm', 'legendary', 'H', { def: 5, magDef: 10, accBonus: 0.1, critBonus: 0.08 }, 'Quem o veste é esquecido até pelos inimigos.'],
+  ['elmo_rei_ossos', 'Elmo do Rei de Ossos', 'helm', 'mythic', 'M', { def: 13, magDef: 7, hpBonus: 25 }, 'Crânio coroado de um rei que se recusou a morrer.'],
+  ['coroa_rei_afogado', 'Coroa do Rei Afogado', 'helm', 'cursed', 'C', { def: 6, magDef: 22, mindBonus: 50 }, 'Poder além de qualquer coroa mítica; a água não esquece.', 'c_hp'],
+  ['elmo_carrasco_cego', 'Elmo do Carrasco Cego', 'helm', 'cursed', 'M', { def: 18, magDef: 9, hpBonus: 35 }, 'Sem fendas para os olhos. Só o golpe importa.', 'c_blind'],
+  // ARMADURAS
+  ['couro_reforcado', 'Couro Reforçado', 'armor', 'common', 'H', { def: 5, magDef: 3 }, 'Couro duplo com placas de ferro costuradas.'],
+  ['couraca_carrasco', 'Couraça de Carrasco', 'armor', 'rare', 'M', { def: 9, magDef: 1, spdBonus: -1 }, 'Aço manchado de ferrugem e de ofício.'],
+  ['placas_goticas', 'Placas Góticas de Vigília', 'armor', 'epic', 'M', { def: 13, magDef: 5, spdBonus: -1 }, 'Arcos e pináculos forjados em aço frio.'],
+  ['sobretudo_cacador', 'Sobretudo de Caçador', 'armor', 'rare', 'H', { def: 6, magDef: 5, spdBonus: 1 }, 'Longo, escuro, cheio de bolsos para o ofício (+1 VEL).'],
+  ['manto_hemomante', 'Manto Hemomântico', 'armor', 'epic', 'C', { def: 4, magDef: 13, mindBonus: 18 }, 'Tecido embebido em sangue ritual (+18 Mente).'],
+  ['habito_consagrado', 'Hábito Consagrado', 'armor', 'epic', 'C', { def: 4, magDef: 12, mindBonus: 14, hpBonus: 10 }, 'Bento por mãos que já não existem.'],
+  ['tunica_abissal', 'Túnica Abissal', 'armor', 'legendary', 'C', { def: 6, magDef: 16, mindBonus: 28 }, 'Tecida com a escuridão entre as estrelas.'],
+  ['plate_sepulcro', 'Armadura do Sepulcro', 'armor', 'legendary', 'M', { def: 16, magDef: 7, hpBonus: 25 }, 'Retirada de um túmulo que ninguém abriu.'],
+  ['sudario_ferro', 'Sudário de Ferro Vivo', 'armor', 'mythic', 'M', { def: 19, magDef: 9, hpBonus: 40, spdBonus: -1 }, 'O metal respira junto com quem o veste.'],
+  ['veste_agonia', 'Veste da Agonia', 'armor', 'mythic', 'C', { def: 9, magDef: 22, mindBonus: 40 }, 'Costurada com gritos que nunca terminaram.'],
+  ['couraca_carne_costurada', 'Couraça de Carne Costurada', 'armor', 'cursed', 'M', { def: 26, magDef: 10, hpBonus: 60 }, 'Pele alheia endurecida; ela quer voltar a sangrar.', 'c_bleed'],
+  ['manto_mil_olhos', 'Manto dos Mil Olhos', 'armor', 'cursed', 'C', { def: 12, magDef: 30, mindBonus: 60 }, 'Cada olho enxerga você de volta.', 'c_mind'],
+  ['pele_penitente', 'Pele do Penitente', 'armor', 'cursed', 'H', { def: 18, magDef: 18, hpBonus: 40, spdBonus: 2 }, 'Ágil, forte e apodrecendo.', 'c_infect'],
+  // ARMAS
+  ['espadao_gotico', 'Espadão Gótico', 'weapon', 'rare', 'M', { hands: 2, atk: 18, element: P }, 'Lâmina larga que exige duas mãos firmes.'],
+  ['mangual_espinhos', 'Mangual de Espinhos', 'weapon', 'rare', 'M', { hands: 1, atk: 14, stunBonus: 0.15, element: P }, 'Cabeça cravejada presa a correntes (+15% atordoar).'],
+  ['machado_cadafalso', 'Machado do Cadafalso', 'weapon', 'epic', 'M', { hands: 2, atk: 29, critBonus: 0.10, element: P }, 'Fio que já cortou mil pescoços.'],
+  ['besta_cravejada', 'Besta Cravejada', 'weapon', 'epic', 'M', { hands: 2, atk: 22, critBonus: 0.12, element: P }, 'Virotes de ferro que perfuram placas.'],
+  ['espada_juramento', 'Espada do Juramento Quebrado', 'weapon', 'legendary', 'M', { hands: 1, atk: 27, critBonus: 0.08, element: H }, 'Brilha frio onde o juramento rachou.'],
+  ['alabarda_carcereiro', 'Alabarda do Carcereiro', 'weapon', 'legendary', 'M', { hands: 2, atk: 36, critBonus: 0.10, element: P }, 'Arma de guarda das masmorras mais fundas.'],
+  ['martelo_sepulcro', 'Martelo do Sepulcro', 'weapon', 'mythic', 'M', { hands: 1, atk: 36, stunBonus: 0.25, element: P }, 'Cada batida fecha uma tampa de caixão.'],
+  ['foice_colhedor', 'Foice do Colhedor Escarlate', 'weapon', 'mythic', 'M', { hands: 2, atk: 46, critBonus: 0.20, bleedChance: 0.3, element: O }, 'Colhe o que o Abismo plantou.'],
+  ['florete_peconhento', 'Florete Peçonhento', 'weapon', 'rare', 'H', { hands: 1, atk: 10, infectChance: 0.3, element: P }, 'Fino, veloz, banhado em toxina (+30% infecção).'],
+  ['adaga_serrilhada_algoz', 'Adaga Serrilhada de Algoz', 'weapon', 'rare', 'H', { hands: 1, atk: 11, bleedChance: 0.3, critBonus: 0.10, element: P }, 'Dentes de aço que rasgam e prendem.'],
+  ['serra_cirurgica', 'Serra Cirúrgica', 'weapon', 'epic', 'H', { hands: 1, atk: 17, bleedChance: 0.4, element: P }, 'Instrumento de amputações sem anestesia.'],
+  ['cimitarra_ritual', 'Cimitarra Ritual', 'weapon', 'epic', 'H', { hands: 1, atk: 15, magAtk: 10, critBonus: 0.10, element: O }, 'Curva como uma lua faminta.'],
+  ['florete_ultima_ceia', 'Florete da Última Ceia', 'weapon', 'mythic', 'H', { hands: 1, atk: 30, critBonus: 0.15, infectChance: 0.35, element: P }, 'O último convidado nunca sobrevive ao jantar.'],
+  ['cajado_osso', 'Cajado de Osso', 'weapon', 'rare', 'C', { hands: 1, atk: 5, magAtk: 14, element: O }, 'Fêmur esculpido com sigilos.'],
+  ['calice_sangue_fresco', 'Cálice de Sangue Fresco', 'weapon', 'epic', 'C', { hands: 1, atk: 6, magAtk: 18, mindRegen: true, element: O }, 'Sempre cheio, sempre quente (regenera Mente).'],
+  ['tomo_profano', 'Tomo Profano', 'weapon', 'epic', 'C', { hands: 1, atk: 4, magAtk: 20, element: O }, 'Páginas que se reescrevem sozinhas.'],
+  ['alaude_macabro', 'Alaúde Macabro', 'weapon', 'epic', 'C', { hands: 1, atk: 5, magAtk: 17, element: O }, 'Cordas feitas de tendões, melodia de pesadelo.'],
+  ['incensario_abissal', 'Incensário Abissal', 'weapon', 'legendary', 'C', { hands: 1, atk: 8, magAtk: 26, element: O }, 'Fumaça que enxerga quem a respira.'],
+  ['cetro_vazio', 'Cetro do Vazio', 'weapon', 'mythic', 'C', { hands: 1, atk: 10, magAtk: 36, element: O }, 'A ausência feita arma.'],
+  ['lamina_algoz_sem_nome', 'Lâmina do Algoz Sem Nome', 'weapon', 'cursed', 'M', { hands: 1, atk: 46, critBonus: 0.15, element: P }, 'Mais cruel que qualquer arma mítica; cobra em sangue seu.', 'c_hp'],
+  ['espadao_mil_gemidos', 'Espadão dos Mil Gemidos', 'weapon', 'cursed', 'M', { hands: 2, atk: 58, critBonus: 0.10, element: O }, 'Cada golpe arranca um gemido de quem o empunha.', 'c_mind5'],
+  ['serra_cirurgiao_insone', 'Serra do Cirurgião Insone', 'weapon', 'cursed', 'H', { hands: 1, atk: 38, bleedChance: 0.5, critBonus: 0.15, element: P }, 'Corta tão fundo que a ferida lembra de você.', 'c_bleed'],
+  ['cajado_rei_afogado', 'Cajado do Rei Afogado', 'weapon', 'cursed', 'C', { hands: 1, atk: 14, magAtk: 48, element: O }, 'As marés do Abismo obedecem — e te puxam junto.', 'c_slow'],
+  // MÃO SECUNDÁRIA
+  ['broquel_ferro', 'Broquel de Ferro', 'offhand', 'common', 'M', { def: 3 }, 'Pequeno, rápido, honesto (+3 DEF).'],
+  ['escudo_torre', 'Escudo-Torre Gótico', 'offhand', 'rare', 'M', { def: 7, spdBonus: -1 }, 'Uma muralha portátil (+7 DEF).'],
+  ['escudo_cruzado', 'Escudo Cruzado de Vigília', 'offhand', 'epic', 'M', { def: 10, magDef: 3 }, 'A cruz já não protege contra o céu, mas protege do aço.'],
+  ['tomo_ritual', 'Tomo Ritual', 'offhand', 'rare', 'HC', { magAtk: 8, mindBonus: 12 }, 'Instruções de rituais pela metade (+12 Mente).'],
+  ['relicario_ossos', 'Relicário de Ossos', 'offhand', 'epic', 'HC', { magAtk: 10, magDef: 6, mindBonus: 18 }, 'Guarda um dedo de santo ou de monstro.'],
+  ['lanterna_ocultista', 'Lanterna Ocultista', 'offhand', 'rare', 'H', { magAtk: 6, accBonus: 0.08, mindBonus: 8 }, 'Luz esverdeada que revela pontos fracos (+8% Prec).'],
+  ['grimorio_sussurros', 'Grimório dos Sussurros', 'offhand', 'legendary', 'C', { magAtk: 20, mindBonus: 35 }, 'Sussurra a próxima palavra antes de você pensá-la.'],
+  ['escudo_penitente', 'Escudo do Penitente', 'offhand', 'legendary', 'M', { def: 14, magDef: 6, hpBonus: 15 }, 'Forjado dos grilhões de mil condenados.'],
+  ['relicario_afogado', 'Relicário do Afogado', 'offhand', 'mythic', 'HC', { magAtk: 26, magDef: 10, mindBonus: 40 }, 'Água benta que nunca seca.'],
+  ['grimorio_pacto_faminto', 'Grimório do Pacto Faminto', 'offhand', 'cursed', 'C', { magAtk: 36, magDef: 8, mindBonus: 75 }, 'Poder absoluto em troca de sua mente.', 'c_mind'],
+  ['escudo_mil_rostos', 'Escudo dos Mil Rostos', 'offhand', 'cursed', 'M', { def: 22, magDef: 12, hpBonus: 40 }, 'Rostos gritam no metal; eles amolecem você.', 'c_brittle'],
+  // ACESSÓRIOS
+  ['manopla_ferro', 'Manopla de Ferro', 'accessory', 'rare', 'M', { atkBonus: 3, hpBonus: 10 }, 'Pesada, fria e certeira.'],
+  ['corrente_vigor', 'Corrente de Vigor', 'accessory', 'rare', 'M', { hpBonus: 28 }, 'Elos que prendem a vida ao corpo (+28 HP).'],
+  ['brasao_guerra', 'Brasão de Guerra', 'accessory', 'epic', 'M', { atkBonus: 5, hpBonus: 15 }, 'O estandarte de uma legião morta.'],
+  ['frasco_alquimico', 'Frasco Alquímico Eterno', 'accessory', 'rare', 'H', { atkBonus: 2, accBonus: 0.05, hpBonus: 12 }, 'Nunca esvazia, nunca cheira bem.'],
+  ['gazua_mestra', 'Gazua Mestra', 'accessory', 'common', 'H', { accBonus: 0.05, critBonus: 0.04 }, 'Abre fechaduras e pontos fracos.'],
+  ['medalhao_precisao', 'Medalhão de Precisão', 'accessory', 'epic', 'H', { accBonus: 0.12, critBonus: 0.06 }, 'O pêndulo nunca erra.'],
+  ['talisma_evasao', 'Talismã de Evasão', 'accessory', 'rare', 'H', { accBonus: 0.06, magDef: 3, hpBonus: 10 }, 'Ossos de pardal costurados em couro.'],
+  ['anel_regen_mente', 'Anel de Regeneração de Mente', 'accessory', 'rare', 'C', { mindBonus: 14, mindRegen: true }, 'Um fio de calma em tempos de loucura.'],
+  ['reliquia_custo', 'Relíquia do Custo Reduzido', 'accessory', 'epic', 'C', { mindCostMult: 0.85, mindBonus: 12 }, 'Feitiços custam menos a quem a carrega (−15% custo).'],
+  ['olho_petrificado', 'Olho Petrificado', 'accessory', 'epic', 'C', { accBonus: 0.08, magDef: 5, mindBonus: 18 }, 'Pedra que ainda vê.'],
+  ['selo_abismo', 'Selo do Abismo', 'accessory', 'legendary', 'C', { mindBonus: 28, magDef: 8, mindCostMult: 0.8, atkBonus: 3 }, 'Lacra e libera o que dorme embaixo.'],
+  ['brasao_ultimo_cruzado', 'Brasão do Último Cruzado', 'accessory', 'legendary', 'M', { atkBonus: 7, hpBonus: 30, critBonus: 0.06 }, 'Quem o carrega ainda acredita.'],
+  ['coracao_ferro_rubro', 'Coração de Ferro Rubro', 'accessory', 'mythic', 'M', { atkBonus: 9, hpBonus: 50, critBonus: 0.08 }, 'Bate, mesmo sem corpo.'],
+  ['anel_mente_aberta', 'Anel da Mente Aberta', 'accessory', 'mythic', 'C', { mindBonus: 45, mindCostMult: 0.7, magDef: 10, mindRegen: true }, 'Tudo é visível. Tudo é suportável.'],
+  ['olho_nao_dorme', 'Olho Que Não Dorme', 'accessory', 'cursed', 'H', { accBonus: 0.25, critBonus: 0.18, atkBonus: 8, hpBonus: 20 }, 'Vê tudo, inclusive o que cresce em você.', 'c_infect'],
+  ['selo_fome_abissal', 'Selo da Fome Abissal', 'accessory', 'cursed', 'C', { mindBonus: 85, magDef: 14, mindCostMult: 0.6, atkBonus: 6 }, 'Sua fome é infinita; você é o prato.', 'c_mind'],
+  ['corrente_condenado', 'Corrente do Condenado', 'accessory', 'cursed', 'M', { atkBonus: 14, hpBonus: 70, critBonus: 0.12 }, 'Libertação de mil prisioneiros; a sua dívida cresce.', 'c_hp']
+];
+NEW.forEach(([id, name, type, rarity, a, st, desc, cu]) => {
+  const it = Object.assign({ name, type, rarity, desc }, st); if (cu) it.curse = cu; it.arch = ARC[a]; ITEMS_DB[id] = it; ARCH_MAP[id] = ARC[a];
+});
+Object.keys(ITEMS_DB).forEach(id => { const it = ITEMS_DB[id]; if (it.curse) it.rarity = 'cursed'; });
+
+/* ---------- tabelas de drop (somam 100%) ---------- */
+const TABLES = {
+  common: { common: 45, rare: 20, epic: 15, legendary: 10, cursed: 5, mythic: 5 },
+  mini:   { common: 0, rare: 25, epic: 40, legendary: 20, cursed: 8, mythic: 7 },
+  boss:   { common: 0, rare: 0, epic: 0, legendary: 70, cursed: 15, mythic: 15 },
+  chest:  { common: 45, rare: 20, epic: 15, legendary: 10, cursed: 5, mythic: 5 }
+};
+function rollRarity(src) {
+  const t = TABLES[src] || TABLES.common; let r = Math.random() * 100, acc = 0;
+  for (const k of RK) { acc += t[k]; if (t[k] > 0 && r < acc) return k; }
+  return RK.filter(k => t[k] > 0).pop();
+}
+function rollEquip(src) {
+  const t = TABLES[src], p = gameState.player, inv = p ? p.inventory : [], eqd = new Set();
+  gameState.party.forEach(m => EQ.concat(['accessory2']).forEach(s => m[s] && eqd.add(m[s])));
+  const archs = new Set(gameState.party.map(m => ARCH[m.classId]));
+  const all = Object.keys(ITEMS_DB).filter(id => EQ.includes(ITEMS_DB[id].type) && !ITEMS_DB[id].noDrop);
+  const free = id => !(ITEMS_DB[id].unique && (inv.includes(id) || eqd.has(id)));
+  const order = [rollRarity(src)].concat(RK.filter(k => t[k] > 0));
+  for (const r of order) {
+    let pool = all.filter(id => rar(ITEMS_DB[id]) === r && free(id)); if (!pool.length) continue;
+    const mine = pool.filter(id => !ITEMS_DB[id].arch || ITEMS_DB[id].arch.some(a => archs.has(a)));
+    if (mine.length && Math.random() < 0.7) pool = mine;
+    return pool[Math.random() * pool.length | 0];
+  }
+  return all.find(id => rar(ITEMS_DB[id]) === 'common');
+}
+window.gtRollEquip = rollEquip; window.gtRollRarity = rollRarity; window.gtTables = TABLES;
+window.gtSecretLoot = n => Array.from({ length: n }, () => rollEquip('mini'));
+const srcOf = es => { const t = ENEMY_TEMPLATES[es.type]; return (t && t.isBoss) || es.isBoss ? 'boss' : (t && t.isMiniBoss) || es.isMiniBoss || es.elite ? 'mini' : 'common'; };
+
+window.lootCorpse = function (es) {
+  if (es.looted) { addLog('Apenas restos mutilados restam no chão.', 'system'); return; }
+  es.looted = true; const p = gameState.player;
+  gameState.party.forEach(m => { if (m.hp > 0 && m.phobiaId === 'thanatophobia') { changeMemberMind(m, -6); playSfx('heartbeat'); addLog(`${m.shortName} (Tanatofobia): Revirar o cadáver revira sua mente! (-6 Mente)`, 'mind'); } });
+  const tpl = ENEMY_TEMPLATES[es.type], src = srcOf(es); let any = false, eqSlots = 0;
+  ((tpl && tpl.loot) || []).forEach(id => {
+    const it = ITEMS_DB[id]; if (!it) return; if (EQ.includes(it.type)) { eqSlots++; return; }
+    p.inventory.push(id); addLog(`Cadáver saqueado: +1 ${it.name}.`, 'gold'); any = true;
+  });
+  const rolls = src === 'common' ? (eqSlots || (Math.random() < 0.35 ? 1 : 0)) : Math.max(1, eqSlots);
+  for (let i = 0; i < rolls; i++) { const id = rollEquip(src); p.inventory.push(id); addLog('§HCadáver saqueado: +1 ' + SPAN(id), 'gold'); any = true; }
+  if (!any) addLog('O cadáver não carregava nada útil.', 'system');
+  if (gameState.party.some(m => m.hp > 0 && m.bonusLoot)) { p.luckyCoins++; addLog('Ladrão de Túmulos: +1 Moeda da Sorte arrancada dos bolsos!', 'gold'); }
+  updateHUD();
+};
+window.finalizeOpenChest = function (chest) {
+  chest.opened = true; const p = gameState.player; let eqSlots = 0;
+  chest.loot.forEach(itemId => {
+    const it = ITEMS_DB[itemId];
+    if (it && it.type === 'recipe_book') { if (!p.unlockedRecipes.includes(it.recipeId)) { p.unlockedRecipes.push(it.recipeId); addLog(`📜 Receita desbloqueada: ${it.name}!`, 'gold'); } }
+    else if (it && EQ.includes(it.type)) eqSlots++;
+    else if (it) { p.inventory.push(itemId); addLog(`Baú saqueado: +1 ${it.name}!`, 'gold'); }
+  });
+  const rolls = eqSlots || (Math.random() < 0.4 ? 1 : 0);
+  for (let i = 0; i < rolls; i++) { const id = rollEquip('chest'); p.inventory.push(id); addLog('§HBaú saqueado: +1 ' + SPAN(id) + '!', 'gold'); }
+  if (gameState.party.some(m => m.hp > 0 && m.bonusLoot) || Math.random() < 0.35) { p.luckyCoins++; addLog('Você encontrou +1 Moeda da Sorte no fundo do baú!', 'gold'); }
+  updateHUD();
+};
+const _addLog = window.addLog;
+window.addLog = function (text, cls = 'system') {
+  if (typeof text === 'string' && text.startsWith('§H')) { const log = document.getElementById('game-log'); if (!log) return; const d = document.createElement('div'); d.className = `log-line ${cls}`; d.innerHTML = text.slice(2); log.appendChild(d); log.scrollTop = log.scrollHeight; return; }
+  return _addLog(text, cls);
+};
+
+/* ---------- maldições: penalidades de atributo e efeitos por turno ---------- */
+const slots = m => ['weapon', 'offhand', 'armor', 'helm', 'accessory', 'accessory2'].map(s => m[s] && ITEMS_DB[m[s]]).filter(it => it && it.curse && CUR[it.curse]);
+const _gems = window.getEffectiveMemberStats;
+window.getEffectiveMemberStats = function (member) {
+  const r = _gems.apply(this, arguments); slots(member).forEach(it => { const c = CUR[it.curse]; if (c.def) r.def = Math.max(0, r.def + c.def); if (c.magDef) r.magDef = Math.max(0, r.magDef + c.magDef); if (c.spd) r.spd = Math.max(1, r.spd + c.spd); if (c.acc) r.acc = Math.max(0.25, r.acc + c.acc); }); return r;
+};
+const _fmts = window.finishMemberTurnStatuses;
+window.finishMemberTurnStatuses = function (member) {
+  if (gameState.combat && member && member.hp > 0) slots(member).forEach(it => {
+    const c = CUR[it.curse];
+    if (c.mind) { changeMemberMind(member, -c.mind); addLog(`☠ ${it.name}: dreno de Mente (-${c.mind}).`, 'mind'); }
+    if (c.hp) { const d = Math.max(2, Math.floor(member.maxHp * c.hp / 100)); member.hp = Math.max(1, member.hp - d); addLog(`☠ ${it.name}: ${member.shortName} perde ${d} HP.`, 'blood'); }
+    if (c.bleed && member.statuses.bleed > 0) { const d = Math.max(3, Math.floor(member.maxHp * 0.08)); member.hp = Math.max(1, member.hp - d); addLog(`☠ ${it.name}: a ferida reabre (+${d} dano de sangramento).`, 'blood'); }
+    if (c.infect && !(member.statuses.infection > 0) && Math.random() < c.infect) { member.statuses.infection = 3; addLog(`☠ ${it.name}: ${member.shortName} contrai Infecção!`, 'blood'); }
+  });
+  return _fmts.apply(this, arguments);
+};
+
+/* ---------- tooltips, slots e mochila com cor/brilho de raridade ---------- */
+const css = document.createElement('style');
+css.textContent = RK.map(k => `.rar-${k}{border-color:${RAR[k].b}!important;box-shadow:0 0 7px ${RAR[k].b}66 inset,0 0 4px ${RAR[k].b}44}`).join('') +
+  '.rar-cursed{animation:gtCurse 2.6s ease-in-out infinite;background:linear-gradient(180deg,#1a0a26,#0d0614)!important}@keyframes gtCurse{50%{box-shadow:0 0 14px #7e22ceaa inset,0 0 10px #581c8788}}' +
+  '.rar-mythic{box-shadow:0 0 9px #ef444488 inset,0 0 6px #ef444455}.rar-legendary{box-shadow:0 0 8px #facc1566 inset}' +
+  '.curse-txt{color:#c084fc;background:#2a0a3a;border:1px solid #7e22ce;padding:2px 5px;margin:3px 0;font-size:13px;text-shadow:0 0 4px #581c87}' +
+  '#gt-run{position:absolute;inset:0;z-index:60;background:rgba(6,4,10,.96);color:#cfc5b8;overflow-y:auto;padding:14px 18px;text-align:center}' +
+  '#gt-run h2{font-family:Cinzel,serif;color:#d4a64a;margin:4px 0 8px;font-size:24px}#gt-run .g{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;text-align:left;font-size:15px;max-width:560px;margin:0 auto 10px}#gt-run .g b{color:#f0dcb4}#gt-run p{max-width:560px;margin:8px auto;font-size:17px;line-height:1.35;text-align:left}';
+document.head.appendChild(css);
+const _isT = window.itemStatsText;
+window.itemStatsText = function (it) {
+  const s = [_isT(it)].filter(Boolean);
+  if (it.stunBonus) s.push(`+${Math.round(it.stunBonus * 100)}% Atordoar`); if (it.bleedChance) s.push(`${Math.round(it.bleedChance * 100)}% Sangr.`); if (it.infectChance) s.push(`${Math.round(it.infectChance * 100)}% Infec.`);
+  return s.join(' · ');
+};
+window.getItemCategoryLabel = function (it) {
+  if (!it) return 'Item'; const map = { weapon: 'Arma', offhand: 'Mão Secundária / Foco', armor: 'Armadura / Traje', helm: 'Elmo / Capuz', accessory: 'Acessório', consumable: 'Consumível', ingredient: 'Ingrediente', tool: 'Ferramenta', recipe_book: 'Tomo de Receita', soul_item: 'Alma Única', prosthetic_arm: 'Prótese de Braço', prosthetic_leg: 'Prótese de Perna' };
+  const r = RAR[rar(it)]; return `${map[it.type] || 'Item'}${it.hands === 2 ? ' (2 Mãos)' : it.type === 'weapon' ? ' (1 Mão)' : ''} · <span style='color:${r.txt || r.c}'>${r.n}</span>${it.unique ? ' · Relíquia' : ''}`;
+};
+const _bt = window.buildItemTooltipAttrs;
+window.buildItemTooltipAttrs = function (id, member) {
+  let a = _bt(id, member), it = ITEMS_DB[id]; if (!it) return a; const r = RAR[rar(it)];
+  a = a.replace(/data-tt-title="[^"]*"/, `data-tt-title="<span style='color:${r.txt || r.c};text-shadow:0 0 6px ${r.b}'>${(it.unique ? '💎 ' : '') + it.name}</span>"`);
+  if (it.curse && CUR[it.curse]) a = a.replace(/data-tt-desc="/, `data-tt-desc="<b style='color:#c084fc;background:#2a0a3a;padding:1px 4px'>☠ MALDIÇÃO: ${CUR[it.curse].t}</b><br>`);
+  return a;
+};
+const wrapRender = (fn, getId, cls) => function () {
+  let h = fn.apply(this, arguments); const id = getId.apply(null, arguments), it = id && ITEMS_DB[id]; if (!it) return h; const r = RAR[rar(it)], col = r.txt || r.c;
+  h = h.replace(`class="${cls} `, `class="${cls} rar-${rar(it)} `);
+  if (cls === 'slot-box') { h = h.replace('class="slot-item">', `class="slot-item" style="color:${col}">`); if (it.curse) h = h.replace('<div class="slot-cls">', `<div class="curse-txt">☠ ${CUR[it.curse].t}</div><div class="slot-cls">`); }
+  else { h = h.replace('<div class="nm">', `<div class="nm" style="color:${col}">`); h = h.replace('<div class="ds">', `<div class="ds"><span style="color:${col}">[${r.n}]</span> ` + (it.curse ? `<div class="curse-txt">☠ MALDIÇÃO: ${CUR[it.curse].t}</div>` : '')); }
+  return h;
+};
+window.slotBoxHtml = wrapRender(window.slotBoxHtml, (m, def) => m[def.k], 'slot-box');
+window.bagItemHtml = wrapRender(window.bagItemHtml, (idx, id) => id, 'inv-item');
+
+/* ---------- estatísticas da run ---------- */
+const fresh = () => ({ rooms: new Set(), maxFloor: 1, common: 0, mini: 0, boss: 0, limbs: 0, mut: 0, souls: 0, coins: 0, cursed: new Set() });
+window.gtRun = fresh();
+const wrap = (name, f) => { const o = window[name]; if (typeof o === 'function') window[name] = function () { const r = o.apply(this, arguments); try { f.apply(this, arguments); } catch (e) { } return r; }; };
+const wrapBefore = (name, f) => { const o = window[name]; if (typeof o === 'function') window[name] = function () { try { f.apply(this, arguments); } catch (e) { } return o.apply(this, arguments); }; };
+wrap('enterRoom', id => { gtRun.rooms.add(gameState.floor + ':' + id); gtRun.maxFloor = Math.max(gtRun.maxFloor, gameState.floor); });
+wrapBefore('handleSingleEnemyDown', en => { if (en.__gtc) return; en.__gtc = 1; const k = en.isBoss ? 'boss' : en.isMiniBoss ? 'mini' : 'common'; gtRun[k]++; });
+wrapBefore('triggerCoinToss', () => { gtRun.coins++; });
+const _eq = window.equipFromBag;
+window.equipFromBag = function (idx, mi) { const id = gameState.player.inventory[idx], ok = _eq.apply(this, arguments); if (ok && ITEMS_DB[id] && ITEMS_DB[id].curse) gtRun.cursed.add(id); return ok; };
+wrap('startNewDungeon', () => { window.gtRun = fresh(); gtRun.rooms.add('1:' + gameState.currentRoomId); gameState.party.forEach(m => ['weapon', 'offhand', 'armor', 'helm', 'accessory', 'accessory2'].forEach(s => { if (m[s] && ITEMS_DB[m[s]] && ITEMS_DB[m[s]].curse) gtRun.cursed.add(m[s]); })); });
+
+/* ---------- vitória: Etapa 1 (estatísticas) → Etapa 2 (epílogo) → reinício limpo ---------- */
+const host = () => document.getElementById('end-overlay').parentNode;
+function closeRun() { const o = document.getElementById('gt-run'); if (o) o.remove(); }
+function showSummary() {
+  closeRun(); const g = gtRun, party = gameState.party, lead = party[0], cl = [...g.cursed];
+  const alive = party.filter(m => m.hp > 0), o = document.createElement('div'); o.id = 'gt-run';
+  const row = (a, b) => `<div>${a}</div><div><b>${b}</b></div>`;
+  o.innerHTML = `<h2>⚰ O Coração do Abismo Silenciou</h2><div style="color:#b5aa9d;margin-bottom:8px">Resumo da Descida</div><div class="g">` +
+    row('Andares Alcançados', `${Math.min(5, g.maxFloor)} / 5`) + row('Salas Descobertas', g.rooms.size) + row('Inimigos Comuns Abatidos', g.common) + row('Mini-Chefes Derrotados', g.mini) +
+    row('Chefes de Andar Silenciados', g.boss) + row('Membros Inimigos Decepados', g.limbs) + row('Mutilações Sofridas pelo Grupo', g.mut) + row('Almas Coletadas', g.souls) +
+    row('Cara ou Coroa Jogados', g.coins) + row('Nível Final do Líder', lead ? `${lead.shortName} Nv.${lead.level}` : '-') +
+    `</div><div class="g" style="display:block"><div>Sobreviventes: <b>${alive.length ? alive.map(m => `${m.shortName} Nv.${m.level}`).join(', ') : 'nenhum'}</b></div>` +
+    `<div style="margin-top:6px">Itens Amaldiçoados Equipados: <b>${cl.length || 'nenhum'}</b></div>${cl.map(id => `<div style="margin-left:10px">${SPAN(id)}<br><span class="curse-txt">☠ ${CUR[ITEMS_DB[id].curse].t}</span></div>`).join('')}</div>` +
+    `<button class="grim-btn gold" style="margin:10px 0" onclick="gtEpilogue()">Continuar para o Epílogo ➔</button>`;
+  host().appendChild(o);
+}
+const FLV = {
+  martial: 'Sua lâmina ainda pesava como um juramento. Cada cicatriz tornou-se uma data num calendário que ninguém mais lerá.',
+  hybrid: 'Entre a fé e o bisturi, você aprendeu que a salvação tem preço de carne, e que carne também reza.',
+  caster: 'As vozes que antes sussurravam agora silenciam, e esse silêncio é o mais ensurdecedor dos hinos.'
+};
+window.gtEpilogue = function () {
+  closeRun(); const g = gtRun, party = gameState.party, lead = party[0], alive = party.filter(m => m.hp > 0), dead = party.length - alive.length, cur = g.cursed.size;
+  const arch = ARCH[lead.classId], cn = (CLASSES.find(c => c.id === lead.classId) || {}).name || lead.shortName;
+  const ps = [
+    `A escadaria final desabou atrás de ${cn} como a garganta de um gigante que enfim parou de respirar. O Arauto do Abismo Sem Nome tombou, e a escuridão que sempre pareceu viva recuou, devagar, como maré cansada.`,
+    FLV[arch] || FLV.martial,
+    alive.length > 1 ? `Os que sobreviveram (${alive.slice(1).map(m => m.shortName).join(', ')}) caminham em silêncio, carregando o que restou de si mesmos${g.mut ? ` e ${g.mut} mutilaç${g.mut > 1 ? 'ões' : 'ão'} que nenhuma oração devolverá` : ''}.` : (dead ? 'Ao final, só restou você, e os nomes dos que ficaram para trás pesam mais do que qualquer armadura.' : 'Você emerge só, e talvez sempre tenha estado.'),
+    cur ? `Nas mãos e na carne, os objetos amaldiçoados ainda sussurram: ${[...g.cursed].map(id => ITEMS_DB[id].name).join(', ')}. O Abismo não perdoa quem tomou emprestado o seu poder, apenas adia a cobrança.` : 'Nenhum pacto profano manchou sua saída. Talvez essa seja a única vitória que o Abismo não consegue contestar.',
+    'Lá fora, o céu cinzento de uma manhã vitoriana aguarda. O Abismo, porém, aprendeu seu nome, e sempre há alguém disposto a descer outra vez.'
+  ];
+  const o = document.createElement('div'); o.id = 'gt-run';
+  o.innerHTML = `<h2>✠ Epílogo ✠</h2>${ps.map(t => `<p>${t}</p>`).join('')}<button class="grim-btn blood" style="margin:12px 0" onclick="gtNewDescent()">Iniciar Nova Descida</button>`;
+  host().appendChild(o);
+};
+window.gtNewDescent = function () {
+  closeRun(); const ov = document.getElementById('end-overlay'); if (ov) ov.classList.remove('active');
+  try { closeBottomDialogue(); } catch (e) { } try { closeModal(); } catch (e) { }
+  ['coin-overlay', 'coin-toss-overlay'].forEach(i => { const e = document.getElementById(i); if (e) e.classList.remove('active'); });
+  Object.assign(gameState, { mode: 'CRIACAO', AGUARDANDO_COIN_TOSS: false, player: null, party: [], npcs: [], rooms: [], currentRoomId: 1, floor: 1, runSeed: null, particles: [], floatingTexts: [], screenShake: 0, hitFlash: 0, combat: null, combatAnim: null, coinCallback: null, animTime: 0, darknessTimer: 0, regenTimer: 0, hungerTimer: 0, starveDamageTimer: 0, sequestroUsadoNoAndar: false });
+  for (const k in keysPressed) keysPressed[k] = false; try { dpadInput = { dx: 0, dy: 0 }; } catch (e) { }
+  try { V7.kid = null; V7.banner = null; V7.modal = null; } catch (e) { }
+  window.gtRun = fresh(); selectedInventoryMemberIdx = 0; try { clearLog(); } catch (e) { }
+  returnToCreation();
+};
+const _tv = window.triggerVictory;
+window.triggerVictory = function () {
+  if (gameState.floor < 5) return _tv.apply(this, arguments);
+  gameState.mode = 'VICTORY'; gameState.AGUARDANDO_COIN_TOSS = false; showSummary();
 };
 })();
 
