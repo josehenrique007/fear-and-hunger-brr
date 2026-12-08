@@ -1315,6 +1315,8 @@
 </div>
 
 <script>
+(function(){const M=[["fanta_devourer", "amalgama_carne"], ["primeiro_adm", "sentinela_esfolado"], ["atacante_rubronegro", "penitente_acorrentado"], ["buscador_ucranianas", "carregador_ossuario"], ["bora_bill", "profeta_lacerado"], ["skatista_executivo", "escrivao_maldito"], ["menino_balde", "menino_elmo"], ["colosso_barba_branca", "colosso_carniceiro"], ["pescador_abismo", "pescador_afogado"], ["pequeno_torcedor", "carrasco_ferro"], ["luva_pedreiro", "guardiao_grilhoes"], ["zoio_sombrio", "olho_vigilante"], ["davi_sombrio", "sorriso_cera"], ["manoel_gomes", "matriarca_carmesim"], ["caneta_eterna", "cronista_tinta"], ["carcereiro_correntes", "coletor_carne"], ["Manoel Gomes — O Soberano da Caneta Azul", "A Matriarca Carmesim — Soberana do Trono Abissal"]];const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){let v=g.call(this,k);if(typeof v==='string'&&v.length>2)for(const p of M)if(v.indexOf(p[0])>=0)v=v.split(p[0]).join(p[1]);return v;};})();
+
 /* ============================================================================
    1. DARK FANTASY DATA DEFINITIONS (13 CLASSES, BOONS, PHOBIAS, ITEMS, RELICS)
    ============================================================================ */
@@ -1632,19 +1634,19 @@ const ITEMS_DB = {
   olho_astral: { name: 'Olho de Vidro Astral', type: 'accessory', accBonus: 0.10, mindBonus: 15, desc: 'Lente antiga que aguça a mira (+10% Precisão, +15 Mente Máx).' },
 
   // Boss Unique Drops
-  caneta_azul_profana: { name: 'Caneta Azul Profana', type: 'weapon', hands: 1, atk: 10, magAtk: 25, element: 'occult', unique: true, mindCostMult: 0.7, curseOnHit: true,
+  caneta_azul_profana: { name: 'Pena Carmesim Profana', type: 'weapon', hands: 1, atk: 10, magAtk: 25, element: 'occult', unique: true, mindCostMult: 0.7, curseOnHit: true,
     desc: 'ÚNICO — Foco/Arma Híbrida Suprema: +25 Ataque Mágico, −30% custo de Mente e aplica Cursed nos inimigos.' },
   manto_azul_royal: { name: 'Manto Azul-Royal', type: 'armor', def: 18, magDef: 6, mindRegen: 2, unique: true,
     desc: 'ÚNICO — +18 Defesa e regeneração passiva de Mente.' },
-  camisa_rubro_negra: { name: 'Camisa Rubro-Negra Amaldiçoada', type: 'armor', def: 3, spdBonus: 15, critBonus: 0.15, bloodlust: true, unique: true,
+  camisa_rubro_negra: { name: 'Gibão do Penitente Amaldiçoado', type: 'armor', def: 3, spdBonus: 15, critBonus: 0.15, bloodlust: true, unique: true,
     desc: 'ÚNICO — +15 Velocidade, +15% Crítico e ativa Sede de Sangue.' },
-  bracadeiras_proletario: { name: 'Braçadeiras do Proletário', type: 'accessory', atkBonus: 20, immuneFracture: true, unique: true,
+  bracadeiras_proletario: { name: 'Braçadeiras do Carniceiro', type: 'accessory', atkBonus: 20, immuneFracture: true, unique: true,
     desc: 'ÚNICO — +20 Ataque Físico e imunidade a Fracture.' },
-  robalo_petrificado: { name: 'Robalo Petrificado', type: 'weapon', hands: 1, atk: 26, stunBonus: 0.15, infectChance: 0.35, element: 'phys', unique: true,
+  robalo_petrificado: { name: 'Peixe-Lança Petrificado', type: 'weapon', hands: 1, atk: 26, stunBonus: 0.15, infectChance: 0.35, element: 'phys', unique: true,
     desc: 'ÚNICO — Arma pesada contundente: alto dano físico e chance de aplicar Infection ao acertar.' },
   pena_eterna: { name: 'Pena Eterna', type: 'weapon', hands: 1, atk: 22, magAtk: 38, element: 'occult', unique: true, curseOnHit: true, mindCostMult: 0.75,
     desc: 'ÚNICO — A pena que escreve destinos: +38 Atq. Mágico, −25% custo de Mente, aplica Cursed.' },
-  veste_tinta_eterna: { name: 'Veste de Tinta Eterna', type: 'armor', def: 22, magDef: 16, mindRegen: 3, unique: true,
+  veste_tinta_eterna: { name: 'Veste da Tinta Negra', type: 'armor', def: 22, magDef: 16, mindRegen: 3, unique: true,
     desc: 'ÚNICO — +22 DEF, +16 M.DEF e forte regeneração de Mente.' },
 
   // Consumables, Ingredients, Books, Prosthetics & Boss Souls
@@ -1679,11 +1681,11 @@ const ITEMS_DB = {
   gancho_ferro: { name: 'Gancho de Ferro Protético', type: 'prosthetic_arm', atkBonus: 4, desc: 'Prótese de ferro forjado: substitui um braço amputado, permite armas de 2 mãos e concede +4 ATQ.' },
   perna_mecanica: { name: 'Perna Mecânica de Latão', type: 'prosthetic_leg', spdBonus: 3, desc: 'Prótese articulada: substitui uma perna amputada, restaura velocidade de movimento e concede +3 VEL.' },
 
-  alma_caneta_azul: { name: 'Alma da Caneta Azul', type: 'soul_item', soulsValue: 5, desc: 'Essência melancólica de Manoel Gomes (+5 Almas para a Mesa Ritualística).' },
-  alma_proletario: { name: 'Alma do Proletário', type: 'soul_item', soulsValue: 3, desc: 'Essência titânica do Colosso Barba-Branca (+3 Almas para a Mesa Ritualística).' },
-  alma_abismo: { name: 'Alma do Abismo Aquático', type: 'soul_item', soulsValue: 3, desc: 'Essência salgada do Pescador do Abismo (+3 Almas para a Mesa Ritualística).' },
-  alma_arquibancada: { name: 'Alma da Arquibancada', type: 'soul_item', soulsValue: 4, desc: 'Essência frenética do Pequeno Torcedor (+4 Almas para a Mesa Ritualística).' },
-  alma_caneta_eterna: { name: 'Alma da Caneta Eterna', type: 'soul_item', soulsValue: 8, desc: 'Tinta viva da entidade final (+8 Almas para a Mesa Ritualística).' }
+  alma_caneta_azul: { name: 'Alma da Matriarca', type: 'soul_item', soulsValue: 5, desc: 'Essência melancólica da Matriarca Carmesim (+5 Almas para a Mesa Ritualística).' },
+  alma_proletario: { name: 'Alma do Colosso', type: 'soul_item', soulsValue: 3, desc: 'Essência titânica do Colosso Carniceiro (+3 Almas para a Mesa Ritualística).' },
+  alma_abismo: { name: 'Alma do Afogado', type: 'soul_item', soulsValue: 3, desc: 'Essência salgada do Pescador Afogado (+3 Almas para a Mesa Ritualística).' },
+  alma_arquibancada: { name: 'Alma do Carrasco', type: 'soul_item', soulsValue: 4, desc: 'Essência frenética do Carrasco de Ferro (+4 Almas para a Mesa Ritualística).' },
+  alma_caneta_eterna: { name: 'Alma do Cronista', type: 'soul_item', soulsValue: 8, desc: 'Tinta viva do Cronista da Tinta Negra (+8 Almas para a Mesa Ritualística).' }
 };
 
 const CRAFTING_RECIPES = [
@@ -1797,7 +1799,7 @@ const ROOMS_DATA = [
   { id: 2, gx: 1, gy: 0, name: '2. Corredor dos Condenados', tag: 'Estreito', floor: 'narrow', exits: { W: 1, E: 4, S: 5 },
     desc: 'Paredes úmidas comprimem a passagem. Placas de pressão enferrujadas ocultam-se entre as pedras.',
     traps: [{ x: 9, y: 7, triggered: false }],
-    enemies: [{ type: 'menino_balde', name: 'O Menino do Balde', level: 2, x: 13, y: 7 }], chests: [], props: [], bed: false },
+    enemies: [{ type: 'menino_elmo', name: 'O Menino do Elmo', level: 2, x: 13, y: 7 }], chests: [], props: [], bed: false },
 
   { id: 4, gx: 2, gy: 0, name: '4. Câmara de Descanso (CAMA #1)', tag: 'Cama / Fogueira', floor: 'stone', exits: { W: 2, E: 8 },
     desc: 'Um catre de madeira e uma fogueira segura repousam sob uma fresta de luz pálida.',
@@ -1808,28 +1810,28 @@ const ROOMS_DATA = [
     desc: 'Uma ponte estreita de pedra cruza um abismo sem fundo onde figuras vigiam garrafas nas margens.',
     traps: [{ x: 10, y: 7, triggered: false }],
     enemies: [
-      { type: 'buscador_ucranianas', name: 'Guardião do Engradado', level: 5, x: 13, y: 6 },
-      { type: 'menino_balde', name: 'O Menino do Balde', level: 4, x: 14, y: 9 }
+      { type: 'carregador_ossuario', name: 'Carregador do Ossuário', level: 5, x: 13, y: 6 },
+      { type: 'menino_elmo', name: 'O Menino do Elmo', level: 4, x: 14, y: 9 }
     ], chests: [], props: [], bed: false },
 
   { id: 14, gx: 4, gy: 0, name: '14. Galeria dos Espelhos', tag: 'Sombrio', floor: 'stone', exits: { W: 8, E: 21, S: 16 },
     desc: 'Espelhos estilhaçados refletem um vulto de óculos escuros fazendo um sinal positivo imóvel.',
-    enemies: [{ type: 'primeiro_adm', name: 'Tiozão do Joia', level: 7, x: 13, y: 8 }], chests: [{ x: 16, y: 3, loot: ['agua_benta', 'anel_sorte'], trapped: true, opened: false }], props: [], bed: false },
+    enemies: [{ type: 'sentinela_esfolado', name: 'Sentinela Esfolado', level: 7, x: 13, y: 8 }], chests: [{ x: 16, y: 3, loot: ['agua_benta', 'anel_sorte'], trapped: true, opened: false }], props: [], bed: false },
 
   { id: 21, gx: 5, gy: 0, name: '21. Jardim Subterrâneo Morto', tag: '', floor: 'garden', exits: { W: 14, S: 22 },
     desc: 'Árvores petrificadas e raízes retorcidas rompem as lajes. Ervas pálidas brotam entre ossos.',
-    enemies: [{ type: 'davi_sombrio', name: 'O Sorridente Saltitante', level: 7, x: 13, y: 7 }], chests: [{ x: 15, y: 5, loot: ['ervas_verdes', 'antidoto', 'especiarias'], opened: false }], props: [{ type: 'dead_tree', x: 5, y: 4 }, { type: 'dead_tree', x: 14, y: 10 }], bed: false },
+    enemies: [{ type: 'sorriso_cera', name: 'O Sorriso de Cera', level: 7, x: 13, y: 7 }], chests: [{ x: 15, y: 5, loot: ['ervas_verdes', 'antidoto', 'especiarias'], opened: false }], props: [{ type: 'dead_tree', x: 5, y: 4 }, { type: 'dead_tree', x: 14, y: 10 }], bed: false },
 
   { id: 3, gx: 0, gy: 1, name: '3. Sala da Guarda', tag: '', floor: 'stone', exits: { N: 1, E: 5, S: 7 },
     desc: 'Mesas viradas e armas quebradas. Um homem calvo de óculos escuros observa você com um sorriso frio.',
-    enemies: [{ type: 'primeiro_adm', name: 'Tiozão do Joia', level: 3, x: 13, y: 8 }], chests: [{ x: 3, y: 11, loot: ['bandagem', 'espada_bastarda', 'picareta'], opened: false }], props: [], bed: false },
+    enemies: [{ type: 'sentinela_esfolado', name: 'Sentinela Esfolado', level: 3, x: 13, y: 8 }], chests: [{ x: 3, y: 11, loot: ['bandagem', 'espada_bastarda', 'picareta'], opened: false }], props: [], bed: false },
 
   { id: 5, gx: 1, gy: 1, name: '5. Refeitório Podre', tag: 'Pragas / Fogueira', floor: 'water', exits: { N: 2, W: 3, S: 6 },
-    desc: 'Caldeirões transbordam restos fétidos ao lado de uma fogueira suja. O Devorador de Fanta guarda as provisões.',
+    desc: 'Caldeirões transbordam restos fétidos ao lado de uma fogueira suja. O Amálgama de Carne guarda as provisões.',
     campfire: { x: 6, y: 4 },
     enemies: [
-      { type: 'fanta_devourer', name: 'Devorador de Fanta', level: 4, x: 13, y: 6 },
-      { type: 'menino_balde', name: 'O Menino do Balde', level: 3, x: 11, y: 10 }
+      { type: 'amalgama_carne', name: 'Amálgama de Carne', level: 4, x: 13, y: 6 },
+      { type: 'menino_elmo', name: 'O Menino do Elmo', level: 3, x: 11, y: 10 }
     ], chests: [{ x: 15, y: 11, loot: ['carne_crua', 'especiarias', 'carne_seca'], opened: false }], props: [], bed: false },
 
   { id: 9, gx: 2, gy: 1, name: '9. Alojamento dos Mercenários (CAMA #2)', tag: 'Cama / Fogueira', floor: 'stone', exits: { S: 11, E: 13, W: 6 },
@@ -1840,16 +1842,16 @@ const ROOMS_DATA = [
   { id: 13, gx: 3, gy: 1, name: '13. Altar de Sacrifício', tag: 'Profano / Hexen', floor: 'blood', exits: { N: 8, W: 9, E: 16, S: 10 },
     desc: 'Um monolito ensanguentado e uma Mesa Ritualística pulsam no centro da câmara.',
     enemies: [
-      { type: 'bora_bill', name: 'Profeta do Bora Bill', level: 8, x: 13, y: 6 },
-      { type: 'primeiro_adm', name: 'Tiozão do Joia', level: 7, x: 14, y: 10 }
+      { type: 'profeta_lacerado', name: 'Profeta Lacerado', level: 8, x: 13, y: 6 },
+      { type: 'sentinela_esfolado', name: 'Sentinela Esfolado', level: 7, x: 14, y: 10 }
     ], altar: true, chests: [], props: [{ type: 'rug', x: 10, y: 7 }], bed: false },
 
   { id: 16, gx: 4, gy: 1, name: '16. Arsenal Subterrâneo', tag: 'Mini-Boss', floor: 'stone', exits: { N: 14, W: 13, E: 22, S: 15 },
-    desc: 'Racks de ferro guardam armamentos pesados e próteses mecânicas. O Colosso Barba-Branca vigia o salão.',
+    desc: 'Racks de ferro guardam armamentos pesados e próteses mecânicas. O Colosso Carniceiro vigia o salão.',
     traps: [{ x: 8, y: 7, triggered: false }],
     enemies: [
-      { type: 'colosso_barba_branca', name: 'Colosso Barba-Branca', level: 11, x: 13, y: 6 },
-      { type: 'zoio_sombrio', name: 'O Olhar Abissal de Boné', level: 11, x: 14, y: 10 }
+      { type: 'colosso_carniceiro', name: 'Colosso Carniceiro', level: 11, x: 13, y: 6 },
+      { type: 'olho_vigilante', name: 'O Olho Vigilante', level: 11, x: 14, y: 10 }
     ], chests: [{ x: 16, y: 4, loot: ['espada_claymore', 'armadura_placas', 'perna_mecanica'], trapped: true, opened: false }], props: [], bed: false },
 
   { id: 22, gx: 5, gy: 1, name: '22. Câmara dos Sinos Quebrados', tag: 'Ressonância', floor: 'stone', exits: { N: 21, W: 16, S: 23 },
@@ -1858,30 +1860,30 @@ const ROOMS_DATA = [
 
   { id: 7, gx: 0, gy: 2, name: '7. Biblioteca Proibida', tag: 'Receitas', floor: 'stone', exits: { N: 3, S: 12 },
     desc: 'Estantes colossais de tomos antigos guardam segredos de culinária e alquimia sombria.',
-    enemies: [{ type: 'bora_bill', name: 'Profeta do Bora Bill', level: 5, x: 13, y: 7 }], chests: [{ x: 4, y: 4, loot: ['grimorio', 'manto_ocultista_supremo'], opened: false }], props: [{ type: 'bookshelf', x: 6, y: 2, looted: false, loot: 'livro_culinaria' }, { type: 'bookshelf', x: 13, y: 2, looted: false, loot: 'tratado_alquimico' }], bed: false },
+    enemies: [{ type: 'profeta_lacerado', name: 'Profeta Lacerado', level: 5, x: 13, y: 7 }], chests: [{ x: 4, y: 4, loot: ['grimorio', 'manto_ocultista_supremo'], opened: false }], props: [{ type: 'bookshelf', x: 6, y: 2, looted: false, loot: 'livro_culinaria' }, { type: 'bookshelf', x: 13, y: 2, looted: false, loot: 'tratado_alquimico' }], bed: false },
 
   { id: 6, gx: 1, gy: 2, name: '6. Câmara de Tortura', tag: 'Estreito', floor: 'blood', exits: { N: 5, E: 11, S: 17 },
     desc: 'Grades metálicas e rodas de suplício. Armadilhas no chão protegem os instrumentos de tortura.',
     traps: [{ x: 10, y: 7, triggered: false }],
     enemies: [
-      { type: 'skatista_executivo', name: 'Skatista Executivo', level: 6, x: 13, y: 6 },
-      { type: 'luva_pedreiro', name: 'O Recebedor de Luvas', level: 6, x: 12, y: 10 }
+      { type: 'escrivao_maldito', name: 'Escrivão Maldito', level: 6, x: 13, y: 6 },
+      { type: 'guardiao_grilhoes', name: 'O Guardião dos Grilhões', level: 6, x: 12, y: 10 }
     ], chests: [{ x: 15, y: 4, loot: ['bandagem', 'gazua', 'pano'], trapped: true, opened: false }], props: [], bed: false },
 
   { id: 11, gx: 2, gy: 2, name: '11. Forja Abandonada', tag: 'Mini-Boss / Fogueira', floor: 'stone', exits: { N: 9, W: 6, E: 10, S: 18 },
     desc: 'Brasas eternas ardem sob bigornas rachadas. Uma parede rachada ao sul leva ao Laboratório Alquímico.',
     campfire: { x: 5, y: 4 }, secretSouth: true,
     enemies: [
-      { type: 'colosso_barba_branca', name: 'Colosso Barba-Branca', level: 9, x: 13, y: 6 },
-      { type: 'luva_pedreiro', name: 'O Recebedor de Luvas', level: 9, x: 14, y: 10 }
+      { type: 'colosso_carniceiro', name: 'Colosso Carniceiro', level: 9, x: 13, y: 6 },
+      { type: 'guardiao_grilhoes', name: 'O Guardião dos Grilhões', level: 9, x: 14, y: 10 }
     ], chests: [{ x: 15, y: 11, loot: ['lanca_abissal', 'maca_ferro', 'polvora'], opened: false }], props: [], bed: false },
 
   { id: 10, gx: 3, gy: 2, name: '10. Cripta Profanada', tag: 'Cadáveres', floor: 'stone', exits: { N: 13, W: 11, E: 15, S: 18 },
     desc: 'Sarcófagos violados espalham ossos. Espinhos ocultos protegem os túmulos antigos.',
     traps: [{ x: 9, y: 7, triggered: false }],
     enemies: [
-      { type: 'atacante_rubronegro', name: 'Atacante Rubro-Negro', level: 10, x: 13, y: 6 },
-      { type: 'skatista_executivo', name: 'Skatista Executivo', level: 9, x: 12, y: 10 }
+      { type: 'penitente_acorrentado', name: 'Penitente Acorrentado', level: 10, x: 13, y: 6 },
+      { type: 'escrivao_maldito', name: 'Escrivão Maldito', level: 9, x: 12, y: 10 }
     ], chests: [{ x: 5, y: 11, loot: ['agua_benta', 'virotes'], trapped: true, opened: false }], props: [], bed: false },
 
   { id: 15, gx: 4, gy: 2, name: '15. Santuário Esquecido (CAMA #3)', tag: 'Cama / Fogueira', floor: 'stone', exits: { N: 16, W: 10, E: 23, S: 19 },
@@ -1893,65 +1895,65 @@ const ROOMS_DATA = [
     desc: 'Cordas balançam sobre corpos pendurados. Risadas insanas ecoam entre os cadáveres.',
     traps: [{ x: 10, y: 8, triggered: false }],
     enemies: [
-      { type: 'skatista_executivo', name: 'Skatista Executivo', level: 11, x: 13, y: 6 },
-      { type: 'zoio_sombrio', name: 'O Olhar Abissal de Boné', level: 11, x: 12, y: 10 }
+      { type: 'escrivao_maldito', name: 'Escrivão Maldito', level: 11, x: 13, y: 6 },
+      { type: 'olho_vigilante', name: 'O Olho Vigilante', level: 11, x: 12, y: 10 }
     ], chests: [], props: [{ type: 'hanged', x: 6, y: 4, looted: false, loot: 'broche_sangue' }, { type: 'hanged', x: 14, y: 4, looted: false, loot: 'bandagem' }], bed: false },
 
   { id: 12, gx: 0, gy: 3, name: '12. Esgotos Subterrâneos', tag: 'Mini-Boss / Água', floor: 'water', exits: { N: 7, E: 17, S: 25 },
     desc: 'Água negra até os tornozelos exala maresia podre. Um pescador sem camisa empunha um peixe prateado colossal.',
     traps: [{ x: 8, y: 7, triggered: false }],
     enemies: [
-      { type: 'pescador_abismo', name: 'Pescador do Abismo', level: 8, x: 13, y: 6 },
-      { type: 'davi_sombrio', name: 'O Sorridente Saltitante', level: 8, x: 12, y: 10 }
+      { type: 'pescador_afogado', name: 'Pescador Afogado', level: 8, x: 13, y: 6 },
+      { type: 'sorriso_cera', name: 'O Sorriso de Cera', level: 8, x: 12, y: 10 }
     ], chests: [{ x: 4, y: 11, loot: ['antidoto', 'oleo_tocha', 'carne_crua'], opened: false }], props: [], bed: false },
 
   { id: 17, gx: 1, gy: 3, name: '17. Fosso de Sangue', tag: 'Abismo / Sangue', floor: 'blood', exits: { N: 6, W: 12, E: 18, S: 26 },
-    desc: 'Uma passarela estreita sobre um lago coagulado de sangue humano. O Devorador de Fanta bloqueia a passagem.',
+    desc: 'Uma passarela estreita sobre um lago coagulado de sangue humano. O Amálgama de Carne bloqueia a passagem.',
     traps: [{ x: 10, y: 7, triggered: false }],
     enemies: [
-      { type: 'fanta_devourer', name: 'Devorador de Fanta', level: 9, x: 13, y: 6 },
-      { type: 'buscador_ucranianas', name: 'Guardião do Engradado', level: 8, x: 12, y: 10 }
+      { type: 'amalgama_carne', name: 'Amálgama de Carne', level: 9, x: 13, y: 6 },
+      { type: 'carregador_ossuario', name: 'Carregador do Ossuário', level: 8, x: 12, y: 10 }
     ], chests: [], props: [], bed: false },
 
   { id: 18, gx: 2, gy: 3, name: '18. Laboratório Alquímico', tag: 'Mesa Alquímica', floor: 'water', exits: { W: 17, E: 19, S: 27, N: 11 },
     desc: 'Frascos borbulhantes, alambiques e uma Mesa Alquímica intacta ocupam o centro da sala.',
     alchemyTable: { x: 6, y: 4 },
-    enemies: [{ type: 'buscador_ucranianas', name: 'Guardião do Engradado', level: 10, x: 13, y: 7 }], chests: [{ x: 10, y: 3, loot: ['elixir_sangue', 'antidoto', 'alcool', 'pano'], opened: false }], props: [{ type: 'bookshelf', x: 4, y: 2, looted: false, loot: 'ervas_verdes' }], bed: false },
+    enemies: [{ type: 'carregador_ossuario', name: 'Carregador do Ossuário', level: 10, x: 13, y: 7 }], chests: [{ x: 10, y: 3, loot: ['elixir_sangue', 'antidoto', 'alcool', 'pano'], opened: false }], props: [{ type: 'bookshelf', x: 4, y: 2, looted: false, loot: 'ervas_verdes' }], bed: false },
 
   { id: 19, gx: 3, gy: 3, name: '19. Antecâmara do Abismo (CAMA #4)', tag: 'Mini-Boss Nv. 14 / Cama', floor: 'stone', exits: { N: 10, W: 18, E: 20, S: 28 },
-    desc: 'A antecâmara diante do trono final. O Pequeno Torcedor guarda a passagem ao lado de uma fogueira.',
+    desc: 'A antecâmara diante do trono final. O Carrasco de Ferro guarda a passagem ao lado de uma fogueira.',
     campfire: { x: 14, y: 3 },
-    enemies: [{ type: 'pequeno_torcedor', name: 'O Pequeno Torcedor', level: 14, x: 14, y: 7, isMiniBoss: true }], chests: [{ x: 5, y: 4, loot: ['elixir_sangue', 'vinho_antigo', 'oleo_tocha'], opened: false }], props: [{ type: 'rug', x: 9, y: 5 }], bed: true },
+    enemies: [{ type: 'carrasco_ferro', name: 'O Carrasco de Ferro', level: 14, x: 14, y: 7, isMiniBoss: true }], chests: [{ x: 5, y: 4, loot: ['elixir_sangue', 'vinho_antigo', 'oleo_tocha'], opened: false }], props: [{ type: 'rug', x: 9, y: 5 }], bed: true },
 
   { id: 20, gx: 4, gy: 3, name: '20. Trono do Deus Antigo (Chefe Final)', tag: 'Abismo / Chefe Nv. 20', floor: 'throne', exits: { W: 19 },
-    desc: 'Sentado de pernas cruzadas sobre o piso frio do trono abissal, Manoel Gomes — O Soberano da Caneta Azul aguarda com olhar sereno e sombrio.',
-    enemies: [{ type: 'manoel_gomes', name: 'Manoel Gomes — O Soberano da Caneta Azul', level: 20, x: 14, y: 7, isBoss: true }], chests: [], props: [{ type: 'rug', x: 9, y: 7 }], bed: false },
+    desc: 'Sentada de pernas cruzadas sobre o piso frio do trono abissal, A Matriarca Carmesim — Soberana do Trono Abissal aguarda com olhar sereno e sombrio.',
+    enemies: [{ type: 'matriarca_carmesim', name: 'A Matriarca Carmesim — Soberana do Trono Abissal', level: 20, x: 14, y: 7, isBoss: true }], chests: [], props: [{ type: 'rug', x: 9, y: 7 }], bed: false },
 
   { id: 24, gx: 5, gy: 3, name: '24. Sala do Relógio Astral', tag: '', floor: 'clockwork', exits: { N: 23, S: 29 },
     desc: 'Engrenagens gigantes de latão giram sob o piso de vidro espesso marcando eclipses esquecidos.',
-    enemies: [{ type: 'luva_pedreiro', name: 'O Recebedor de Luvas', level: 12, x: 14, y: 7 }], astralClock: true, chests: [], props: [{ type: 'bookshelf', x: 15, y: 2, looted: false, loot: 'amuleto_maldicoes' }], bed: false },
+    enemies: [{ type: 'guardiao_grilhoes', name: 'O Guardião dos Grilhões', level: 12, x: 14, y: 7 }], astralClock: true, chests: [], props: [{ type: 'bookshelf', x: 15, y: 2, looted: false, loot: 'amuleto_maldicoes' }], bed: false },
 
   { id: 25, gx: 0, gy: 4, name: '25. Canil das Aberrações', tag: '', floor: 'blood', exits: { N: 12, E: 26 },
     desc: 'Jaulas de ferro arrombadas e correntes partidas. Duas figuras perturbadoras rondam as sombras.',
     traps: [{ x: 9, y: 7, triggered: false }],
     enemies: [
-      { type: 'menino_balde', name: 'Menino do Balde', level: 10, x: 12, y: 6 },
-      { type: 'fanta_devourer', name: 'Devorador de Fanta', level: 11, x: 14, y: 10 }
+      { type: 'menino_elmo', name: 'Menino do Elmo', level: 10, x: 12, y: 6 },
+      { type: 'amalgama_carne', name: 'Amálgama de Carne', level: 11, x: 14, y: 10 }
     ], chests: [{ x: 15, y: 11, loot: ['carne_seca', 'carne_crua', 'especiarias'], opened: false }], props: [], bed: false },
 
   { id: 26, gx: 1, gy: 4, name: '26. Capela Submersa', tag: 'Mini-Boss / Hexen', floor: 'water', exits: { N: 17, W: 25, E: 27 },
     desc: 'Bancos de igreja emergem da água negra diante de um altar profanado com Mesa Ritualística.',
     enemies: [
-      { type: 'pescador_abismo', name: 'Pescador do Abismo', level: 13, x: 13, y: 6 },
-      { type: 'davi_sombrio', name: 'O Sorridente Saltitante', level: 13, x: 12, y: 10 }
+      { type: 'pescador_afogado', name: 'Pescador Afogado', level: 13, x: 13, y: 6 },
+      { type: 'sorriso_cera', name: 'O Sorriso de Cera', level: 13, x: 12, y: 10 }
     ], altar: true, chests: [{ x: 4, y: 4, loot: ['agua_benta', 'amuleto_maldicoes'], trapped: true, opened: false }], props: [], bed: false },
 
   { id: 27, gx: 2, gy: 4, name: '27. Oficina do Carnefice', tag: 'Alquimia / Próteses', floor: 'blood', exits: { N: 18, W: 26, E: 28 },
     desc: 'Mesas ensanguentadas, ganchos de ferro protéticos e instrumentos cirúrgicos alinhados na parede.',
     alchemyTable: { x: 6, y: 4 },
     enemies: [
-      { type: 'atacante_rubronegro', name: 'Atacante Rubro-Negro', level: 14, x: 13, y: 6 },
-      { type: 'bora_bill', name: 'Profeta do Bora Bill', level: 13, x: 14, y: 10 }
+      { type: 'penitente_acorrentado', name: 'Penitente Acorrentado', level: 14, x: 13, y: 6 },
+      { type: 'profeta_lacerado', name: 'Profeta Lacerado', level: 13, x: 14, y: 10 }
     ], chests: [{ x: 15, y: 4, loot: ['gancho_ferro', 'espada_bastarda', 'bandagem'], opened: false }], props: [], bed: false },
 
   { id: 28, gx: 3, gy: 4, name: '28. Arquivo dos Loucos', tag: 'Receitas', floor: 'stone', exits: { N: 19, W: 27, E: 29 },
@@ -1962,8 +1964,8 @@ const ROOMS_DATA = [
     desc: 'Uma passarela estreita sobre o vazio uivante. A leste, uma parede rachada esconde uma passagem secreta.',
     traps: [{ x: 9, y: 7, triggered: false }],
     enemies: [
-      { type: 'bora_bill', name: 'Profeta do Bora Bill', level: 14, x: 12, y: 6 },
-      { type: 'zoio_sombrio', name: 'O Olhar Abissal de Boné', level: 14, x: 14, y: 10 }
+      { type: 'profeta_lacerado', name: 'Profeta Lacerado', level: 14, x: 12, y: 6 },
+      { type: 'olho_vigilante', name: 'O Olho Vigilante', level: 14, x: 14, y: 10 }
     ], secretEast: true, chests: [], props: [], bed: false },
 
   { id: 30, gx: 5, gy: 4, name: '30. Santuário Oculto (CAMA #5)', tag: 'Cama / Fogueira', floor: 'stone', exits: { W: 29 },
@@ -1976,65 +1978,65 @@ const ROOMS_DATA = [
    3. THE 15 DUNGEON ENEMY ARCHETYPES (WITH BESTIARY LORE, DIALOGUES & SOULS)
    ============================================================================ */
 const ENEMY_TEMPLATES = {
-  fanta_devourer: {
-    spriteId: 'fanta_devourer',
-    displayName: 'O Devorador de Fanta',
+  amalgama_carne: {
+    spriteId: 'amalgama_carne',
+    displayName: 'O Amálgama de Carne',
     levelRange: 'Nv. 4 - 11',
-    lore: 'Uma figura corpulenta agachada nas sombras úmidas, alimentando-se compulsivamente de restos pútridos enquanto ingere líquido laranja efervescente e corrosivo.',
+    lore: 'Massa de carne costurada de vários corpos, agachada nas sombras úmidas, devorando restos pútridos enquanto bebe um ácido alaranjado que lhe corrói as próprias entranhas.',
     soulDrop: 1,
     hp: 95, atk: 14, def: 5, magDef: 3, spd: 6, category: 'humanoid', xpBase: 42,
     weakPoint: 'leftArm',
     limbs: {
       head: { name: 'Cabeça', hp: 32, maxHp: 32, hit: 0.48, severed: false },
       torso: { name: 'Torso', hp: 95, maxHp: 95, hit: 0.90, severed: false },
-      rightArm: { name: 'Braço Direito (Fanta)', hp: 32, maxHp: 32, hit: 0.74, severed: false },
-      leftArm: { name: 'Braço Esquerdo (Prato)', hp: 28, maxHp: 28, hit: 0.76, severed: false },
+      rightArm: { name: 'Braço Direito (Frasco de Ácido)', hp: 32, maxHp: 32, hit: 0.74, severed: false },
+      leftArm: { name: 'Braço Esquerdo (Bandeja de Ferro)', hp: 28, maxHp: 28, hit: 0.76, severed: false },
       legs: { name: 'Pernas', hp: 38, maxHp: 38, hit: 0.78, severed: false }
     },
     abilities: [
-      { id: 'gole_acido', name: 'Gole Ácido', requires: 'rightArm', dmg: 18, status: 'burn', msg: 'cospe um jato ácido de Fanta laranja!' },
-      { id: 'arremesso_prato', name: 'Arremesso de Prato', requires: 'leftArm', dmg: 16, status: 'bleed', msg: 'arremessa o prato estilhaçando louça!' }
+      { id: 'gole_acido', name: 'Gole Ácido', requires: 'rightArm', dmg: 18, status: 'burn', msg: 'vomita um jato de ácido alaranjado!' },
+      { id: 'arremesso_prato', name: 'Arremesso de Prato', requires: 'leftArm', dmg: 16, status: 'bleed', msg: 'arremessa a bandeja estilhaçando ossos!' }
     ],
     dialogues: [
       { text: 'Oferecer um pouco de comida ou especiarias da mochila.', outcome: 'gift', item: 'carne_seca', msg: 'Ele devora sua oferta avidamente, hesita e deixa cair uma Carne Seca!' },
-      { text: 'Dizer que o refrigerante laranja está quente e sem gás.', outcome: 'enrage', msg: 'Ele rosna furioso com a ofensa à sua bebida e entra em fúria!' },
-      { text: 'Perguntar calmamente o que há no prato.', outcome: 'hesitate', msg: 'Ele para de mastigar para encarar o próprio prato, perdendo o turno.' }
+      { text: 'Dizer que o ácido que ele bebe está diluído e insosso.', outcome: 'enrage', msg: 'Ele rosna furioso com a ofensa ao seu veneno e entra em fúria!' },
+      { text: 'Perguntar calmamente o que há na bandeja.', outcome: 'hesitate', msg: 'Ele para de mastigar para encarar a própria bandeja, perdendo o turno.' }
     ],
     loot: ['carne_seca', 'carne_crua']
   },
 
-  primeiro_adm: {
-    spriteId: 'primeiro_adm',
-    displayName: 'O Primeiro ADM (Tiozão do Joia)',
+  sentinela_esfolado: {
+    spriteId: 'sentinela_esfolado',
+    displayName: 'O Sentinela Esfolado',
     levelRange: 'Nv. 3 - 7',
-    lore: 'Homem calvo de óculos escuros que mantém um sinal de positivo rígido mesmo na escuridão absoluta. Dizem que ele julga todos os que entram no domínio.',
+    lore: 'Sentinela sem pele, de lentes escuras presas ao crânio, que mantém a mão erguida num gesto rígido mesmo na escuridão absoluta. Dizem que julga todos os que entram no domínio.',
     soulDrop: 1,
     hp: 75, atk: 12, def: 3, magDef: 5, spd: 11, category: 'humanoid', xpBase: 38,
     weakPoint: 'torso',
     limbs: {
       head: { name: 'Cabeça', hp: 28, maxHp: 28, hit: 0.46, severed: false },
       torso: { name: 'Torso', hp: 42, maxHp: 42, hit: 0.86, severed: false },
-      rightArm: { name: 'Braço Direito (Joinha)', hp: 28, maxHp: 28, hit: 0.74, severed: false },
+      rightArm: { name: 'Braço Direito (Mão Erguida)', hp: 28, maxHp: 28, hit: 0.74, severed: false },
       leftArm: { name: 'Braço Esquerdo', hp: 28, maxHp: 28, hit: 0.74, severed: false },
       legs: { name: 'Pernas', hp: 30, maxHp: 30, hit: 0.76, severed: false }
     },
     abilities: [
-      { id: 'joinha_hipnotico', name: 'Joinha Hipnótico', requires: 'rightArm', dmg: 10, status: 'panic', mindDmg: 12, msg: 'faz um joinha hipnótico perturbador!' },
-      { id: 'olhar_oculos', name: 'Olhar de Óculos Escuros', requires: 'head', dmg: 0, evasionBuff: 0.25, msg: 'ajusta os óculos escuros e aumenta sua evasão!' }
+      { id: 'gesto_hipnotico', name: 'Gesto Hipnótico', requires: 'rightArm', dmg: 10, status: 'panic', mindDmg: 12, msg: 'ergue a mão esfolada num gesto hipnótico perturbador!' },
+      { id: 'olhar_oculos', name: 'Olhar de Lentes Escuras', requires: 'head', dmg: 0, evasionBuff: 0.25, msg: 'ajusta as lentes escuras e aumenta sua evasão!' }
     ],
     dialogues: [
-      { text: 'Retribuir o sinal de positivo ("Joinha") com firmeza.', outcome: 'hesitate', msg: 'Ele acena com a cabeça em aprovação silenciosa e baixa a guarda por um turno!' },
-      { text: 'Zombar dos óculos escuros no meio de uma masmorra escura.', outcome: 'enrage', msg: 'Ele ajusta os óculos com fúria fria e avança enfurecido!' },
-      { text: 'Pedir permissão respeitosa ao ADM para seguir adiante.', outcome: 'pacify', msg: 'Satisfeito com sua obediência, ele faz um último joinha e recua para as sombras!' }
+      { text: 'Retribuir o gesto da mão erguida com firmeza.', outcome: 'hesitate', msg: 'Ele acena com a cabeça em aprovação silenciosa e baixa a guarda por um turno!' },
+      { text: 'Zombar das lentes escuras no meio de uma masmorra escura.', outcome: 'enrage', msg: 'Ele ajusta as lentes com fúria fria e avança enfurecido!' },
+      { text: 'Pedir permissão respeitosa à Sentinela para seguir adiante.', outcome: 'pacify', msg: 'Satisfeito com sua obediência, ele faz um último gesto e recua para as sombras!' }
     ],
     loot: ['vinho_antigo', 'anel_sorte']
   },
 
-  atacante_rubronegro: {
-    spriteId: 'atacante_rubronegro',
-    displayName: 'O Atacante Rubro-Negro',
+  penitente_acorrentado: {
+    spriteId: 'penitente_acorrentado',
+    displayName: 'O Penitente Acorrentado',
     levelRange: 'Nv. 10 - 14',
-    lore: 'Um espectro atlético de topete platinado e olhos vazios que afirma ter alcançado "outro patamar", movendo-se em arrancadas sobre-humanas.',
+    lore: 'Um penitente de olhos vazios, preso a correntes que arrasta pelo chão, que jura ter alcançado a redenção por meio da dor, movendo-se em arrancadas sobre-humanas.',
     soulDrop: 1,
     hp: 80, atk: 13, def: 3, magDef: 4, spd: 15, category: 'humanoid', xpBase: 45,
     weakPoint: 'legs',
@@ -2046,22 +2048,22 @@ const ENEMY_TEMPLATES = {
       legs: { name: 'Pernas', hp: 32, maxHp: 32, hit: 0.78, severed: false }
     },
     abilities: [
-      { id: 'oto_patamar', name: 'Arranque Oto Patamar', requires: 'legs', dmg: 12, multiHit: 2, msg: 'dispara em Arranque Oto Patamar e golpeia duas vezes!' },
+      { id: 'arranque_penitente', name: 'Arranque do Penitente', requires: 'legs', dmg: 12, multiHit: 2, msg: 'dispara em Arranque do Penitente e golpeia duas vezes!' },
       { id: 'chute_cruzado', name: 'Chute Cruzado', requires: 'legs', dmg: 22, status: null, msg: 'desfere um Chute Cruzado fulminante!' }
     ],
     dialogues: [
-      { text: 'Reconhecer que ele realmente está em "Oto Patamar".', outcome: 'hesitate', msg: 'Ele cruza os braços orgulhoso da própria glória e perde o turno!' },
-      { text: 'Dizer que ele está impedido no lance.', outcome: 'enrage', msg: 'Seus olhos brancos ardem de indignação! Ele entra em fúria absoluta!' },
+      { text: 'Reconhecer que ele alcançou a redenção pela dor.', outcome: 'hesitate', msg: 'Ele cruza os braços orgulhoso da própria dor e perde o turno!' },
+      { text: 'Dizer que suas correntes são de papel.', outcome: 'enrage', msg: 'Seus olhos brancos ardem de indignação! Ele entra em fúria absoluta!' },
       { text: 'Desafiar a velocidade de suas pernas.', outcome: 'enrage', msg: 'Ele range os dentes e prepara um arranque ainda mais violento!' }
     ],
     loot: ['bandagem', 'carne_seca']
   },
 
-  buscador_ucranianas: {
-    spriteId: 'buscador_ucranianas',
-    displayName: 'Buscador de Ucranianas',
+  carregador_ossuario: {
+    spriteId: 'carregador_ossuario',
+    displayName: 'O Carregador do Ossuário',
     levelRange: 'Nv. 5 - 10',
-    lore: 'Viajante sombrio que guarda um engradado cinza repleto de garrafas de vidro como se fosse seu único tesouro neste abismo.',
+    lore: 'Carregador sombrio que guarda um ossuário portátil repleto de frascos de vidro e ossos como se fosse seu único tesouro neste abismo.',
     soulDrop: 1,
     hp: 85, atk: 13, def: 4, magDef: 4, spd: 8, category: 'humanoid', xpBase: 40,
     weakPoint: 'crate',
@@ -2071,25 +2073,25 @@ const ENEMY_TEMPLATES = {
       rightArm: { name: 'Braço Direito', hp: 30, maxHp: 30, hit: 0.74, severed: false },
       leftArm: { name: 'Braço Esquerdo', hp: 30, maxHp: 30, hit: 0.74, severed: false },
       legs: { name: 'Pernas', hp: 34, maxHp: 34, hit: 0.76, severed: false },
-      crate: { name: 'Engradado de Garrafas', hp: 30, maxHp: 30, hit: 0.84, severed: false }
+      crate: { name: 'Ossuário de Frascos', hp: 30, maxHp: 30, hit: 0.84, severed: false }
     },
     abilities: [
-      { id: 'garrafada_quebrada', name: 'Garrafada Quebrada', requires: 'crate', dmg: 16, status: 'bleed', extraStatus: 'infection', msg: 'estilhaça uma garrafa de cerveja no alvo!' },
-      { id: 'gole_amargo', name: 'Gole Amargo', requires: 'crate', dmg: 0, healEnemy: 18, msg: 'bebe uma garrafa do engradado e recupera HP!' }
+      { id: 'garrafada_quebrada', name: 'Garrafada Quebrada', requires: 'crate', dmg: 16, status: 'bleed', extraStatus: 'infection', msg: 'estilhaça um frasco de vidro no alvo!' },
+      { id: 'gole_amargo', name: 'Gole Amargo', requires: 'crate', dmg: 0, healEnemy: 18, msg: 'bebe um frasco do ossuário e recupera HP!' }
     ],
     dialogues: [
-      { text: 'Pedir um brinde silencioso ao destino dos viajantes.', outcome: 'gift', item: 'alcool', msg: 'Ele ergue uma garrafa e joga um frasco de Álcool Destilado para você!' },
-      { text: 'Ameaçar quebrar o engradado dele.', outcome: 'enrage', msg: 'Ele abraça o engradado com ódio mortal e parte para o ataque enfurecido!' },
+      { text: 'Pedir um brinde silencioso ao destino dos condenados.', outcome: 'gift', item: 'alcool', msg: 'Ele ergue um frasco e joga um frasco de Álcool Destilado para você!' },
+      { text: 'Ameaçar quebrar o ossuário dele.', outcome: 'enrage', msg: 'Ele abraça o ossuário com ódio mortal e parte para o ataque enfurecido!' },
       { text: 'Perguntar para onde ele estava viajando.', outcome: 'hesitate', msg: 'Ele suspira lembrando de terras distantes e hesita por um turno.' }
     ],
     loot: ['vinho_antigo', 'antidoto']
   },
 
-  bora_bill: {
-    spriteId: 'bora_bill',
-    displayName: 'Bora Bill',
+  profeta_lacerado: {
+    spriteId: 'profeta_lacerado',
+    displayName: 'O Profeta Lacerado',
     levelRange: 'Nv. 5 - 14',
-    lore: 'Profeta enlouquecido de olhos brancos cujo grito ecoante ressoa pelas paredes de pedra, fragmentando a sanidade dos vivos.',
+    lore: 'Profeta de língua arrancada e olhos brancos cujo grito ecoante ressoa pelas paredes de pedra, fragmentando a sanidade dos vivos.',
     soulDrop: 1,
     hp: 75, atk: 12, def: 3, magDef: 7, spd: 10, category: 'undead', xpBase: 40,
     weakPoint: 'torso',
@@ -2100,75 +2102,75 @@ const ENEMY_TEMPLATES = {
       leftArm: { name: 'Braço Esquerdo', hp: 28, maxHp: 28, hit: 0.74, severed: false }
     },
     abilities: [
-      { id: 'grito_bill', name: 'Grito Ecoante ("BORA BILL!")', requires: 'head', dmg: 9, status: 'cursed', partyMindDmg: 12, msg: 'berra "BORA BILL!" ecoando pela masmorra!' },
+      { id: 'grito_lacerante', name: 'Grito Ecoante ("AMÉM, CARNE!")', requires: 'head', dmg: 9, status: 'cursed', partyMindDmg: 12, msg: 'berra "AMÉM, CARNE!" ecoando pela masmorra!' },
       { id: 'olhar_vazio', name: 'Olhar Vazio', requires: 'head', dmg: 12, stunTarget: true, msg: 'encara com olhos brancos vazios e paralisa o alvo!' }
     ],
     dialogues: [
-      { text: 'Responder ao chamado gritando: "BORA FI DO BILL!"', outcome: 'hesitate', msg: 'Ele fica estupefato ao ouvir a resposta sagrada e perde o turno!' },
+      { text: 'Responder ao chamado gritando: "AMÉM, PROFETA!"', outcome: 'hesitate', msg: 'Ele fica estupefato ao ouvir a resposta sagrada e perde o turno!' },
       { text: 'Mandar ele calar a boca imediatamente.', outcome: 'enrage', msg: 'Ele solta um urro ensurdecedor e entra em fúria!' },
-      { text: 'Perguntar onde está a mulher do Bill.', outcome: 'gift', item: 'vinho_antigo', msg: 'Perturbado pela pergunta, ele entrega um Vinho Antigo e recua um passo.' }
+      { text: 'Perguntar onde estão os fiéis do Profeta.', outcome: 'gift', item: 'vinho_antigo', msg: 'Perturbado pela pergunta, ele entrega um Vinho Antigo e recua um passo.' }
     ],
     loot: ['agua_benta', 'opio']
   },
 
-  skatista_executivo: {
-    spriteId: 'skatista_executivo',
-    displayName: 'O Skatista Executivo',
+  escrivao_maldito: {
+    spriteId: 'escrivao_maldito',
+    displayName: 'O Escrivão Maldito',
     levelRange: 'Nv. 6 - 11',
-    lore: 'Um funcionário amaldiçoado de gravata cinza que nunca abandonou seu skate amarelo, deslizando silenciosamente pelos corredores sangrentos.',
+    lore: 'Um escrivão amaldiçoado de gravata cinza que nunca largou sua prancha de escrita de ferro amarelado, deslizando silenciosamente pelos corredores sangrentos.',
     soulDrop: 1,
     hp: 80, atk: 13, def: 3, magDef: 4, spd: 14, category: 'humanoid', xpBase: 42,
     weakPoint: 'rightArm',
     limbs: {
       head: { name: 'Cabeça', hp: 28, maxHp: 28, hit: 0.46, severed: false },
       torso: { name: 'Torso', hp: 80, maxHp: 80, hit: 0.85, severed: false },
-      rightArm: { name: 'Braço Direito (Skate)', hp: 28, maxHp: 28, hit: 0.76, severed: false },
+      rightArm: { name: 'Braço Direito (Prancha de Ferro)', hp: 28, maxHp: 28, hit: 0.76, severed: false },
       leftArm: { name: 'Braço Esquerdo', hp: 28, maxHp: 28, hit: 0.74, severed: false },
       legs: { name: 'Pernas', hp: 32, maxHp: 32, hit: 0.78, severed: false }
     },
     abilities: [
-      { id: 'golpe_shape', name: 'Golpe de Shape', requires: 'rightArm', dmg: 18, status: 'fracture', msg: 'golpeia violentamente com o skate amarelo!' },
+      { id: 'golpe_prancha', name: 'Golpe de Prancha', requires: 'rightArm', dmg: 18, status: 'fracture', msg: 'golpeia violentamente com a prancha de ferro!' },
       { id: 'manobra_evasiva', name: 'Manobra Evasiva', requires: 'legs', dmg: 0, evasionBuff: 0.28, msg: 'executa uma manobra evasiva e dificulta os ataques!' }
     ],
     dialogues: [
-      { text: 'Elogiar a manobra e o estilo de gravata e bermuda.', outcome: 'hesitate', msg: 'Ele ajeita a gravata cinza satisfeito e perde o turno!' },
-      { text: 'Dizer que o expediente acabou e ele está demitido.', outcome: 'enrage', msg: 'Ele ergue o skate amarelo com ódio corporativo e entra em fúria!' },
-      { text: 'Pedir passagem para uma reunião urgente no abismo.', outcome: 'pacify', msg: 'Ele acena respeitando a hierarquia e abre caminho!' }
+      { text: 'Elogiar a caligrafia e o estilo da gravata puída.', outcome: 'hesitate', msg: 'Ele ajeita a gravata cinza satisfeito e perde o turno!' },
+      { text: 'Dizer que o expediente acabou e ele está condenado.', outcome: 'enrage', msg: 'Ele ergue a prancha de ferro com ódio burocrático e entra em fúria!' },
+      { text: 'Pedir passagem para uma audiência urgente no abismo.', outcome: 'pacify', msg: 'Ele acena respeitando a hierarquia e abre caminho!' }
     ],
     loot: ['bandagem', 'gazua']
   },
 
-  menino_balde: {
-    spriteId: 'menino_balde',
-    displayName: 'O Menino do Balde',
+  menino_elmo: {
+    spriteId: 'menino_elmo',
+    displayName: 'O Menino do Elmo',
     levelRange: 'Nv. 2 - 10',
-    lore: 'Garoto descalço que usa um balde metálico invertido como elmo improvisado, tamborilando ritmos ensurdecedores na escuridão.',
+    lore: 'Garoto descalço que usa um elmo de ferro grosseiro como proteção improvisada, tamborilando ritmos ensurdecedores na escuridão.',
     soulDrop: 1,
     hp: 65, atk: 11, def: 3, magDef: 3, spd: 13, category: 'humanoid', xpBase: 34,
     weakPoint: 'torso',
     limbs: {
-      bucketHead: { name: 'Balde na Cabeça', hp: 40, maxHp: 40, hit: 0.52, severed: false, armored: true },
+      bucketHead: { name: 'Elmo de Ferro na Cabeça', hp: 40, maxHp: 40, hit: 0.52, severed: false, armored: true },
       torso: { name: 'Torso', hp: 34, maxHp: 34, hit: 0.86, severed: false },
-      rightArm: { name: 'Braço Direito (Segura Balde)', hp: 25, maxHp: 25, hit: 0.74, severed: false },
+      rightArm: { name: 'Braço Direito (Segura o Elmo)', hp: 25, maxHp: 25, hit: 0.74, severed: false },
       legs: { name: 'Pernas', hp: 28, maxHp: 28, hit: 0.78, severed: false }
     },
     abilities: [
       { id: 'cabecada_metalica', name: 'Cabeçada Metálica', requires: 'bucketHead', dmg: 15, stunTarget: true, msg: 'avança com uma Cabeçada Metálica estonteante!' },
-      { id: 'tamborilar', name: 'Tamborilar Ensurdecedor', requires: 'rightArm', dmg: 7, accDebuff: 2, msg: 'tamborila no balde de metal, reduzindo a precisão do grupo!' }
+      { id: 'tamborilar', name: 'Tamborilar Ensurdecedor', requires: 'rightArm', dmg: 7, accDebuff: 2, msg: 'tamborila no elmo de ferro, reduzindo a precisão do grupo!' }
     ],
     dialogues: [
-      { text: 'Bater palma acompanhando o ritmo do balde.', outcome: 'hesitate', msg: 'Ele começa a tamborilar alegremente e esquece de atacar neste turno!' },
-      { text: 'Tentar arrancar o balde da cabeça dele.', outcome: 'enrage', msg: 'Ele segura o balde com força e avança enfurecido!' },
+      { text: 'Bater palma acompanhando o ritmo do elmo.', outcome: 'hesitate', msg: 'Ele começa a tamborilar alegremente e esquece de atacar neste turno!' },
+      { text: 'Tentar arrancar o elmo da cabeça dele.', outcome: 'enrage', msg: 'Ele segura o elmo com força e avança enfurecido!' },
       { text: 'Oferecer um pano limpo para lustrar o metal.', outcome: 'gift', item: 'pano', msg: 'Ele aceita a troca e deixa um Pano Rasgado no chão!' }
     ],
     loot: ['bandagem', 'oleo_tocha']
   },
 
-  colosso_barba_branca: {
-    spriteId: 'colosso_barba_branca',
-    displayName: 'O Colosso Barba-Branca',
+  colosso_carniceiro: {
+    spriteId: 'colosso_carniceiro',
+    displayName: 'O Colosso Carniceiro',
     levelRange: 'Nv. 9 - 11 (Mini-Boss)',
-    lore: 'Titã idoso de barba alva e musculatura colossal que exibe seus bíceps como monumentos de força bruta nas forjas subterrâneas.',
+    lore: 'Titã idoso de barba alva e musculatura colossal que exibe seus braços como monumentos de força bruta nas forjas subterrâneas.',
     soulDrop: 3,
     soulItem: 'alma_proletario',
     hp: 130, atk: 18, def: 5, magDef: 4, spd: 9, category: 'humanoid', xpBase: 75,
@@ -2179,23 +2181,23 @@ const ENEMY_TEMPLATES = {
       rightArm: { name: 'Braço Direito (Bíceps)', hp: 42, maxHp: 42, hit: 0.72, severed: false },
       leftArm: { name: 'Braço Esquerdo (Bíceps)', hp: 42, maxHp: 42, hit: 0.72, severed: false }
     },
-    specialAttack: { name: 'Esmagamento Proletário', dmg: 32, status: 'fracture', coinToss: true },
+    specialAttack: { name: 'Esmagamento do Carniceiro', dmg: 32, status: 'fracture', coinToss: true },
     abilities: [
       { id: 'flexao_intimidadora', name: 'Flexão Intimidadora', requires: 'rightArm', dmg: 0, atkBuff: 4, msg: 'flexiona os bíceps gigantes e aumenta seu Ataque!' }
     ],
     dialogues: [
       { text: 'Admirar a simetria dos bíceps titânicos.', outcome: 'hesitate', msg: 'Ele faz uma pose dupla de fisiculturista para exibir os músculos e perde o turno!' },
       { text: 'Dizer que ele não aguenta levantar a bigorna.', outcome: 'enrage', msg: 'O Colosso ruge estremecendo a sala e entra em fúria!' },
-      { text: 'Saudar os companheiros trabalhadores da forja.', outcome: 'gift', item: 'carne_seca', msg: 'Ele acena respeitosamente e arremessa uma Carne Seca para fortalecer o grupo!' }
+      { text: 'Saudar os companheiros do açougue da forja.', outcome: 'gift', item: 'carne_seca', msg: 'Ele acena respeitosamente e arremessa uma Carne Seca para fortalecer o grupo!' }
     ],
     loot: ['elixir_sangue', 'carne_seca']
   },
 
-  pescador_abismo: {
-    spriteId: 'pescador_abismo',
-    displayName: 'O Pescador do Abismo',
+  pescador_afogado: {
+    spriteId: 'pescador_afogado',
+    displayName: 'O Pescador Afogado',
     levelRange: 'Nv. 8 - 13 (Mini-Boss)',
-    lore: 'Figura sem camisa emergida das águas negras dos esgotos, brandindo um peixe abissal prateado pela mandíbula como porrete vivo.',
+    lore: 'Figura afogada emergida das águas negras dos esgotos, brandindo um peixe abissal prateado pela mandíbula como porrete vivo.',
     soulDrop: 3,
     soulItem: 'alma_abismo',
     hp: 125, atk: 17, def: 4, magDef: 5, spd: 10, category: 'beast', xpBase: 72,
@@ -2212,18 +2214,18 @@ const ENEMY_TEMPLATES = {
       { id: 'maresia_podre', name: 'Cheiro de Maresia Podre', requires: 'giantFish', dmg: 12, status: 'infection', partyMindDmg: 10, msg: 'exala maresia pútrida que infecta e perturba o grupo!' }
     ],
     dialogues: [
-      { text: 'Elogiar o tamanho descomunal do peixe pescado.', outcome: 'hesitate', msg: 'Ele ergue o peixe com orgulho histórico e perde o turno!' },
+      { text: 'Elogiar o tamanho descomunal do peixe pescado.', outcome: 'hesitate', msg: 'Ele ergue o peixe com orgulho macabro e perde o turno!' },
       { text: 'Dizer que o peixe parece pequeno e podre.', outcome: 'enrage', msg: 'Ele fica lívido de raiva e entra em fúria!' },
-      { text: 'Fazer flexões improvisadas na beira da água.', outcome: 'gift', item: 'antidoto', msg: 'Impressionado com o histórico de atleta, ele joga um Antídoto para você!' }
+      { text: 'Ajoelhar-se em reverência na beira da água.', outcome: 'gift', item: 'antidoto', msg: 'Comovido com a reverência, ele joga um Antídoto para você!' }
     ],
     loot: ['carne_seca', 'antidoto']
   },
 
-  pequeno_torcedor: {
-    spriteId: 'pequeno_torcedor',
-    displayName: 'O Pequeno Torcedor',
+  carrasco_ferro: {
+    spriteId: 'carrasco_ferro',
+    displayName: 'O Carrasco de Ferro',
     levelRange: 'Nv. 14 (Mini-Boss de Elite)',
-    lore: 'Guardião da Antecâmara do Abismo. Seu sorriso largo e olhos arregalados canalizam o frenesi fanático das arquibancadas esquecidas.',
+    lore: 'Guardião da Antecâmara do Abismo. Sob a máscara de ferro, o sorriso largo e os olhos arregalados canalizam o frenesi fanático dos cadafalsos esquecidos.',
     soulDrop: 4,
     soulItem: 'alma_arquibancada',
     hp: 155, atk: 15, def: 5, magDef: 5, spd: 11, category: 'humanoid', isMiniBoss: true, xpBase: 110,
@@ -2235,50 +2237,50 @@ const ENEMY_TEMPLATES = {
       leftArm: { name: 'Braço Esquerdo', hp: 46, maxHp: 46, hit: 0.72, severed: false },
       legs: { name: 'Pernas', hp: 48, maxHp: 48, hit: 0.76, severed: false }
     },
-    specialAttack: { name: 'Golpe Decisivo', dmg: 30, status: 'bleed', coinToss: true },
+    specialAttack: { name: 'Golpe do Cadafalso', dmg: 30, status: 'bleed', coinToss: true },
     abilities: [
       { id: 'sorriso_perturbador', name: 'Sorriso Perturbador', requires: 'head', dmg: 9, status: 'panic', partyMindDmg: 12, msg: 'alarga seu sorriso macabro drenando a sanidade de todos!' },
-      { id: 'frenesi_arquibancada', name: 'Frenesi da Arquibancada', requires: 'legs', dmg: 11, multiHit: 3, msg: 'entra em Frenesi da Arquibancada com 3 golpes rápidos!' }
+      { id: 'frenesi_carrasco', name: 'Frenesi do Carrasco', requires: 'legs', dmg: 11, multiHit: 3, msg: 'entra em Frenesi do Carrasco com 3 golpes rápidos!' }
     ],
     dialogues: [
-      { text: 'Entoar o canto da torcida em sincronia.', outcome: 'hesitate', msg: 'Ele abre ainda mais o sorriso macabro e comemora, perdendo o turno!' },
-      { text: 'Dizer que o time dele perdeu a final.', outcome: 'enrage', msg: 'O sorriso desaparece em puro ódio! Ele entra em fúria mortal!' },
-      { text: 'Perguntar o que há atrás da porta do trono.', outcome: 'hesitate', msg: 'Ele aponta para o leste rindo baixinho sobre uma caneta azul...' }
+      { text: 'Entoar um cântico fúnebre em sincronia.', outcome: 'hesitate', msg: 'Ele abre ainda mais o sorriso macabro e celebra, perdendo o turno!' },
+      { text: 'Dizer que seu último condenado morreu sem gemer.', outcome: 'enrage', msg: 'O sorriso desaparece em puro ódio! Ele entra em fúria mortal!' },
+      { text: 'Perguntar o que há atrás da porta do trono.', outcome: 'hesitate', msg: 'Ele aponta para o leste rindo baixinho sobre uma matriarca de olhos carmesim...' }
     ],
     loot: ['elixir_sangue', 'vinho_antigo']
   },
 
-  luva_pedreiro: {
-    spriteId: 'luva_pedreiro',
-    displayName: 'O Recebedor de Luvas',
+  guardiao_grilhoes: {
+    spriteId: 'guardiao_grilhoes',
+    displayName: 'O Guardião dos Grilhões',
     levelRange: 'Nv. 6 - 12',
-    lore: 'Guardião incansável de luvas pretas cruzadas em X sobre o peito manchado de barro e sangue. Nenhuma investida passa sem resposta.',
+    lore: 'Guardião incansável de manoplas de ferro cruzadas em X sobre o peito manchado de barro e sangue. Nenhuma investida passa sem resposta.',
     soulDrop: 1,
     hp: 90, atk: 13, def: 6, magDef: 4, spd: 10, category: 'humanoid', xpBase: 48,
     weakPoint: 'rightArm',
     limbs: {
       head: { name: 'Cabeça', hp: 32, maxHp: 32, hit: 0.46, severed: false },
       torso: { name: 'Torso', hp: 90, maxHp: 90, hit: 0.88, severed: false },
-      rightArm: { name: 'Braço Direito (Luva Preta)', hp: 34, maxHp: 34, hit: 0.75, severed: false },
-      leftArm: { name: 'Braço Esquerdo (Luva Preta)', hp: 34, maxHp: 34, hit: 0.75, severed: false }
+      rightArm: { name: 'Braço Direito (Manopla)', hp: 34, maxHp: 34, hit: 0.75, severed: false },
+      leftArm: { name: 'Braço Esquerdo (Manopla)', hp: 34, maxHp: 34, hit: 0.75, severed: false }
     },
     abilities: [
-      { id: 'defesa_receba', name: 'Defesa Impenetrável ("RECEBA!")', requires: 'rightArm', dmg: 0, reflectBuff: 2, msg: 'cruza as luvas pretas em X gritando "RECEBA!" e prepara contra-ataque!' },
-      { id: 'punho_barro', name: 'Punho de Barro', requires: 'leftArm', dmg: 17, stunTarget: true, msg: 'desfere um Punho de Barro pesado e atordoa o alvo!' }
+      { id: 'defesa_grilhoes', name: 'Defesa Impenetrável ("NÃO PASSARÁS!")', requires: 'rightArm', dmg: 0, reflectBuff: 2, msg: 'cruza as manoplas em X gritando "NÃO PASSARÁS!" e prepara contra-ataque!' },
+      { id: 'punho_barro', name: 'Punho de Ferro e Barro', requires: 'leftArm', dmg: 17, stunTarget: true, msg: 'desfere um Punho de Ferro e Barro pesado e atordoa o alvo!' }
     ],
     dialogues: [
-      { text: 'Gritar "RECEBA! O MELHOR DO MUNDO!"', outcome: 'hesitate', msg: 'Ele cruza os braços emocionado ("Obrigado meu Deus!") e baixa a guarda por um turno!' },
+      { text: 'Gritar "NÃO PASSARÁS! A FORJA É ETERNA!"', outcome: 'hesitate', msg: 'Ele cruza os braços emocionado e baixa a guarda por um turno!' },
       { text: 'Dizer que ele não consegue defender um golpe.', outcome: 'enrage', msg: 'Ele bate as luvas com fúria e entra em estado Enfurecido!' },
       { text: 'Pedir uma bênção antes do duelo.', outcome: 'gift', item: 'bandagem', msg: 'Ele entrega uma Bandagem Limpa antes de retomar a postura.' }
     ],
     loot: ['bandagem', 'carne_seca']
   },
 
-  zoio_sombrio: {
-    spriteId: 'zoio_sombrio',
-    displayName: 'O Olhar Abissal de Boné',
+  olho_vigilante: {
+    spriteId: 'olho_vigilante',
+    displayName: 'O Olho Vigilante',
     levelRange: 'Nv. 11 - 14',
-    lore: 'Criatura caótica de boné azul torto e olhos esbugalhados sem pupilas que submete suas vítimas a desafios mentais insanos.',
+    lore: 'Criatura caótica de capuz torto e olhos esbugalhados sem pupilas que submete suas vítimas a desafios mentais insanos.',
     soulDrop: 1,
     hp: 82, atk: 14, def: 3, magDef: 6, spd: 12, category: 'undead', xpBase: 50,
     weakPoint: 'torso',
@@ -2289,20 +2291,20 @@ const ENEMY_TEMPLATES = {
       leftArm: { name: 'Braço Esquerdo', hp: 30, maxHp: 30, hit: 0.74, severed: false }
     },
     abilities: [
-      { id: 'garai_alek', name: 'Desafio Insano ("GARAI ALEK!")', requires: 'head', dmg: 0, chaoticCoinToss: true, msg: 'arregala os olhos brancos berrando "GARAI ALEK!"' },
+      { id: 'desafio_insano', name: 'Desafio Insano ("OLHA PRA MIM!")', requires: 'head', dmg: 0, chaoticCoinToss: true, msg: 'arregala os olhos brancos berrando "OLHA PRA MIM!"' },
       { id: 'garras_desafio', name: 'Garras do Desafio', requires: 'rightArm', dmg: 16, status: 'bleed', msg: 'avança com as mãos abertas rasgando a carne!' }
     ],
     dialogues: [
-      { text: 'Gritar "GARAI ALEK, ESSA MASMORRA É HARDCORE!"', outcome: 'hesitate', msg: 'Ele arregala ainda mais os olhos rindo descontroladamente e perde o turno!' },
-      { text: 'Dizer que os desafios dele são falsos.', outcome: 'enrage', msg: 'Ele entra em frenesi hardcore e fica Enfurecido!' },
+      { text: 'Gritar "OLHA PRA ELE, ESSA MASMORRA É VIVA!"', outcome: 'hesitate', msg: 'Ele arregala ainda mais os olhos rindo descontroladamente e perde o turno!' },
+      { text: 'Dizer que os desafios dele são falsos.', outcome: 'enrage', msg: 'Ele entra em frenesi insano e fica Enfurecido!' },
       { text: 'Desafiar ele a ficar parado por 5 segundos.', outcome: 'hesitate', msg: 'Ele aceita o desafio e fica imóvel por um turno inteiro!' }
     ],
     loot: ['opio', 'anel_sorte']
   },
 
-  davi_sombrio: {
-    spriteId: 'davi_sombrio',
-    displayName: 'O Sorridente Saltitante',
+  sorriso_cera: {
+    spriteId: 'sorriso_cera',
+    displayName: 'O Sorriso de Cera',
     levelRange: 'Nv. 7 - 13',
     lore: 'Figura imprevisível que levita em saltos frenéticos com os braços abertos, exibindo um sorriso branco imóvel enquanto desconcerta seus oponentes.',
     soulDrop: 1,
@@ -2316,22 +2318,22 @@ const ENEMY_TEMPLATES = {
       legs: { name: 'Pernas', hp: 32, maxHp: 32, hit: 0.78, severed: false }
     },
     abilities: [
-      { id: 'calma_calabreso', name: 'Salto Frenético ("CALMA CALABRESO!")', requires: 'legs', dmg: 0, franticLeap: true, msg: 'salta no ar gritando "CALMA CALABRESO!" e dispara sua evasão e velocidade!' },
+      { id: 'salto_frenetico', name: 'Salto Frenético ("SORRIA!")', requires: 'legs', dmg: 0, franticLeap: true, msg: 'salta no ar gritando "SORRIA!" e dispara sua evasão e velocidade!' },
       { id: 'investida_aerea', name: 'Investida Aérea', requires: 'legs', dmg: 19, armorPierce: 0.75, msg: 'mergulha do alto em uma Investida Aérea perfurando a armadura!' }
     ],
     dialogues: [
-      { text: 'Dizer: "Calma, calabreso! Não precisa brigar!"', outcome: 'hesitate', msg: 'Ele para no ar surpreso com suas palavras e perde o turno!' },
-      { text: 'Chamar ele de desesperado.', outcome: 'enrage', msg: 'O sorriso dele se distorce e ele entra em estado Enfurecido!' },
-      { text: 'Perguntar quem vai vencer o jogo.', outcome: 'gift', item: 'especiarias', msg: 'Ele ri saltitando e joga um pacote de Especiarias Raras para você!' }
+      { text: 'Dizer: "Calma, não precisa brigar!"', outcome: 'hesitate', msg: 'Ele para no ar surpreso com suas palavras e perde o turno!' },
+      { text: 'Chamar ele de farsante.', outcome: 'enrage', msg: 'O sorriso dele se distorce e ele entra em estado Enfurecido!' },
+      { text: 'Perguntar quem vai vencer a partida de ossos.', outcome: 'gift', item: 'especiarias', msg: 'Ele ri saltitando e joga um pacote de Especiarias Raras para você!' }
     ],
     loot: ['vinho_antigo', 'bandagem']
   },
 
-  manoel_gomes: {
-    spriteId: 'manoel_gomes',
-    displayName: 'Manoel Gomes — O Soberano da Caneta Azul',
+  matriarca_carmesim: {
+    spriteId: 'matriarca_carmesim',
+    displayName: 'A Matriarca Carmesim — Soberana do Trono Abissal',
     levelRange: 'Nv. 20 (Chefe Final)',
-    lore: 'O Soberano caído do Trono Abissal. Sentado serenamente em sua camisa azul-royal e relógio dourado, seu lamento melancólico sobre uma caneta perdida dobra a própria realidade.',
+    lore: 'A Soberana caída do Trono Abissal. Sentada serenamente em seu manto carmesim e relicário de ouro, seu lamento melancólico sobre uma pena perdida dobra a própria realidade.',
     soulDrop: 6,
     soulItem: 'alma_caneta_azul',
     hp: 260, atk: 20, def: 7, magDef: 8, spd: 11, category: 'undead', isBoss: true, xpBase: 320,
@@ -2340,33 +2342,33 @@ const ENEMY_TEMPLATES = {
       head: { name: 'Cabeça', hp: 80, maxHp: 80, hit: 0.44, severed: false },
       torso: { name: 'Torso', hp: 105, maxHp: 105, hit: 0.90, severed: false },
       rightArm: { name: 'Braço Direito', hp: 68, maxHp: 68, hit: 0.72, severed: false },
-      leftArm: { name: 'Braço Esquerdo (Relógio Dourado)', hp: 64, maxHp: 64, hit: 0.74, severed: false },
+      leftArm: { name: 'Braço Esquerdo (Relicário de Ouro)', hp: 64, maxHp: 64, hit: 0.74, severed: false },
       legs: { name: 'Pernas', hp: 72, maxHp: 72, hit: 0.76, severed: false }
     },
     abilities: [
-      { id: 'melodia_caneta', name: 'Melodia da Caneta Azul', requires: 'head', dmg: 12, status: 'cursed', partyCursed: true, partyMindDmg: 16, msg: 'entoa o lamento hipnótico da Caneta Azul drenando a mente de todos!' },
-      { id: 'olhar_perdeu_caneta', name: 'Olhar de Quem Perdeu a Caneta', requires: 'head', dmg: 0, markTarget: true, msg: 'fixa um olhar sombrio e marca uma vítima para o juízo no próximo turno!' }
+      { id: 'lamento_carmesim', name: 'Lamento da Matriarca', requires: 'head', dmg: 12, status: 'cursed', partyCursed: true, partyMindDmg: 16, msg: 'entoa o lamento hipnótico da pena perdida drenando a mente de todos!' },
+      { id: 'olhar_matriarca', name: 'Olhar da Matriarca', requires: 'head', dmg: 0, markTarget: true, msg: 'fixa um olhar sombrio e marca uma vítima para o juízo no próximo turno!' }
     ],
     dialogues: [
-      { text: 'Perguntar com respeito onde ele perdeu a Caneta Azul.', outcome: 'hesitate', msg: 'Ele baixa o olhar melancólico lembrando da caneta marcada com sua letra e hesita por 1 turno!' },
-      { text: 'Dizer que a Caneta Azul nunca existiu.', outcome: 'enrage', msg: 'A aura azul explode em fúria absoluta! Manoel Gomes torna-se Enfurecido!' },
-      { text: 'Cantar suavemente: "Caneta azul, azul caneta..."', outcome: 'hesitate', msg: 'Ele acompanha o verso em transe profundo, perdendo o próximo turno!' }
+      { text: 'Perguntar com respeito onde ela perdeu a Pena Carmesim.', outcome: 'hesitate', msg: 'Ela baixa o olhar melancólico lembrando da pena marcada com sua letra e hesita por 1 turno!' },
+      { text: 'Dizer que a Pena Carmesim nunca existiu.', outcome: 'enrage', msg: 'A aura carmesim explode em fúria absoluta! A Matriarca torna-se Enfurecida!' },
+      { text: 'Cantar suavemente uma canção de ninar fúnebre.', outcome: 'hesitate', msg: 'Ela acompanha o verso em transe profundo, perdendo o próximo turno!' }
     ],
     loot: []
   },
 
-  caneta_eterna: {
-    spriteId: 'caneta_eterna',
-    displayName: 'A Caneta Eterna — Escriba do Abismo',
+  cronista_tinta: {
+    spriteId: 'cronista_tinta',
+    displayName: 'O Cronista da Tinta Negra',
     levelRange: 'Nv. 35 (Chefe Supremo)',
-    lore: 'A tinta que escreveu o destino de Manoel Gomes ganhou vontade própria. No fundo das Catacumbas, a Caneta Eterna reescreve quem ousa descer.',
+    lore: 'A tinta que escreveu o destino da Matriarca Carmesim ganhou vontade própria. No fundo das Catacumbas, o Cronista da Tinta Negra reescreve quem ousa descer.',
     soulDrop: 10,
     soulItem: 'alma_caneta_eterna',
     hp: 620, atk: 30, def: 12, magDef: 14, spd: 14, category: 'undead', isBoss: true, xpBase: 900,
     weakPoint: 'head',
     limbs: {
       head: { name: 'Ponta de Tinta (Cabeça)', hp: 170, maxHp: 170, hit: 0.42, severed: false },
-      torso: { name: 'Corpo da Caneta', hp: 230, maxHp: 230, hit: 0.90, severed: false },
+      torso: { name: 'Corpo do Cronista', hp: 230, maxHp: 230, hit: 0.90, severed: false },
       rightArm: { name: 'Tentáculo Direito', hp: 120, maxHp: 120, hit: 0.70, severed: false },
       leftArm: { name: 'Tentáculo Esquerdo', hp: 120, maxHp: 120, hit: 0.70, severed: false },
       legs: { name: 'Poça de Tinta', hp: 130, maxHp: 130, hit: 0.74, severed: false }
@@ -2374,12 +2376,12 @@ const ENEMY_TEMPLATES = {
     abilities: [
       { id: 'tinta_eterna', name: 'Tinta Eterna', requires: 'head', dmg: 20, status: 'cursed', partyCursed: true, partyMindDmg: 22, msg: 'derrama Tinta Eterna que escreve maldições nas mentes de todos!' },
       { id: 'rabisco_mortal', name: 'Rabisco Mortal', requires: 'torso', dmg: 34, status: 'bleed', msg: 'traça um rabisco afiado que rasga a carne!' },
-      { id: 'olhar_eterno', name: 'Olhar de Quem Nunca Termina', requires: 'head', dmg: 0, markTarget: true, msg: 'fixa o olhar e marca uma vítima para a sentença final!' }
+      { id: 'olhar_eterno', name: 'Olhar do Cronista', requires: 'head', dmg: 0, markTarget: true, msg: 'fixa o olhar e marca uma vítima para a sentença final!' }
     ],
     dialogues: [
-      { text: 'Pedir que a Caneta escreva um final feliz.', outcome: 'hesitate', msg: 'A Caneta hesita, confusa com a ideia, e perde 1 turno!' },
-      { text: 'Dizer que a história já acabou.', outcome: 'enrage', msg: 'A tinta ferve! A Caneta Eterna torna-se Enfurecida!' },
-      { text: 'Sussurrar: "Caneta azul, azul caneta..."', outcome: 'hesitate', msg: 'A Caneta estremece em transe e perde o próximo turno!' }
+      { text: 'Pedir que o Cronista escreva um final feliz.', outcome: 'hesitate', msg: 'O Cronista hesita, confuso com a ideia, e perde 1 turno!' },
+      { text: 'Dizer que a história já acabou.', outcome: 'enrage', msg: 'A tinta ferve! O Cronista da Tinta Negra torna-se Enfurecido!' },
+      { text: 'Sussurrar uma canção de ninar fúnebre.', outcome: 'hesitate', msg: 'O Cronista estremece em transe e perde o próximo turno!' }
     ],
     loot: []
   }
@@ -2396,24 +2398,7 @@ const miniCanvas = document.getElementById('hud-minimap-canvas');
 const miniCtx = miniCanvas.getContext('2d');
 miniCtx.imageSmoothingEnabled = false;
 
-const ENEMY_IMAGE_FILES = {
-  fanta_devourer: './sprites/fanta.jpg',
-  primeiro_adm: './sprites/tiozao.jpg',
-  atacante_rubronegro: './sprites/atacante.jpg',
-  buscador_ucranianas: './sprites/engradado.jpg',
-  bora_bill: './sprites/borabill.jpg',
-  skatista_executivo: './sprites/skatista.jpg',
-  menino_balde: './sprites/balde.jpg',
-  colosso_barba_branca: './sprites/colosso.jpg',
-  pescador_abismo: './sprites/pescador.jpg',
-  pequeno_torcedor: './sprites/chefe.jpg',
-  luva_pedreiro: './sprites/luva.jpg',
-  zoio_sombrio: './sprites/zoio.jpg',
-  davi_sombrio: './sprites/davi.jpg',
-  manoel_gomes: './sprites/manoel.jpg',
-  caneta_eterna: './sprites/caneta_eterna.jpg',
-  carcereiro_correntes: './sprites/carcereiro.jpg'
-};
+const ENEMY_IMAGE_FILES = {};
 
 const ENEMY_PROCESSED_SPRITES = {};
 
@@ -3784,8 +3769,8 @@ function interactAhead() {
         p.luckyCoins += 2;
         addLog('O badalo libera duas Moedas da Sorte antigas presas no bronze! (+2 Moedas)', 'gold');
       } else {
-        addLog('O estrondo metálico atrai O Menino do Balde das sombras!', 'blood');
-        const summoned = { type: 'menino_balde', name: 'O Menino do Balde', level: 10, uid: 'bell_en', px: 12 * 24, py: 7 * 24, facingAngle: Math.PI, patrolTimer: 0, alerted: true, alive: true, looted: false };
+        addLog('O estrondo metálico atrai O Menino do Elmo das sombras!', 'blood');
+        const summoned = { type: 'menino_elmo', name: 'O Menino do Elmo', level: 10, uid: 'bell_en', px: 12 * 24, py: 7 * 24, facingAngle: Math.PI, patrolTimer: 0, alerted: true, alive: true, looted: false };
         room.enemyStates.push(summoned);
         startCombat([summoned]);
       }
@@ -4109,8 +4094,8 @@ function completeBedSave(ambushed) {
     let aliveList = (room.enemyStates || []).filter(e => e.alive);
     if (aliveList.length === 0) {
       const ambushEn = {
-        type: 'skatista_executivo',
-        name: 'O Skatista Executivo',
+        type: 'escrivao_maldito',
+        name: 'O Escrivão Maldito',
         level: 6,
         uid: `ambush_${Date.now()}`,
         px: 10 * 24,
@@ -5502,7 +5487,7 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
   let finalDmg = dmg;
   if (limb && limb.armored && !limb.severed) {
     finalDmg = Math.max(3, Math.floor(dmg * 0.55));
-    addLog(`O balde de metal absorve parte do impacto! (${finalDmg} de dano)`, 'system');
+    addLog(`O elmo de ferro absorve parte do impacto! (${finalDmg} de dano)`, 'system');
   }
 
   if (isPhysical && enemy.reflectGuard > 0) {
@@ -5510,7 +5495,7 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
     const reflected = Math.max(5, Math.floor(dmg * 0.45));
     attacker.hp = Math.max(0, attacker.hp - reflected);
     attacker.flashTimer = 8;
-    addLog(`🧤 "RECEBA!" ${enemy.name} bloqueia com as luvas pretas e reflete ${reflected} de dano físico em ${attacker.shortName}!`, 'blood');
+    addLog(`🧤 "NÃO PASSARÁS!" ${enemy.name} bloqueia com as manoplas de ferro e reflete ${reflected} de dano físico em ${attacker.shortName}!`, 'blood');
     spawnFloatingText(`REFLETE -${reflected}`, 110, 155, '#ff6b6b');
   }
 
@@ -5553,15 +5538,15 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
         addLog('Golpe letal na cabeça! O inimigo tomba derrotado!', 'gold');
       } else if (limbKey === 'head' && enemy.isBoss) {
         enemy.hp = Math.max(0, enemy.hp - 75);
-        addLog('A cabeça do Soberano sofre trauma severo! (-75 HP bônus)', 'blood');
-      } else if (limbKey === 'leftArm' && enemy.type === 'manoel_gomes') {
-        addLog('O relógio dourado estilhaça! A Aura Azul Profana de Manoel Gomes foi dissipada!', 'gold');
+        addLog('A cabeça da Matriarca sofre trauma severo! (-75 HP bônus)', 'blood');
+      } else if (limbKey === 'leftArm' && enemy.type === 'matriarca_carmesim') {
+        addLog('O relicário de ouro estilhaça! A Aura Carmesim Profana da Matriarca foi dissipada!', 'gold');
       } else if (limbKey === 'bucketHead') {
-        addLog('O balde metálico voa longe, expondo a cabeça do garoto!', 'gold');
+        addLog('O elmo de ferro voa longe, expondo a cabeça do garoto!', 'gold');
       } else if (limbKey === 'crate') {
-        addLog('O engradado estilhaça espalhando vidro e cerveja pelo chão!', 'gold');
+        addLog('O ossuário portátil estilhaça espalhando ossos e vidro pelo chão!', 'gold');
       } else if (limbKey === 'giantFish') {
-        addLog('O Peixe Gigante cai estrebuchando! O Pescador está desarmado!', 'gold');
+        addLog('O Peixe Gigante cai estrebuchando! O Pescador Afogado está desarmado!', 'gold');
       } else if (limbKey === 'legs') {
         enemy.spdBuff = 0;
         enemy.spdBuffTurns = 0;
@@ -5589,11 +5574,11 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
 }
 
 const UNIQUE_DROPS = {
-  manoel_gomes: ['caneta_azul_profana', 'manto_azul_royal'],
-  pequeno_torcedor: ['camisa_rubro_negra'],
-  colosso_barba_branca: ['bracadeiras_proletario'],
-  pescador_abismo: ['robalo_petrificado'],
-  caneta_eterna: ['pena_eterna', 'veste_tinta_eterna']
+  matriarca_carmesim: ['caneta_azul_profana', 'manto_azul_royal'],
+  carrasco_ferro: ['camisa_rubro_negra'],
+  colosso_carniceiro: ['bracadeiras_proletario'],
+  pescador_afogado: ['robalo_petrificado'],
+  cronista_tinta: ['pena_eterna', 'veste_tinta_eterna']
 };
 
 function handleSingleEnemyDown(enemy) {
@@ -5750,7 +5735,7 @@ function enemyTurn(enemy, enemyIdx) {
     if (enemy.cursed === 0 && enemy._baseAtk) enemy.atk = enemy._baseAtk;
   }
 
-  if ((enemy.type === 'manoel_gomes' || enemy.type === 'caneta_eterna') && enemy.turnCounter % 3 === 0 && enemy.limbs.leftArm && !enemy.limbs.leftArm.severed) {
+  if ((enemy.type === 'matriarca_carmesim' || enemy.type === 'cronista_tinta') && enemy.turnCounter % 3 === 0 && enemy.limbs.leftArm && !enemy.limbs.leftArm.severed) {
     const regen = 32;
     enemy.hp = Math.min(enemy.maxHp, enemy.hp + regen);
     addLog(`🔵 Aura Profana regenera +${regen} HP de ${enemy.name}!`, 'mind');
@@ -5801,7 +5786,7 @@ function enemyTurn(enemy, enemyIdx) {
     enemy.markedTargetIdx = -1;
 
     triggerCoinToss(
-      `🔵 OLHAR DE QUEM PERDEU A CANETA! ${enemy.name} libera um golpe fatal contra ${markedMember.shortName}! Escolha Cara ou Coroa para evitar mutilação permanente!`,
+      `🩸 OLHAR DA MATRIARCA CARMESIM! ${enemy.name} libera um golpe fatal contra ${markedMember.shortName}! Escolha Cara ou Coroa para evitar mutilação permanente!`,
       (success) => {
         if (success) {
           addLog(`SUCESSO! ${markedMember.shortName} resiste à sentença por um triz!`, 'gold');
@@ -5866,7 +5851,7 @@ function enemyTurn(enemy, enemyIdx) {
 
     if (ab.chaoticCoinToss) {
       triggerCoinToss(
-        `👁 DESAFIO INSANO ("GARAI ALEK!")! ${enemy.name} força um teste mental em ${targetMember.shortName}! Escolha Cara ou Coroa!`,
+        `👁 DESAFIO INSANO ("OLHA PRA MIM!")! ${enemy.name} força um teste mental em ${targetMember.shortName}! Escolha Cara ou Coroa!`,
         (success) => {
           if (success) {
             addLog(`SUCESSO! ${targetMember.shortName} supera o desafio insano!`, 'gold');
@@ -5883,7 +5868,7 @@ function enemyTurn(enemy, enemyIdx) {
 
     if (ab.reflectBuff) {
       enemy.reflectGuard = ab.reflectBuff;
-      spawnFloatingText('RECEBA! (REFLETE)', 330, 140, '#f2d184');
+      spawnFloatingText('NÃO PASSARÁS! (REFLETE)', 330, 140, '#f2d184');
       finishEnemyTurnAndAdvance();
       return;
     }
@@ -5933,7 +5918,7 @@ function enemyTurn(enemy, enemyIdx) {
     }
 
     const hits = ab.multiHit || 1;
-    const animType = (ab.id === 'gole_acido' || ab.id === 'grito_bill' || ab.id === 'sorriso_perturbador' || ab.id === 'melodia_caneta' || ab.id === 'tinta_eterna') ? 'magic' : 'slash';
+    const animType = (ab.id === 'gole_acido' || ab.id === 'grito_lacerante' || ab.id === 'sorriso_perturbador' || ab.id === 'lamento_carmesim' || ab.id === 'tinta_eterna') ? 'magic' : 'slash';
     triggerAttackAnimation('enemy', enemyIdx, null, targetIdx, animType, '#ff5938', () => {
       for (let h = 0; h < hits; h++) {
         const curTargetIdx = h === 0 ? targetIdx : aliveIndices[Math.floor(Math.random() * aliveIndices.length)];
@@ -6083,7 +6068,7 @@ function inflictMemberStatus(member, enemy, status) {
     }
   } else if (status === 'fracture') {
     if (member.accessory === 'bracadeiras_proletario' || member.accessory2 === 'bracadeiras_proletario') {
-      addLog(`💪 Braçadeiras do Proletário: ${member.shortName} é imune a Fracture!`, 'gold');
+      addLog(`💪 Braçadeiras do Carniceiro: ${member.shortName} é imune a Fracture!`, 'gold');
       return;
     }
     member.statuses.fracture = 1;
@@ -6839,21 +6824,21 @@ function openBestiaryModal() {
 
 function drawEnemyPortraitFallback(targetCtx, spriteId, cx, cy) {
   const colMap = {
-    fanta_devourer: ['#f0ece1', '#ff9d2e'],
-    primeiro_adm: ['#e36e2b', '#141418'],
-    atacante_rubronegro: ['#b82525', '#f5eccb'],
-    buscador_ucranianas: ['#3b3734', '#9aa1a8'],
-    bora_bill: ['#dedbd2', '#24479e'],
-    skatista_executivo: ['#e3dfd7', '#f5c842'],
-    menino_balde: ['#82684f', '#c7cdd4'],
-    colosso_barba_branca: ['#b09276', '#f5f3ed'],
-    pescador_abismo: ['#ad8f72', '#b5cddb'],
-    pequeno_torcedor: ['#c72626', '#f7ecc6'],
-    luva_pedreiro: ['#dedad0', '#1a1b20'],
-    zoio_sombrio: ['#858a94', '#3a72d4'],
-    davi_sombrio: ['#9a9fa8', '#242329'],
-    manoel_gomes: ['#2956b8', '#ffd24d'],
-    caneta_eterna: ['#2a3aa8', '#c8962e']
+    amalgama_carne: ['#f0ece1', '#ff9d2e'],
+    sentinela_esfolado: ['#e36e2b', '#141418'],
+    penitente_acorrentado: ['#b82525', '#f5eccb'],
+    carregador_ossuario: ['#3b3734', '#9aa1a8'],
+    profeta_lacerado: ['#dedbd2', '#24479e'],
+    escrivao_maldito: ['#e3dfd7', '#f5c842'],
+    menino_elmo: ['#82684f', '#c7cdd4'],
+    colosso_carniceiro: ['#b09276', '#f5f3ed'],
+    pescador_afogado: ['#ad8f72', '#b5cddb'],
+    carrasco_ferro: ['#c72626', '#f7ecc6'],
+    guardiao_grilhoes: ['#dedad0', '#1a1b20'],
+    olho_vigilante: ['#858a94', '#3a72d4'],
+    sorriso_cera: ['#9a9fa8', '#242329'],
+    matriarca_carmesim: ['#2956b8', '#ffd24d'],
+    cronista_tinta: ['#2a3aa8', '#c8962e']
   };
   const [c1, c2] = colMap[spriteId] || ['#6e6378', '#cfc5b8'];
   drawCelBlock(targetCtx, cx - 14, cy - 4, 28, 30, c1, c1, '#141117', '#08070a');
@@ -7361,22 +7346,22 @@ function drawTopDownEnemy(x, y, enemyType, frame) {
   drawCelBlock(ctx, x + 6, y + 14 + stride, 5, 7, '#2c2933', '#1b1821', '#0f0d12', '#08070a');
   drawCelBlock(ctx, x + 13, y + 14 - stride, 5, 7, '#2c2933', '#1b1821', '#0f0d12', '#08070a');
 
-  if (enemyType === 'fanta_devourer') {
+  if (enemyType === 'amalgama_carne') {
     drawCelBlock(ctx, x + 3, y + 7 + bob, 18, 11, '#f0ece1', '#c7c2b6', '#7d7970', '#08070a');
     drawCelBlock(ctx, x + 7, y + bob, 10, 8, '#7a5841', '#543b2a', '#302116', '#08070a');
     ctx.fillStyle = '#ff9d2e';
     ctx.fillRect(x + 2, y + 6 + bob, 3, 6);
-  } else if (enemyType === 'primeiro_adm') {
+  } else if (enemyType === 'sentinela_esfolado') {
     drawCelBlock(ctx, x + 5, y + 7 + bob, 14, 10, '#e36e2b', '#b04e17', '#632909', '#08070a');
     drawCelBlock(ctx, x + 7, y + bob, 10, 8, '#b59a7e', '#856e57', '#4d3f31', '#08070a');
     ctx.fillStyle = '#0d0c10';
     ctx.fillRect(x + 8, y + 3 + bob, 8, 2);
-  } else if (enemyType === 'atacante_rubronegro') {
+  } else if (enemyType === 'penitente_acorrentado') {
     drawCelBlock(ctx, x + 5, y + 7 + bob, 14, 10, '#b82525', '#7d1515', '#17141a', '#08070a');
     drawCelBlock(ctx, x + 7, y + bob, 10, 8, '#967b60', '#6b5642', '#3d3024', '#08070a');
     ctx.fillStyle = '#f5eccb';
     ctx.fillRect(x + 7, y - 2 + bob, 10, 3);
-  } else if (enemyType === 'manoel_gomes' || enemyType === 'caneta_eterna') {
+  } else if (enemyType === 'matriarca_carmesim' || enemyType === 'cronista_tinta') {
     drawCelBlock(ctx, x + 4, y + 8 + bob, 16, 10, '#2956b8', '#1b3b82', '#0e204a', '#08070a');
     drawCelBlock(ctx, x + 7, y + 1 + bob, 10, 8, '#ad8f72', '#826952', '#4d3d2e', '#08070a');
     ctx.fillStyle = '#e0b048';
@@ -7965,8 +7950,8 @@ function v3SetFloor(f, seed) {
       r.name = `${r.id}. Catacumba Profunda`;
       Object.keys(r.exits).forEach(k => { r.exits[k] = r.exits[k] + 30; });
       if (r.id === 50) {
-        r.name = '50. O Abismo da Caneta Eterna';
-        r.enemies = [{ type: 'caneta_eterna', name: 'A Caneta Eterna', level: 35, x: 14, y: 7 }];
+        r.name = '50. O Abismo da Tinta Negra';
+        r.enemies = [{ type: 'cronista_tinta', name: 'O Cronista da Tinta Negra', level: 35, x: 14, y: 7 }];
       } else {
         (r.enemies || []).forEach(e => { e.level = Math.min(28, (e.level || 5) + 14); e.elite = true; });
       }
@@ -8380,7 +8365,7 @@ function drawCombatScene(t) {
 
 /* ============================================================================
    V6 — FUNDOS ORGÂNICOS (CASTELO / SANGUE), PORTAS FÍSICAS, INTERAGÍVEIS
-   REDESENHADOS E ESCADA AO LADO DO CORPO DE MANOEL GOMES
+   REDESENHADOS E ESCADA AO LADO DO CORPO DA MATRIARCA
    ============================================================================ */
 (function () {
 const T = 24, CW = 480, CH = 360;
@@ -8672,7 +8657,7 @@ const objSprite = {
 /* ---------- lista de objetos interativos da sala ---------- */
 function stairsPos(room) {
   if (room.stairsPos) return room.stairsPos;
-  const m = (room.enemyStates || []).find(e => e.type === 'manoel_gomes');
+  const m = (room.enemyStates || []).find(e => e.type === 'matriarca_carmesim');
   return m ? placeStairs(room, m) : { x: 420, y: 180 };
 }
 function okSpot(room, x, y) {
@@ -8684,7 +8669,7 @@ function okSpot(room, x, y) {
   return !(room.chests || []).some(c => Math.hypot(c.x * T + 12 - x, c.y * T + 12 - y) < 34);
 }
 function placeStairs(room, m) {
-  m = m || (room.enemyStates || []).find(e => e.type === 'manoel_gomes');
+  m = m || (room.enemyStates || []).find(e => e.type === 'matriarca_carmesim');
   const cx = m ? m.px : 348, cy = m ? m.py : 180;
   for (const [ox, oy] of [[62, 0], [-62, 0], [0, -56], [0, 56], [58, -44], [-58, -44], [58, 44], [-58, 44], [92, 0], [-92, 0]]) if (okSpot(room, cx + ox, cy + oy)) return { x: cx + ox, y: cy + oy };
   return { x: Math.max(60, Math.min(420, cx + 62)), y: Math.max(70, Math.min(300, cy)) };
@@ -8705,7 +8690,7 @@ function objs(room) {
     else if (pr.type === 'well') A({ k: 'well', x: cx, y: cy + 20, ix: cx, iy: cy + 6, d: 46, lab: 'Poço', col: FL() === 1 ? '100,170,210' : '230,60,60', gl: 46 });
     else if (pr.type === 'dead_tree') A({ k: 'tree', x: cx, y: pr.y * T + 24, ix: -999, iy: -999, d: 0, lab: '', col: '0,0,0', gl: 0 });
   });
-  (room.enemyStates || []).forEach(e => { if (!e.alive && e.type === 'manoel_gomes') A({ k: 'manoel', x: e.px, y: e.py + 14, ix: e.px, iy: e.py, d: 36, lab: e.looted ? '' : 'Saquear', col: '90,130,255', gl: 36 }); });
+  (room.enemyStates || []).forEach(e => { if (!e.alive && e.type === 'matriarca_carmesim') A({ k: 'manoel', x: e.px, y: e.py + 14, ix: e.px, iy: e.py, d: 36, lab: e.looted ? '' : 'Saquear', col: '90,130,255', gl: 36 }); });
   if (room.stairsOpen) { const s = stairsPos(room); A({ k: 'stairs', x: s.x, y: s.y + 26, ix: s.x, iy: s.y, d: 56, lab: room.secretCell ? 'Avançar' : 'Descer', col: '255,215,110', gl: 100, stairs: 1 }); }
   return L.sort((a, b) => a.y - b.y);
 }
@@ -8777,7 +8762,7 @@ function drawScene(t) {
   if (room.traps) room.traps.forEach(tr => { const tx = tr.x * T + 4, ty = tr.y * T + 4; if (tr.triggered) { drawCelBlock(ctx, tx, ty, 16, 16, '#8a2222', '#521111', '#290707', '#0d0303'); ctx.fillStyle = '#cfd6de'; [[3, 3], [10, 3], [3, 10], [10, 10]].forEach(([a, b]) => ctx.fillRect(tx + a, ty + b, 3, 3)); } else drawCelBlock(ctx, tx + 2, ty + 2, 12, 12, '#342f3d', '#24202b', '#16131a', '#0c0a10'); });
   drawDoors(room, p);
   const L = objs(room);
-  (room.enemyStates || []).forEach(es => { if (!es.alive && es.type !== 'manoel_gomes') { const ex = es.px - 12, ey = es.py - 12; blob(ctx, es.px, es.py + 6, 15, 'rgba(90,10,14,.85)', RN(es.px | 0)); drawCelBlock(ctx, ex + 5, ey + 11, 12, 6, '#9e9084', '#6e635a', '#453d37', '#14110f'); } });
+  (room.enemyStates || []).forEach(es => { if (!es.alive && es.type !== 'matriarca_carmesim') { const ex = es.px - 12, ey = es.py - 12; blob(ctx, es.px, es.py + 6, 15, 'rgba(90,10,14,.85)', RN(es.px | 0)); drawCelBlock(ctx, ex + 5, ey + 11, 12, 6, '#9e9084', '#6e635a', '#453d37', '#14110f'); } });
   L.forEach(o => { if (!o.fire && !o.stairs && o.k !== 'tree') drawObj(o, t, room); });
   L.forEach(o => { if (o.k === 'tree') drawObj(o, t, room); });
   L.forEach(o => { if (o.fire || o.stairs) drawObj(o, t, room); });
@@ -8871,7 +8856,7 @@ window.checkFootWorldCollision = function (room, cx, cy, ip) {
    V7 — GRAFO DO ANDAR 2, TECLAS DE ATALHO, INSPEÇÃO DE BOSS E SEQUESTRO
    ============================================================================ */
 (function () {
-const T = 24, KT = 'carcereiro_correntes';
+const T = 24, KT = 'coletor_carne';
 const V7 = { kid: null, banner: null, modal: null, insIdx: null, lt: 0 };
 window.V7 = V7;
 const $ = id => document.getElementById(id);
@@ -8968,7 +8953,7 @@ window.renderCombatControls = function () { const r = _rcc.apply(this, arguments
 
 /* ---------- 2. inimigo sequestrador + sala secreta ---------- */
 ENEMY_TEMPLATES[KT] = {
-  spriteId: KT, displayName: 'O Carcereiro Sem Rosto', levelRange: 'Nv. 10 - 24 (Sequestrador)',
+  spriteId: KT, displayName: 'O Coletor de Carne', levelRange: 'Nv. 10 - 24 (Sequestrador)',
   lore: 'Um guardião encapuzado de correntes vivas que arrasta viajantes desavisados para uma cela esquecida sob o castelo. Ninguém jamais viu o que há sob o capuz.',
   soulDrop: 3, hp: 190, atk: 18, def: 7, magDef: 5, spd: 9, category: 'humanoid', isMiniBoss: true, xpBase: 230, weakPoint: 'head',
   limbs: {
@@ -8983,8 +8968,8 @@ ENEMY_TEMPLATES[KT] = {
     { id: 'grilhao_pesado', name: 'Grilhão Pesado', requires: 'leftArm', dmg: 23, status: 'bleed', msg: 'desce o cadeado de ferro como uma marreta!' }
   ],
   dialogues: [
-    { text: 'Perguntar quem está sob o capuz.', outcome: 'hesitate', msg: 'O Carcereiro congela, as correntes param de tilintar... ele perde o turno!' },
-    { text: 'Zombar de suas correntes enferrujadas.', outcome: 'enrage', msg: 'As correntes rangem em fúria. O Carcereiro está Enfurecido!' },
+    { text: 'Perguntar quem está sob o capuz.', outcome: 'hesitate', msg: 'O Coletor congela, as correntes param de tilintar... ele perde o turno!' },
+    { text: 'Zombar de suas correntes enferrujadas.', outcome: 'enrage', msg: 'As correntes rangem em fúria. O Coletor está Enfurecido!' },
     { text: 'Oferecer-se para ocupar a cela voluntariamente.', outcome: 'hesitate', msg: 'Ele inclina o capuz, confuso, e hesita por um turno.' }
   ],
   loot: []
@@ -8992,8 +8977,8 @@ ENEMY_TEMPLATES[KT] = {
 const POOL = ['lamina_fome', 'foice_deus_antigo', 'caneta_azul_profana', 'robalo_petrificado', 'pena_eterna', 'grimorio_carne', 'manto_azul_royal', 'camisa_rubro_negra', 'veste_tinta_eterna', 'bracadeiras_proletario', 'manto_ocultista_supremo', 'espada_claymore', 'lanca_abissal', 'martelo_juizo', 'machado_execucao', 'armadura_placas', 'olho_astral', 'amuleto_maldicoes', 'calice_ritual', 'anel_sorte'];
 function makeCell(returnId, px, py) {
   const id = 899 + gameState.floor, lvl = 10 + (gameState.floor-1)*14;
-  const room = { id, name: '⛓ Cela Secreta do Carcereiro', gx: -9, gy: -9, floor: 'normal', exits: {}, enemies: [], chests: [], props: [], bed: false, visited: true, hiddenFromMap: true, secretCell: true, secretOpened: false, secretWestOpened: false, secretSouthOpened: false, bellRung: false, clockSolved: false, traps: [], returnId, returnPx: px, returnPy: py,
-    enemyStates: [{ type: KT, name: 'O Carcereiro Sem Rosto', level: lvl, elite: true, x: 14, y: 7, uid: id + '_en_0', alive: true, looted: false, px: 14 * T + 12, py: 7 * T + 12, facingAngle: Math.PI, patrolTimer: 0, alerted: true }] };
+  const room = { id, name: '⛓ Cela Secreta do Coletor', gx: -9, gy: -9, floor: 'normal', exits: {}, enemies: [], chests: [], props: [], bed: false, visited: true, hiddenFromMap: true, secretCell: true, secretOpened: false, secretWestOpened: false, secretSouthOpened: false, bellRung: false, clockSolved: false, traps: [], returnId, returnPx: px, returnPy: py,
+    enemyStates: [{ type: KT, name: 'O Coletor de Carne', level: lvl, elite: true, x: 14, y: 7, uid: id + '_en_0', alive: true, looted: false, px: 14 * T + 12, py: 7 * T + 12, facingAngle: Math.PI, patrolTimer: 0, alerted: true }] };
   gameState.rooms = gameState.rooms.filter(r => r.id !== id); gameState.rooms.push(room); return room;
 }
 function kidnap(rid, px, py) { gameState.sequestroUsadoNoAndar = true; V7.kid = { t: 0, phase: 0, rid, px, py, sx: px < 240 ? px + 170 : px - 170, sy: py < 180 ? py + 110 : py - 110 }; addLog('⛓ Correntes arrastam nas trevas... algo se aproxima por trás de vocês!', 'blood'); playSfx('heartbeat'); }
@@ -9009,8 +8994,8 @@ window.v7Freeze = function (dt) {
     k.phase = 1; const cell = makeCell(k.rid, k.px, k.py); V7.kid = null;
     enterRoom(cell.id, 4 * T + 12, 7 * T + 12); if (window.v6Fade) window.v6Fade(.9); gameState.screenShake = 16; playSfx('heartbeat');
     V7.banner = { t: 0, text: '⛓ VOCÊ FOI SEQUESTRADO ⛓' };
-    addLog('⛓ VOCÊ FOI SEQUESTRADO! O Carcereiro Sem Rosto o arrastou para uma CELA SECRETA. Derrote-o para escapar!', 'blood');
-    openBottomDialogue('⛓ SEQUESTRADO!', '<p>As correntes o puxam para a escuridão. Você acorda numa <b>cela secreta</b>, e o <b>Carcereiro Sem Rosto</b> o encara.</p><p style="color:#ff9a9a">Derrote-o para destrancar a porta de saída.</p>');
+    addLog('⛓ VOCÊ FOI SEQUESTRADO! O Coletor de Carne o arrastou para uma CELA SECRETA. Derrote-o para escapar!', 'blood');
+    openBottomDialogue('⛓ SEQUESTRADO!', '<p>As correntes o puxam para a escuridão. Você acorda numa <b>cela secreta</b>, e o <b>Coletor de Carne</b> o encara.</p><p style="color:#ff9a9a">Derrote-o para destrancar a porta de saída.</p>');
     setTimeout(() => { const r = getCurrentRoom(); if (gameState.mode === 'EXPLORACAO_TOP_DOWN' && r && r.secretCell && r.enemyStates[0].alive) startCombat([r.enemyStates[0]], true); }, 2600);
   }
   return true;
@@ -9019,12 +9004,12 @@ function secretWin(room, es) {
   room.rewarded = true; const p = gameState.player, n = 1 + (Math.random() * 3 | 0);
   const pool = POOL.filter(id => ITEMS_DB[id] && !p.inventory.includes(id)).sort(() => Math.random() - .5), got = [];
   while (got.length < n && pool.length) got.push(pool.shift());
-  got.forEach(id => { p.inventory.push(id); const u = ITEMS_DB[id].unique; addLog('🎁 Recompensa do Carcereiro: +1 ' + ITEMS_DB[id].name + ' (' + (u ? '★ Relíquia Lendária' : '◆ Épico') + ')', 'gold'); });
-  if (!got.length) addLog('O Carcereiro não guardava mais nada que você já não possua.', 'system');
+  got.forEach(id => { p.inventory.push(id); const u = ITEMS_DB[id].unique; addLog('🎁 Recompensa do Coletor: +1 ' + ITEMS_DB[id].name + ' (' + (u ? '★ Relíquia Lendária' : '◆ Épico') + ')', 'gold'); });
+  if (!got.length) addLog('O Coletor não guardava mais nada que você já não possua.', 'system');
   room.exits.S = room.returnId; room.tileGrid = buildRoomTiles(room);
   room.stairsOpen = true; room.stairsPos = window.v6PlaceStairs(room, es); room.stairsT0 = gameState.animTime; gameState.screenShake = 12; playSfx('heartbeat');
   addLog('🔓 A porta de retorno foi aberta. A escada secreta leva à câmara do guardião deste andar.', 'gold');
-  openBottomDialogue('🎁 Tesouros do Carcereiro', got.length ? got.map(id => '<div>' + (ITEMS_DB[id].unique ? '★' : '◆') + ' <b>' + ITEMS_DB[id].name + '</b> <span style="color:#b5aa9d">— ' + (ITEMS_DB[id].desc || '') + '</span></div>').join('') + '<p style="color:#8fd98f">Porta de retorno aberta ao sul · escada de avanço ao lado do corpo.</p>' : '<p>Nada novo nos bolsos do carcereiro.</p>');
+  openBottomDialogue('🎁 Tesouros do Coletor', got.length ? got.map(id => '<div>' + (ITEMS_DB[id].unique ? '★' : '◆') + ' <b>' + ITEMS_DB[id].name + '</b> <span style="color:#b5aa9d">— ' + (ITEMS_DB[id].desc || '') + '</span></div>').join('') + '<p style="color:#8fd98f">Porta de retorno aberta ao sul · escada de avanço ao lado do corpo.</p>' : '<p>Nada novo nos bolsos do carcereiro.</p>');
   updateHUD();
 }
 const _ex = window.exitCombatToExploration;
@@ -9042,7 +9027,7 @@ window.v7Return = function () {
 const _vd = window.v3Descend; window.v3Descend = function () { const b = gameState.floor; const r = _vd.apply(this, arguments); if (gameState.floor !== b) { gameState.sequestroUsadoNoAndar = false; V7.kid = null; } return r; };
 const _snd = window.startNewDungeon; window.startNewDungeon = function () { const r = _snd.apply(this, arguments); gameState.sequestroUsadoNoAndar = false; V7.kid = null; V7.banner = null; return r; };
 
-/* ---------- arte: carcereiro (exploração e combate) e cela ---------- */
+/* ---------- arte: coletor (exploração e combate) e cela ---------- */
 function chain(g, x0, y0, x1, y1, sag, n) { g.strokeStyle = '#6a6e78'; g.lineWidth = 1.6; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag; g.beginPath(); g.ellipse(x, y, 2.6, 1.6, (i % 2 ? 1.2 : .2), 0, 7); g.stroke(); } }
 function drawKid(g, cx, base, S, t, frame) {
   g.save(); g.translate(cx, base); g.scale(S, S); const sw = Math.sin(t * 2.2) * 2;
@@ -9404,32 +9389,32 @@ const V10_FLOORS = [null,
   {name:'Coração do Abismo',start:97,boss:114,cap:75}];
 const V10_ENEMIES = [
  ['gargula_ruina','Gárgula Quebrada',1,'gargoyle','#777b87','#d3bd84'],
- ['corvo_cinzento','Corvo da Ruína',1,'bird','#4b5068','#9bb8c8'],
- ['cao_ruina','Cão das Ruínas',1,'quadruped','#75604b','#d9bd8d'],
+ ['corvo_cinzento','Corvo Carniceiro',1,'bird','#4b5068','#9bb8c8'],
+ ['cao_ruina','Cão de Caça Cadavérico',1,'quadruped','#75604b','#d9bd8d'],
  ['cavaleiro_oco','Cavaleiro Oco',1,'knight','#77838d','#e3ca88'],
- ['rato_mutante','Rato dos Esgotos',2,'quadruped','#85505a','#de8998'],
- ['besouro_carmesim','Besouro Carmesim',2,'beetle','#812e43','#d29a58'],
+ ['rato_mutante','Rato de Ossário',2,'quadruped','#85505a','#de8998'],
+ ['besouro_carmesim','Besouro Necrófago',2,'beetle','#812e43','#d29a58'],
  ['louva_deus','Louva-a-Deus Ossudo',2,'mantis','#8f8874','#e7d7b0'],
  ['sacerdote_larval','Sacerdote Larval',2,'mage','#763b64','#de83bd'],
  ['aranha_catacumba','Aranha das Catacumbas',3,'spider','#477d72','#b2e6c6'],
- ['centopeia_cripta','Centopeia da Cripta',3,'centipede','#65744d','#b0c38e'],
+ ['centopeia_cripta','Centopeia de Cinzas',3,'centipede','#65744d','#b0c38e'],
  ['serpente_cripta','Serpente das Criptas',3,'serpent','#416958','#85d1b1'],
  ['espectro_submerso','Espectro das Profundezas',3,'mage','#476777','#a4e1e1'],
  ['escorpiao_ferro','Escorpião de Ferro',4,'scorpion','#7c7470','#f2ad5b'],
  ['forjador_cego','Forjador Cego',4,'knight','#68564a','#f1b35f'],
- ['javali_abissal','Javali de Ferro',4,'quadruped','#615d6a','#d6ad7b'],
+ ['javali_abissal','Javali Abissal',4,'quadruped','#615d6a','#d6ad7b'],
  ['sentinela_brasas','Sentinela das Brasas',4,'golem','#965633','#ffce76'],
- ['viuva_abissal','Viúva Abissal',5,'spider','#57416e','#b89de8'],
- ['guardiao_bracos','Guardião dos Quatro Braços',5,'multi','#58536c','#d9b986'],
- ['arauto_abismo','Arauto do Abismo',5,'mage','#493b72','#dfcb8d'],
+ ['viuva_abissal','Viúva Lacrimejante',5,'spider','#57416e','#b89de8'],
+ ['guardiao_bracos','Algoz das Mil Mãos',5,'multi','#58536c','#d9b986'],
+ ['arauto_abismo','Pregador do Abismo',5,'mage','#493b72','#dfcb8d'],
  ['sentinela_vazio','Sentinela do Vazio',5,'golem','#444155','#a29bef'],
- ['colosso_ossos','Colosso das Criptas',3,'golem','#aaa38a','#89d7cb',true],
- ['mestre_forja','Mestre da Forja Profana',4,'multi','#795345','#ffc06d',true],
- ['oraculo_abismo','Oráculo do Coração Abissal',5,'oracle','#63517d','#e4cc8d',true]
+ ['colosso_ossos','O Arquivista dos Ossos',3,'golem','#aaa38a','#89d7cb',true],
+ ['mestre_forja','O Mestre da Forja Profana',4,'multi','#795345','#ffc06d',true],
+ ['oraculo_abismo','O Arauto do Abismo Sem Nome',5,'oracle','#63517d','#e4cc8d',true]
 ];
 const V10_ART = Object.fromEntries(V10_ENEMIES.map(x=>[x[0],{floor:x[2],shape:x[3],base:x[4],accent:x[5],boss:!!x[6]}]));
 Object.assign(V10_ART,{
- fanta_devourer:{shape:'golem',base:'#b08a58',accent:'#e5ab5e'},primeiro_adm:{shape:'knight',base:'#a35e40',accent:'#efb284'},menino_balde:{shape:'knight',base:'#647481',accent:'#c2c8ce'},buscador_ucranianas:{shape:'knight',base:'#83724b',accent:'#e9c884'},bora_bill:{shape:'mage',base:'#80674b',accent:'#dac58c'},skatista_executivo:{shape:'knight',base:'#474b59',accent:'#a8b8c8'},luva_pedreiro:{shape:'golem',base:'#765744',accent:'#d2ac74'},atacante_rubronegro:{shape:'knight',base:'#8a3944',accent:'#e9ad9d'},colosso_barba_branca:{shape:'golem',base:'#9a958a',accent:'#e5d8b5'},zoio_sombrio:{shape:'mage',base:'#3f5365',accent:'#abcfe3'},pescador_abismo:{shape:'knight',base:'#52716e',accent:'#c2d2cb'},davi_sombrio:{shape:'knight',base:'#67647e',accent:'#d0c4e3'},pequeno_torcedor:{shape:'knight',base:'#9a3c49',accent:'#f5bcaa'},manoel_gomes:{shape:'mage',base:'#2c4b9e',accent:'#ddbd6d'},caneta_eterna:{shape:'oracle',base:'#3c56a3',accent:'#b6c8fd'}
+ amalgama_carne:{shape:'golem',base:'#b08a58',accent:'#e5ab5e'},sentinela_esfolado:{shape:'knight',base:'#a35e40',accent:'#efb284'},menino_elmo:{shape:'knight',base:'#647481',accent:'#c2c8ce'},carregador_ossuario:{shape:'knight',base:'#83724b',accent:'#e9c884'},profeta_lacerado:{shape:'mage',base:'#80674b',accent:'#dac58c'},escrivao_maldito:{shape:'knight',base:'#474b59',accent:'#a8b8c8'},guardiao_grilhoes:{shape:'golem',base:'#765744',accent:'#d2ac74'},penitente_acorrentado:{shape:'knight',base:'#8a3944',accent:'#e9ad9d'},colosso_carniceiro:{shape:'golem',base:'#9a958a',accent:'#e5d8b5'},olho_vigilante:{shape:'mage',base:'#3f5365',accent:'#abcfe3'},pescador_afogado:{shape:'knight',base:'#52716e',accent:'#c2d2cb'},sorriso_cera:{shape:'knight',base:'#67647e',accent:'#d0c4e3'},carrasco_ferro:{shape:'knight',base:'#9a3c49',accent:'#f5bcaa'},matriarca_carmesim:{shape:'mage',base:'#2c4b9e',accent:'#ddbd6d'},cronista_tinta:{shape:'oracle',base:'#3c56a3',accent:'#b6c8fd'}
 });
 const V10_SHAPES={
  knight:['head','torso','rightArm','leftArm','legs','weapon'],mage:['head','torso','rightArm','leftArm','legs','orb'],golem:['head','torso','rightArm','leftArm','legs','core'],multi:['head','torso','rightArm','leftArm','rightArm2','leftArm2','legs','core'],oracle:['head','torso','rightArm','leftArm','wings','orb','core'],gargoyle:['head','torso','rightArm','leftArm','legs','wings'],bird:['head','torso','wingL','wingR','legs','tail'],quadruped:['head','torso','frontL','frontR','rearL','rearR','tail'],spider:['head','torso','pataL1','pataR1','pataL2','pataR2','pataL3','pataR3','pataL4','pataR4','fangs'],beetle:['head','torso','pataL1','pataR1','pataL2','pataR2','pataL3','pataR3','shell'],mantis:['head','torso','rightArm','leftArm','pataL1','pataR1','pataL2','pataR2','wings'],centipede:['head','torso','segment1','segment2','segment3','pataL1','pataR1','pataL2','pataR2','fangs'],serpent:['head','torso','segment1','segment2','tail','fangs'],scorpion:['head','torso','rightArm','leftArm','pataL1','pataR1','pataL2','pataR2','tail','stinger']};
@@ -9569,14 +9554,14 @@ const ST_RAW = {
   guardiao_bracos: 'hum|plate|mask|sword|#4e4a5c|#2a2630|#8a7a68|#a3141c|1', arauto_abismo: 'hum|robe|mitre|staff|#3c3058|#241c38|#a89f8a|#a8863a|0',
   sentinela_vazio: 'hum|plate|helm|none|#3c3a4a|#25232e|#6a6a7a|#a8863a|1', colosso_ossos: 'hum|stone|skull|none|#b3aa8c|#7a735e|#cfc5a5|#a3141c|2',
   mestre_forja: 'hum|leather|mask|hammer|#6a4a3a|#3a2820|#8c6c58|#d0642a|2', oraculo_abismo: 'hum|robe|mitre|none|#4a3c66|#2a2040|#b0a68c|#a8863a|2',
-  fanta_devourer: 'hum|bare|bare|none|#8a6a50|#5a4030|#a88a6c|#c9602a|1', primeiro_adm: 'hum|robe|spec|none|#2e2a32|#1a181e|#a89a86|#a3141c|0',
-  menino_balde: 'hum|leather|bucket|none|#5a4a3c|#3a2c24|#a89a86|#a3141c|0', buscador_ucranianas: 'hum|leather|hood|none|#4a4034|#2e2620|#8c7a68|#a3141c|0',
-  bora_bill: 'hum|rag|wail|none|#6a6256|#3a352e|#c2b8a2|#a3141c|0', skatista_executivo: 'hum|robe|bare|cleaver|#4a4e58|#2a2c34|#a89a86|#a3141c|0',
-  luva_pedreiro: 'hum|leather|hood|none|#4a4440|#26221f|#a89a86|#a3141c|1', atacante_rubronegro: 'hum|rag|bare|none|#7a1c24|#201a1e|#a89a86|#a3141c|0',
-  colosso_barba_branca: 'hum|bare|beard|none|#a89a86|#6a5a4a|#b09a84|#a3141c|2', zoio_sombrio: 'hum|robe|eye|none|#34404c|#1c242c|#8a8f96|#a3141c|0',
-  pescador_abismo: 'hum|bare|bare|none|#4a5a58|#2c3a38|#a09a8a|#a3141c|1', davi_sombrio: 'hum|robe|grin|none|#4a4a5c|#26263a|#b0a89a|#a3141c|0',
-  pequeno_torcedor: 'hum|rag|bare|none|#8a2630|#2a1a1e|#a89a86|#a3141c|1', manoel_gomes: 'hum|robe|bare|pen|#26408a|#16224a|#a89a86|#a8863a|2',
-  caneta_eterna: 'hum|robe|hood|pen|#2a3a82|#141a44|#7a86c0|#a8863a|2', carcereiro_correntes: 'hum|robe|hood|chain|#24222a|#121016|#8a8068|#a3141c|1',
+  amalgama_carne: 'hum|bare|bare|none|#8a6a50|#5a4030|#a88a6c|#c9602a|1', sentinela_esfolado: 'hum|robe|spec|none|#2e2a32|#1a181e|#a89a86|#a3141c|0',
+  menino_elmo: 'hum|leather|bucket|none|#5a4a3c|#3a2c24|#a89a86|#a3141c|0', carregador_ossuario: 'hum|leather|hood|none|#4a4034|#2e2620|#8c7a68|#a3141c|0',
+  profeta_lacerado: 'hum|rag|wail|none|#6a6256|#3a352e|#c2b8a2|#a3141c|0', escrivao_maldito: 'hum|robe|bare|cleaver|#4a4e58|#2a2c34|#a89a86|#a3141c|0',
+  guardiao_grilhoes: 'hum|leather|hood|none|#4a4440|#26221f|#a89a86|#a3141c|1', penitente_acorrentado: 'hum|rag|bare|none|#7a1c24|#201a1e|#a89a86|#a3141c|0',
+  colosso_carniceiro: 'hum|bare|beard|none|#a89a86|#6a5a4a|#b09a84|#a3141c|2', olho_vigilante: 'hum|robe|eye|none|#34404c|#1c242c|#8a8f96|#a3141c|0',
+  pescador_afogado: 'hum|bare|bare|none|#4a5a58|#2c3a38|#a09a8a|#a3141c|1', sorriso_cera: 'hum|robe|grin|none|#4a4a5c|#26263a|#b0a89a|#a3141c|0',
+  carrasco_ferro: 'hum|rag|bare|none|#8a2630|#2a1a1e|#a89a86|#a3141c|1', matriarca_carmesim: 'hum|robe|bare|pen|#26408a|#16224a|#a89a86|#a8863a|2',
+  cronista_tinta: 'hum|robe|hood|pen|#2a3a82|#141a44|#7a86c0|#a8863a|2', coletor_carne: 'hum|robe|hood|chain|#24222a|#121016|#8a8068|#a3141c|1',
   corvo_cinzento: 'bird|-|-|-|#3c4054|#262838|#cfc5a5|#a3141c|0', cao_ruina: 'quadruped|-|-|-|#6a5844|#3e3226|#cfc5a5|#a3141c|0',
   rato_mutante: 'quadruped|-|-|-|#7e5a5c|#4a3032|#c9a4a0|#a3141c|0', javali_abissal: 'quadruped|-|-|-|#58505a|#2e2a32|#cfc5a5|#a3141c|1',
   besouro_carmesim: 'beetle|-|-|-|#7a2a3c|#4a1824|#d29a58|#a3141c|0', louva_deus: 'mantis|-|-|-|#a89f7e|#6a634a|#d9cfae|#a3141c|0',
@@ -9797,14 +9782,6 @@ function mini(type, size) {
 /* ---------- ganchos globais (sprites .jpg continuam tendo prioridade; procedural é o novo padrão e o fallback) ---------- */
 const _oldDCE = window.drawCustomEnemySprite;
 window.drawCustomEnemySprite = function (en, cx, cy, t) {
-  const d = ENEMY_PROCESSED_SPRITES[en.spriteId];
-  if (d && d.canvas && d.h > 0) {
-    const h = en.isBoss ? 175 : en.isMiniBoss ? 158 : 142, w = d.w * h / d.h, x = cx - w / 2, y = 256 - h + (cy - 160);
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(d.canvas, Math.round(x), Math.round(y), Math.round(w), Math.round(h)); en.limbCoords = {};
-    const loc = { head: [.5, .2], torso: [.5, .5], rightArm: [.24, .51], leftArm: [.76, .51], legs: [.5, .83], bucketHead: [.5, .15], crate: [.25, .65], giantFish: [.25, .6] };
-    Object.entries(en.limbs).forEach(([k, p], i) => { const a = loc[k] || [.35 + (i % 3) * .15, .55], xx = x + w * a[0], yy = y + h * a[1]; en.limbCoords[k] = { x: xx, y: yy }; if (p.severed) stump(ctx, xx, yy, 7, t, xx < cx ? -1 : 1, false); });
-    return;
-  }
   try { draw(ctx, en, cx, 256 + (cy - 160), t); } catch (e) { if (!window.__v11err) { console.error('v11', e); window.__v11err = 1; } if (typeof v10DrawMonster === 'function') v10DrawMonster(ctx, en, cx, cy, en.isBoss ? 1.08 : .9); else _oldDCE(en, cx, cy, t); }
 };
 window.gtFlash = function (en, cx, cy, fc) {
