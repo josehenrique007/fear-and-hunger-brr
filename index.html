@@ -2415,7 +2415,7 @@ const CLASS_IMAGE_FILES = {
   blood_widow: './sprites/viuva.jpg',
   executioner: './sprites/carrasqueiro.jpg',
   mad_bard: './sprites/bardo.jpg',
-  alchemist: './sprites/alquimista.jpg',
+  alchemist: './sprites/alquimista.jpg'
 };
 const CLASS_PROCESSED_SPRITES = {};
 
@@ -3492,7 +3492,7 @@ function updateExploration(dt) {
   const partyHasAbyssalEyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
   if (p.torchSeconds > 0) {
     const prevSec = Math.ceil(p.torchSeconds);
-    p.torchSeconds = Math.max(0, p.torchSeconds - dt);
+    p.torchSeconds = Math.max(0, p.torchSeconds - dt * (window.gtM ? gtM.torch() : 1));
     const curSec = Math.ceil(p.torchSeconds);
     if (curSec !== prevSec) {
       updateHUD();
@@ -3510,7 +3510,7 @@ function updateExploration(dt) {
         if (m.hp <= 0) return;
         let darkDrain = m.boonId === 'bloodlust' ? 2 : 1;
         if (m.phobiaId === 'nyctophobia') darkDrain += 1;
-        changeMemberMind(m, -darkDrain);
+        if (Math.random() >= (window.gtM ? gtM.dark() : 0)) changeMemberMind(m, -darkDrain);
       });
       addLog('A escuridão absoluta desgasta a sanidade do grupo...', 'mind');
       updateHUD();
@@ -3535,8 +3535,9 @@ function updateExploration(dt) {
     gameState.party.forEach(m => {
       if (m.hp <= 0) return;
       const drain = (m.unlockedSkills && m.unlockedSkills.includes('metabolismo_lento')) ? 0.6 : 1.0;
+      const drainK = window.gtM ? gtM.hunger() : 1;
       const prev = m.hunger;
-      m.hunger = Math.max(0, +(m.hunger - drain).toFixed(1));
+      m.hunger = Math.max(0, +(m.hunger - drain * drainK).toFixed(1));
       if (prev > 0 && m.hunger === 0) {
         addLog(`🍖 ${m.shortName} está FAMINTO (0% Fome)! Atributos reduzidos e perdendo HP!`, 'blood');
       }
@@ -3616,8 +3617,8 @@ function updateExploration(dt) {
         const tyCenter = tr.y * 24 + 12;
         if (Math.hypot(p.px - txCenter, p.py - tyCenter) < 13) {
           tr.triggered = true;
-          if (hasGraveRobber) {
-            addLog('🗡 Ladrão de Túmulos detecta e desarma uma placa de espinhos oculta no piso!', 'gold');
+          if (hasGraveRobber || Math.random() < (window.gtM ? gtM.trap() : 0)) {
+            addLog(hasGraveRobber ? '🗡 Ladrão de Túmulos detecta e desarma uma placa de espinhos oculta no piso!' : '🪤 Conhecimento Abissal: você pressente e evita a placa de espinhos!', 'gold');
           } else {
             playSfx('hit');
             gameState.screenShake = 9;
@@ -4050,7 +4051,7 @@ function completeBedSave(ambushed) {
   gameState.party.forEach(m => {
     if (m.hp <= 0) return;
     if (m.boonId !== 'toxic_blood') {
-      const hpGain = Math.floor(m.maxHp * 0.25);
+      const hpGain = Math.floor(m.maxHp * (0.25 + (window.gtM ? gtM.bed() : 0)));
       m.hp = Math.min(m.maxHp, m.hp + hpGain);
       changeMemberMind(m, 20);
     }
@@ -4066,7 +4067,8 @@ function completeBedSave(ambushed) {
       floor: gameState.floor || 1,
       seed: gameState.runSeed == null ? null : gameState.runSeed,
       stairs: gameState.rooms.filter(x => x.stairsOpen).map(x => x.id),
-      kidnapUsed: !!gameState.sequestroUsadoNoAndar
+      kidnapUsed: !!gameState.sequestroUsadoNoAndar,
+      inf: !!gameState.gtInf
     },
     rooms: gameState.rooms.map(r => ({
       id: r.id,
@@ -4119,7 +4121,8 @@ function loadFromBedSave() {
   try {
     initAudio();
     const data = JSON.parse(raw);
-    if (data.v3 && Number.isInteger(data.v3.floor) && data.v3.floor >= 1 && data.v3.floor <= 5) {
+    gameState.gtInf = !!(data.v3 && data.v3.inf);
+    if (data.v3 && Number.isInteger(data.v3.floor) && data.v3.floor >= 1 && (data.v3.floor <= 5 || data.v3.inf)) {
       v3SetFloor(data.v3.floor, data.v3.seed);
       gameState.floor = data.v3.floor;
       gameState.runSeed = data.v3.seed;
@@ -4874,7 +4877,7 @@ function renderCombatControls() {
   }
 
   const basicInfo = getDynamicBasicAttackInfo(activeMember);
-  const ultCost = activeMember.boonId === 'profane' ? Math.ceil(activeMember.skill.cost * 0.7) : activeMember.skill.cost;
+  const ultCost = window.gtCost(activeMember, activeMember.skill.cost);
   const isMartial = ARCH[activeMember.classId] === 'martial';
   const esc = (s) => String(s || '').replace(/"/g, '&quot;');
 
@@ -4927,7 +4930,7 @@ function renderCombatControls() {
   } else if (combatMenuView === 'skills') {
     const skills = CLASS_ABILITIES_4[activeMember.classId] || [];
     const skillBtns = skills.map((sk, idx) => {
-      const cost = activeMember.boonId === 'profane' ? Math.ceil(sk.cost * 0.7) : sk.cost;
+      const cost = window.gtCost(activeMember, sk.cost);
       const blockedByMartial = isMartial && (sk.magicDmg > 0);
       const noRes = activeMember.mind < cost || (sk.hpCost && activeMember.hp <= sk.hpCost + 2);
       const costTxt = sk.hpCost ? `${sk.hpCost} HP / ${cost} M` : `${cost} Mente`;
@@ -5066,7 +5069,7 @@ function selectCombatAction(kind) {
     combatMenuView = 'target_limb';
     renderCombatControls();
   } else if (kind === 'ultimate') {
-    const cost = member.boonId === 'profane' ? Math.ceil(member.skill.cost * 0.7) : member.skill.cost;
+    const cost = window.gtCost(member, member.skill.cost);
     if (member.mind < cost) return;
     pendingCombatAction = { kind: 'ultimate', name: member.skill.name, cost, fromSkills: false };
     combatMenuView = 'target_limb';
@@ -5082,7 +5085,7 @@ function selectCombatClassSkill(skillIdx) {
   const sk = skills[skillIdx];
   if (!sk) return;
 
-  const cost = member.boonId === 'profane' ? Math.ceil(sk.cost * 0.7) : sk.cost;
+  const cost = window.gtCost(member, sk.cost);
   if (member.mind < cost) return;
 
   if (sk.selfBuff) {
@@ -5317,7 +5320,7 @@ function useClassSkill(chosenLimbKey = null) {
   const enemy = getActiveCombatEnemy();
   if (!enemy) return;
 
-  const cost = member.boonId === 'profane' ? Math.ceil(member.skill.cost * 0.7) : member.skill.cost;
+  const cost = window.gtCost(member, member.skill.cost);
   if (member.mind < cost) return;
 
   changeMemberMind(member, -cost);
@@ -5512,7 +5515,7 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
 
   enemy.hp = Math.max(0, enemy.hp - finalDmg);
   if (limb && !limb.severed) {
-    limb.hp = Math.max(0, limb.hp - finalDmg);
+    limb.hp = Math.max(0, limb.hp - Math.round(finalDmg * (window.gtM ? gtM.limb() : 1)));
     if (limb.hp === 0) {
       limb.severed = true; window.gtRun.limbs++;
       playSfx('dismember');
@@ -6163,6 +6166,7 @@ function resolveCoinToss(playerPick) {
 
   let winChance = 0.50 + (partyHasLuckyRing ? 0.12 : 0);
   if (partyHasLuckyBoon) winChance += 0.15;
+  winChance += (window.gtM ? gtM.toss() : 0);
   if (chk.checked && p.luckyCoins > 0) {
     p.luckyCoins--;
     winChance += 0.25;
@@ -6628,7 +6632,7 @@ function openInventoryModal() {
     </button>
   `).join('');
 
-  const filteredBag = [];
+  const filteredBag = []; const stackSeen = {};
   p.inventory.forEach((id, idx) => {
     const it = ITEMS_DB[id];
     if (!it) return;
@@ -6637,7 +6641,8 @@ function openInventoryModal() {
     if (selectedBagFilter === 'consumable' && !isCons) return;
     if (selectedBagFilter === 'equip' && !isEq) return;
     if (selectedBagFilter === 'other' && (isCons || isEq)) return;
-    filteredBag.push(bagItemHtml(idx, id, m, mi));
+    if (it.type === 'consumable' || it.type === 'ingredient') { if (stackSeen[id]) return; stackSeen[id] = p.inventory.filter(x => x === id).length; }
+    filteredBag.push(window.gtStack(bagItemHtml(idx, id, m, mi), stackSeen[id]));
   });
 
   const armDesc = m.arms >= 2 ? '2/2 Íntegros' : (m.prostheticArm ? '1/2 (Gancho Protético)' : '1/2 (Amputado)');
@@ -7312,7 +7317,7 @@ function drawExplorationScene(t) {
   const flicker = Math.sin(t * 14) * 3;
   let radius = 150 + flicker;
   if (!partyHasAbyssalEyes) {
-    radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * 118 + flicker;
+    radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * (118 * (window.gtM ? gtM.light() : 1)) + flicker;
   }
 
   lctx.globalCompositeOperation = 'destination-out';
@@ -8209,7 +8214,7 @@ function drawExplorationScene(t) {
   const flicker = Math.sin(t * 14) * 3;
   let radius = 150 + flicker;
   if (!partyHasAbyssalEyes) {
-    radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * 118 + flicker;
+    radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * (118 * (window.gtM ? gtM.light() : 1)) + flicker;
   }
 
   lctx.globalCompositeOperation = 'destination-out';
@@ -8778,7 +8783,7 @@ function drawScene(t) {
   const eyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
   const lc = createOffscreen(480, 360), lx = lc.getContext('2d'); lx.fillStyle = 'rgba(4,3,6,.87)'; lx.fillRect(0, 0, 480, 360); lx.globalCompositeOperation = 'destination-out';
   ['N', 'S', 'W', 'E'].forEach(d => { if (!doorOn(room, d)) return; const c = DC[d], q = d === 'W' ? 30 : d === 'E' ? 450 : 240, w = d === 'N' ? 30 : d === 'S' ? 330 : c[1]; lx.fillStyle = rg(lx, q, w, 2, 46, ['rgba(0,0,0,.62)', 'rgba(0,0,0,0)']); lx.beginPath(); lx.arc(q, w, 46, 0, 7); lx.fill(); });
-  const fl = Math.sin(t * 14) * 3; let radius = 150 + fl; if (!eyes) radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * 118 + fl;
+  const fl = Math.sin(t * 14) * 3; let radius = 150 + fl; if (!eyes) radius = 38 + (p.torchSeconds / TORCH_MAX_SECONDS) * (118 * (window.gtM ? gtM.light() : 1)) + fl;
   lx.fillStyle = rg(lx, p.px, p.py, radius * .25, radius, ['rgba(0,0,0,1)', 'rgba(0,0,0,.75)', 'rgba(0,0,0,0)'].map((c, i, a) => c)); lx.beginPath(); lx.arc(p.px, p.py, radius, 0, 7); lx.fill();
   L.forEach(o => { if (o.gl > 0) { const r = o.gl * (o.fire ? 1.6 + Math.sin(t * 12) * .1 : 1.5); lx.fillStyle = rg(lx, o.x, o.y - 12, 2, r, ['rgba(0,0,0,.7)', 'rgba(0,0,0,0)']); lx.beginPath(); lx.arc(o.x, o.y - 12, r, 0, 7); lx.fill(); } });
   ctx.drawImage(lc, 0, 0);
@@ -9827,7 +9832,7 @@ const CUR = {
 };
 const rar = it => (it && it.rarity) || 'common';
 const SPAN = (id, extra) => { const it = ITEMS_DB[id]; if (!it) return ''; const r = RAR[rar(it)]; return `<span class="rar-name" style="color:${r.txt || r.c};${rar(it) === 'cursed' ? 'text-shadow:0 0 6px #7e22ce;' : ''}">${it.name}</span>${extra || ''}<span style="color:${r.txt || r.c};font-size:.8em"> [${r.n}]</span>`; };
-window.gtTag = SPAN;
+window.gtTag = SPAN; window.gtCUR = CUR;
 
 /* ---------- raridade dos itens existentes + reformulação ---------- */
 const OLD = {
@@ -9958,7 +9963,9 @@ const TABLES = {
   chest:  { common: 45, rare: 20, epic: 15, legendary: 10, cursed: 5, mythic: 5 }
 };
 function rollRarity(src) {
-  const t = TABLES[src] || TABLES.common; let r = Math.random() * 100, acc = 0;
+  const t = Object.assign({}, TABLES[src] || TABLES.common), bonus = (window.gtM ? gtM.loot() : 0) + (gameState.gtInf ? Math.min(30, (gameState.floor - 1) * 1.5) : 0);
+  if (bonus > 0) { const low = RK.find(k => t[k] > 0), ups = RK.filter(k => RK.indexOf(k) > RK.indexOf(low)), sh = Math.min(bonus, t[low]); t[low] -= sh; ups.forEach(k => { t[k] += sh / ups.length; }); }
+  let r = Math.random() * 100, acc = 0;
   for (const k of RK) { acc += t[k]; if (t[k] > 0 && r < acc) return k; }
   return RK.filter(k => t[k] > 0).pop();
 }
@@ -10131,6 +10138,265 @@ window.triggerVictory = function () {
   if (gameState.floor < 5) return _tv.apply(this, arguments);
   gameState.mode = 'VICTORY'; gameState.AGUARDANDO_COIN_TOSS = false; showSummary();
 };
+})();
+
+/* ============================================================================
+   V14 — ANDARES INFINITOS · MESA DE MELHORIAS · MERCADOR · INDEX · PÍLULAS DE STATUS
+   ============================================================================ */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+/* ---------- meta-progressão persistente (localStorage) ---------- */
+const MK = 'abismo_fome_meta_v1';
+let META = { points: 0, bought: {}, rec: { maxInf: 0, wins: 0 } };
+try { const r = JSON.parse(localStorage.getItem(MK) || 'null'); if (r) { META.points = r.points | 0; META.bought = r.bought || {}; META.rec = Object.assign(META.rec, r.rec || {}); } } catch (e) { }
+const saveMeta = () => { try { localStorage.setItem(MK, JSON.stringify(META)); } catch (e) { } };
+const lv = id => META.bought[id] | 0;
+window.gtM = { lv, limb: () => 1 + .15 * lv('dec'), dark: () => .25 * lv('esc'), torch: () => 1 / (1 + .2 * lv('tocha')), light: () => 1 + .08 * lv('luz'), hunger: () => 1 - .15 * lv('fome'),
+  trap: () => .3 * lv('arm'), bed: () => .1 * lv('cama'), toss: () => .03 * lv('toss'), price: () => 1 - .1 * lv('desc'), loot: () => 4 * lv('loot'), cost: () => 1 - .08 * lv('cust'), mag: () => 1 + .08 * lv('mag') };
+window.gtMeta = META;
+const TREE = {
+  martial: { n: 'Marcial & Vigor', ic: '⚔', nodes: [
+    { id: 'vig', n: 'Vigor Sombrio', ic: '❤', max: 3, cost: 1, req: null, d: '+8 HP máximo inicial por nível.' },
+    { id: 'forca', n: 'Golpe Brutal', ic: '🗡', max: 3, cost: 2, req: 'vig', d: '+2 de ATQ base por nível.' },
+    { id: 'sang', n: 'Carne Dura', ic: '🩸', max: 2, cost: 2, req: 'vig', d: '25% / 50% de chance de Sangramento e Fratura cessarem cedo a cada turno.' },
+    { id: 'dec', n: 'Açougueiro', ic: '🪓', max: 3, cost: 3, req: 'forca', d: '+15% de dano contra membros inimigos por nível (decepar mais fácil).' }] },
+  occult: { n: 'Ocultismo & Sanidade', ic: '🕯', nodes: [
+    { id: 'men', n: 'Mente Blindada', ic: '🧠', max: 3, cost: 1, req: null, d: '+10 Mente máxima inicial por nível.' },
+    { id: 'cust', n: 'Economia Profana', ic: '✨', max: 3, cost: 2, req: 'men', d: '−8% no custo de Mente das habilidades por nível.' },
+    { id: 'esc', n: 'Olhos da Treva', ic: '🌑', max: 2, cost: 2, req: 'men', d: '25% / 50% de chance de ignorar a drenagem de Mente no escuro.' },
+    { id: 'mag', n: 'Voz do Abismo', ic: '🔮', max: 3, cost: 3, req: 'cust', d: '+8% de ATQ para Conjuradores e Híbridos por nível.' }] },
+  survival: { n: 'Sobrevivência & Exploração', ic: '🔥', nodes: [
+    { id: 'tocha', n: 'Resina Eterna', ic: '🕯', max: 3, cost: 1, req: null, d: 'Tocha dura +20% mais por nível.' },
+    { id: 'luz', n: 'Chama Larga', ic: '💡', max: 2, cost: 2, req: 'tocha', d: '+8% de alcance da luz da tocha por nível.' },
+    { id: 'fome', n: 'Estômago de Pedra', ic: '🍖', max: 3, cost: 2, req: 'tocha', d: '−15% de consumo de fome por nível.' },
+    { id: 'arm', n: 'Faro de Armadilhas', ic: '🪤', max: 2, cost: 2, req: 'luz', d: '30% / 60% de chance de evitar placas de pressão.' },
+    { id: 'cama', n: 'Sono Reparador', ic: '🛏', max: 3, cost: 3, req: 'fome', d: '+10% de cura extra do grupo em camas por nível.' }] },
+  fortune: { n: 'Fortuna & Saque', ic: '🪙', nodes: [
+    { id: 'moeda', n: 'Bolso Fundo', ic: '🪙', max: 3, cost: 1, req: null, d: '+1 Moeda da Sorte inicial por nível.' },
+    { id: 'toss', n: 'Mão Leve', ic: '☀', max: 3, cost: 2, req: 'moeda', d: '+3% de chance no Cara ou Coroa por nível.' },
+    { id: 'desc', n: 'Língua de Prata', ic: '💰', max: 2, cost: 2, req: 'moeda', d: '−10% nos preços do Mercador por nível.' },
+    { id: 'loot', n: 'Olho de Saqueador', ic: '💎', max: 3, cost: 3, req: 'toss', d: '+4% de chance de loot de raridade superior por nível.' }] }
+};
+const NODES = {}; Object.values(TREE).forEach(b => b.nodes.forEach(n => NODES[n.id] = n));
+const nodeCost = n => n.cost + lv(n.id);
+window.gtBuy = id => { const n = NODES[id]; if (!n || lv(id) >= n.max || (n.req && !lv(n.req)) || META.points < nodeCost(n)) return; META.points -= nodeCost(n); META.bought[id] = lv(id) + 1; saveMeta(); window.gtOpenTree(); refreshInfo(); };
+window.gtOpenTree = function () {
+  const col = b => `<div class="tcol"><h4>${b.ic} ${b.n}</h4>${b.nodes.map((n, i) => { const L = lv(n.id), lock = n.req && !lv(n.req), max = L >= n.max, cost = nodeCost(n), can = !lock && !max && META.points >= cost;
+    return `${i ? '<div class="tlink">│</div>' : ''}<div class="tnode ${lock ? 'lock' : ''} ${max ? 'max' : ''}"><div class="tic">${n.ic}</div><div class="tbody"><b>${n.n}</b> <span class="pips">${'●'.repeat(L)}${'○'.repeat(n.max - L)}</span><div class="td">${n.d}</div>${lock ? `<div class="treq">Requer: ${NODES[n.req].n}</div>` : ''}<button class="grim-btn ${can ? 'gold' : ''}" ${can ? '' : 'disabled'} onclick="gtBuy('${n.id}')">${max ? 'MÁXIMO' : `Melhorar (${cost} ✦)`}</button></div></div>`; }).join('')}</div>`;
+  openModal('🜏 Mesa de Melhorias — Conhecimento Abissal', `<div style="text-align:center;margin-bottom:8px;color:#d4a64a;font-size:18px">✦ Pontos de Melhoria: <b>${META.points}</b> · Recorde Infinito: Andar <b>${META.rec.maxInf}</b> · Vitórias: <b>${META.rec.wins}</b></div><div class="tree">${Object.values(TREE).map(col).join('')}</div><div style="text-align:center;font-size:14px;color:#9a8f82;margin-top:6px">Progresso salvo no navegador. Vale para Modo Normal e Infinito. +5 ✦ na 1ª vitória, +3 ✦ nas seguintes; no Infinito, +1 ✦ por guardião derrotado.</div>`, 'gt-tree-modal');
+};
+window.gtCost = (m, base) => { let c = m.boonId === 'profane' ? Math.ceil(base * .7) : base; let mult = gtM.cost(); ['weapon', 'offhand', 'armor', 'helm', 'accessory', 'accessory2'].forEach(s => { const it = m[s] && ITEMS_DB[m[s]]; if (it && it.mindCostMult) mult *= it.mindCostMult; }); return Math.max(1, Math.ceil(c * mult)); };
+
+/* ---------- aplicação das melhorias ao iniciar a run + efeitos dinâmicos ---------- */
+function applyMeta(m, first) {
+  if (lv('vig')) { m.maxHp += 8 * lv('vig'); m.hp += 8 * lv('vig'); } if (lv('men')) { m.maxMind += 10 * lv('men'); m.mind += 10 * lv('men'); }
+  if (lv('forca')) m.baseAtk = (m.baseAtk || 0) + 2 * lv('forca'); if (first && lv('moeda')) gameState.player.luckyCoins += lv('moeda');
+}
+const _gems = window.getEffectiveMemberStats;
+window.getEffectiveMemberStats = function (m) { const r = _gems.apply(this, arguments); if (lv('mag') && ARCH[m.classId] !== 'martial') r.atk = Math.floor(r.atk * gtM.mag()); return r; };
+const _fms = window.finishMemberTurnStatuses;
+window.finishMemberTurnStatuses = function (m) {
+  if (m && m.statuses && lv('sang')) { ['bleed', 'fracture'].forEach(k => { if (m.statuses[k] > 0 && Math.random() < .25 * lv('sang')) m.statuses[k]--; }); }
+  return _fms.apply(this, arguments);
+};
+
+/* ---------- modo Infinito: gerador procedural ---------- */
+window.gtSelMode = 'normal';
+const NM = { 1: ['Salão Quebrado', 'Corredor de Ruínas', 'Capela Profanada', 'Pátio das Forcas', 'Sala dos Brasões', 'Cripta do Castelão', 'Escadaria Podre', 'Galeria dos Retratos', 'Câmara das Correntes', 'Armaria Saqueada', 'Biblioteca Queimada', 'Cozinha dos Ossos'],
+  2: ['Esgoto Inundado', 'Ossário Úmido', 'Galeria dos Sinos', 'Túnel do Lodo', 'Cela dos Condenados', 'Poço de Cinzas', 'Oficina do Carrasco', 'Câmara dos Ganchos', 'Mausoléu Esquecido', 'Passagem dos Ratos', 'Salão das Lápides', 'Catacumba Menor'] };
+for (let t = 3; t <= 5; t++) NM[t] = V10_ROOM_NAMES[t];
+const POOL = { 1: ['amalgama_carne', 'sentinela_esfolado', 'menino_elmo', 'carregador_ossuario', 'profeta_lacerado', 'penitente_acorrentado', 'escrivao_maldito', 'gargula_ruina', 'corvo_cinzento', 'cao_ruina', 'cavaleiro_oco'],
+  2: ['colosso_carniceiro', 'pescador_afogado', 'guardiao_grilhoes', 'olho_vigilante', 'sorriso_cera', 'rato_mutante', 'besouro_carmesim', 'louva_deus', 'sacerdote_larval'],
+  3: ['aranha_catacumba', 'centopeia_cripta', 'serpente_cripta', 'espectro_submerso'], 4: ['escorpiao_ferro', 'forjador_cego', 'javali_abissal', 'sentinela_brasas'], 5: ['viuva_abissal', 'guardiao_bracos', 'arauto_abismo', 'sentinela_vazio'] };
+const BOSS = { 1: 'matriarca_carmesim', 2: 'cronista_tinta', 3: 'colosso_ossos', 4: 'mestre_forja', 5: 'oraculo_abismo' };
+const TILES_BY = { 1: ['stone', 'blood'], 2: ['stone', 'water'], 3: ['garden', 'water'], 4: ['clockwork', 'stone'], 5: ['abyss', 'throne'] };
+const DIRS = [['N', 0, -1, 'S'], ['S', 0, 1, 'N'], ['E', 1, 0, 'W'], ['W', -1, 0, 'E']];
+function genInf(f, seed) {
+  const t = ((f - 1) % 5) + 1, rand = v10Rng(((seed || 7) * 31 + f * 7919 + 13) >>> 0), R = n => Math.floor(rand() * n), COLS = 6, ROWS = 3;
+  const cells = [], has = new Set(), key = (x, y) => x + ',' + y, target = 12 + R(7);
+  const add = (x, y) => { cells.push([x, y]); has.add(key(x, y)); }; add(R(COLS), R(ROWS));
+  while (cells.length < target) { const [cx, cy] = cells[R(cells.length)], d = DIRS[R(4)], nx = cx + d[1], ny = cy + d[2]; if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS || has.has(key(nx, ny))) continue; add(nx, ny); }
+  const tmp = cells.map((c, i) => ({ k: i, gx: c[0], gy: c[1], ex: {} })), by = new Map(tmp.map(r => [key(r.gx, r.gy), r])), seen = new Set([tmp[0].k]), st = [tmp[0]];
+  while (st.length) { const r = st[st.length - 1], opts = DIRS.map(([d, dx, dy, o]) => [d, o, by.get(key(r.gx + dx, r.gy + dy))]).filter(x => x[2] && !seen.has(x[2].k)); if (!opts.length) { st.pop(); continue; } const [d, o, n] = opts[R(opts.length)]; r.ex[d] = n.k; n.ex[o] = r.k; seen.add(n.k); st.push(n); }
+  tmp.forEach(r => DIRS.forEach(([d, dx, dy, o]) => { if (d !== 'E' && d !== 'S') return; const n = by.get(key(r.gx + dx, r.gy + dy)); if (n && !r.ex[d] && rand() < .22) { r.ex[d] = n.k; n.ex[o] = r.k; } }));
+  const startK = R(tmp.length), dist = new Map([[startK, 0]]), order = [startK], q = [startK];
+  while (q.length) { const k = q.shift(); Object.values(tmp[k].ex).forEach(n => { if (!dist.has(n)) { dist.set(n, dist.get(k) + 1); order.push(n); q.push(n); } }); }
+  const maxD = Math.max(...dist.values()), far = order.filter(k => dist.get(k) === maxD), bossK = far[R(far.length)];
+  const idOf = new Map(order.map((k, i) => [k, i + 1])), mid = order.filter(k => dist.get(k) >= Math.floor(maxD / 2) && k !== bossK && k !== startK);
+  const safe2 = mid.length ? mid[R(mid.length)] : -1, rest = order.filter(k => k !== startK && k !== bossK && k !== safe2), altK = rest[R(rest.length)], alcK = rest.filter(k => k !== altK)[R(Math.max(1, rest.length - 1))];
+  const names = NM[t].slice().sort(() => rand() - .5), pool = POOL[t].filter(id => ENEMY_TEMPLATES[id]).concat(f > 5 && rand() < .5 ? POOL[(t % 5) + 1].filter(id => ENEMY_TEMPLATES[id]) : []);
+  const miniOk = f >= 2 && ENEMY_TEMPLATES.carrasco_ferro, miniK = miniOk ? rest.filter(k => k !== altK)[R(Math.max(1, rest.length - 1))] : -1;
+  const baseLvl = k => Math.round(2 + (f - 1) * 7 + dist.get(k) * 1.1), loot = ['carne_seca', 'elixir_sangue', 'banquete_sagrado', 'ensopado_restaurador', 'vinho_antigo', 'tonico_vigor'];
+  const rooms = order.map((k, i) => { const r = tmp[k], safe = k === startK || k === safe2, boss = k === bossK, id = i + 1, tile = boss ? 'throne' : safe ? 'stone' : TILES_BY[t][R(2)], ex = {};
+    Object.entries(r.ex).forEach(([d, n]) => ex[d] = idOf.get(n)); const nm = names[i % names.length] + (i >= names.length ? ' II' : '');
+    const enemies = safe ? [] : boss ? [{ type: BOSS[t], name: ENEMY_TEMPLATES[BOSS[t]].displayName, level: 5 + f * 8, x: 14, y: 7, isBoss: true }] :
+      k === miniK ? [{ type: 'carrasco_ferro', name: ENEMY_TEMPLATES.carrasco_ferro.displayName, level: baseLvl(k) + 3, x: 14, y: 7 }] :
+      [{ type: pool[R(pool.length)], name: '', level: baseLvl(k), x: 14, y: 7 }].concat(f > 3 && rand() < .25 ? [{ type: pool[R(pool.length)], name: '', level: baseLvl(k), x: 12, y: 10 }] : []);
+    enemies.forEach(e => { if (!e.name) e.name = ENEMY_TEMPLATES[e.type].displayName; });
+    return { id, gx: r.gx, gy: r.gy, name: `${id}. ${nm}`, tag: safe ? 'Cama / Fogueira' : boss ? 'Guardião' : '', floor: tile, exits: ex, desc: `Profundezas Sem Fim — Andar ${f}: ${nm}.`, bed: safe, campfire: safe ? { x: 13, y: 3 } : undefined,
+      altar: k === altK, alchemyTable: k === alcK ? { x: 6, y: 4 } : undefined, enemies, chests: safe || R(3) === 0 ? [{ x: 4, y: 4, opened: false, loot: ['oleo_tocha', 'bandagem', loot[R(loot.length)]] }] : [],
+      props: safe ? [{ type: 'rug', x: 9, y: 5 }] : R(4) === 0 ? [{ type: 'dead_tree', x: 3, y: 3 }] : [], traps: !safe && !boss && R(4) === 0 ? [{ x: 8, y: 7, triggered: false }] : [] }; });
+  return v10Connect(rooms);
+}
+function addMerchant(rooms, f, seed) {
+  rooms.forEach(r => { delete r.merchant; }); const c = rooms.filter(r => !r.bed && !r.secretCell && !(r.enemies || []).some(e => ENEMY_TEMPLATES[e.type] && ENEMY_TEMPLATES[e.type].isBoss));
+  if (c.length) c[Math.floor(v10Rng(((seed || 12345) + f * 977 + 31) >>> 0)() * c.length)].merchant = { x: 3, y: 10 };
+}
+if (!Object.getOwnPropertyDescriptor(window, 'V3_SPAWN_ID')) Object.defineProperty(window, 'V3_SPAWN_ID', { configurable: true, get: () => V3.spawnId });
+const _sf = window.v3SetFloor;
+window.v3SetFloor = function (f, seed) {
+  if (gameState.gtInf) { f = Math.max(1, Number(f) || 1); const rooms = genInf(f, seed); addMerchant(rooms, f, seed); ROOMS_DATA.splice(0, ROOMS_DATA.length, ...rooms); V3.floor = f; V3.seed = seed; V3.spawnId = 1; $('game-screen').dataset.floor = String(((f - 1) % 5) + 1); MAX_PLAYER_LEVEL_FLOOR_1 = f * 15; return; }
+  _sf.call(this, f, seed); addMerchant(ROOMS_DATA, f, seed);
+};
+const _snd = window.startNewDungeon;
+window.startNewDungeon = function () {
+  gameState.gtInf = window.gtSelMode === 'inf'; window.gtMerchantOpen = false;
+  const r = _snd.apply(this, arguments); gameState.party.forEach((m, i) => applyMeta(m, i === 0)); if (gameState.gtInf) META.rec.maxInf = Math.max(META.rec.maxInf, 1); saveMeta(); updateHUD(); return r;
+};
+const _vd = window.v3Descend;
+window.v3Descend = function () {
+  if (!gameState.gtInf) return _vd.apply(this, arguments);
+  const f = gameState.floor, room = getCurrentRoom(); if (!room || !room.stairsOpen || room.secretCell || !room.enemyStates.some(e => !e.alive && ENEMY_TEMPLATES[e.type] && ENEMY_TEMPLATES[e.type].isBoss)) return;
+  const next = f + 1; playSfx('heartbeat'); v3SetFloor(next, gameState.runSeed); gameState.floor = next;
+  for (const m of gameState.party) if (m.level < MAX_PLAYER_LEVEL_FLOOR_1 && !(m.nextXp > 0)) m.nextXp = getRequiredXpForNextLevel(m.level);
+  gameState.sequestroUsadoNoAndar = false; V7.kid = null; V7.banner = null;
+  gameState.rooms = ROOMS_DATA.map(r => ({ ...r, visited: false, secretOpened: false, secretWestOpened: false, secretSouthOpened: false, bellRung: false, clockSolved: false, traps: (r.traps || []).map(t => ({ ...t })), chests: r.chests.map(c => ({ ...c })), props: (r.props || []).map(p => ({ ...p })), enemyStates: r.enemies.map((e, i) => ({ ...e, uid: r.id + '_en_' + i, alive: true, looted: false, px: e.x * 24 + 12, py: e.y * 24 + 12, facingAngle: Math.PI, patrolTimer: i * 1.4, alerted: false })) }));
+  gameState.mode = 'EXPLORACAO_TOP_DOWN'; enterRoom(1, 228, 180); v10ResumeExploration(); META.rec.maxInf = Math.max(META.rec.maxInf, next); saveMeta();
+  addLog(`⬇ Profundezas Sem Fim · Andar ${next} · Nível máximo ${next * 15}`, 'gold');
+};
+const _btl = window.buildCombatEnemyInstance;
+window.buildCombatEnemyInstance = function () {
+  const e = _btl.apply(this, arguments); if (!gameState.gtInf || gameState.floor < 2) return e; const k = 1 + .07 * (gameState.floor - 1), a = 1 + .05 * (gameState.floor - 1);
+  e.hp = e.maxHp = Math.round(e.maxHp * k); e.atk = Math.round(e.atk * a); e.def = Math.round(e.def * (1 + .03 * (gameState.floor - 1))); Object.values(e.limbs).forEach(l => { l.hp = l.maxHp = Math.round(l.maxHp * k); });
+  e.abilities.forEach(b => { if (b.dmg) b.dmg = Math.round(b.dmg * a); }); if (e.specialAttack) e.specialAttack.dmg = Math.round(e.specialAttack.dmg * a); e.xpReward = Math.round(e.xpReward * k); return e;
+};
+const _tv = window.triggerVictory;
+window.triggerVictory = function () {
+  const f = gameState.floor;
+  if (gameState.gtInf) {
+    META.points += 1; META.rec.maxInf = Math.max(META.rec.maxInf, f); saveMeta(); const room = getCurrentRoom();
+    if (room) { room.stairsOpen = true; room.stairsPos = window.v6PlaceStairs(room, room.enemyStates.find(e => ENEMY_TEMPLATES[e.type] && ENEMY_TEMPLATES[e.type].isBoss)); room.stairsT0 = gameState.animTime; gameState.screenShake = 14; }
+    gameState.mode = 'EXPLORACAO_TOP_DOWN'; addLog('🌀 O guardião caiu. A escadaria para as profundezas se abriu! (+1 ✦ Ponto de Melhoria)', 'gold'); addLog(`Aperte E nos degraus para descer ao andar ${f + 1}.`, 'gold'); playSfx('heartbeat'); return;
+  }
+  const r = _tv.apply(this, arguments);
+  if (f >= 5) { const pts = META.rec.wins === 0 ? 5 : 3; META.rec.wins++; META.points += pts; saveMeta(); const o = $('gt-run'), b = o && o.querySelector('button'); if (b) b.insertAdjacentHTML('beforebegin', `<div style="color:#d4a64a;font-size:18px;margin:6px 0">✦ +${pts} Pontos de Melhoria (total: ${META.points})</div>`); }
+  return r;
+};
+const _tgo = window.triggerGameOver;
+window.triggerGameOver = function (reason) { if (gameState.gtInf) { META.rec.maxInf = Math.max(META.rec.maxInf, gameState.floor); saveMeta(); reason = `${reason} — Profundezas Sem Fim: Andar ${gameState.floor} alcançado (recorde: ${META.rec.maxInf}).`; } return _tgo.call(this, reason); };
+const _uh = window.updateHUD;
+window.updateHUD = function () { const r = _uh.apply(this, arguments); try { if (gameState.gtInf && getCurrentRoom()) $('hud-room-name').textContent = `Andar ${gameState.floor} ∞ · ${getCurrentRoom().name}`; decoratePcs(); } catch (e) { } return r; };
+
+/* ---------- Mercador Itinerante ---------- */
+const CONS = { bandagem: 1, bandagem_esteril: 2, ervas_verdes: 1, antidoto: 1, agua_benta: 2, vinho_antigo: 2, opio: 2, carne_seca: 1, ensopado_restaurador: 2, tonico_vigor: 1, oleo_tocha: 1, tocha: 1, gazua: 1, bomba_incendiaria: 2, elixir_purificador: 3, banquete_sagrado: 4 };
+const SELL = { rare: 1, epic: 2, legendary: 3, mythic: 4, cursed: 4 }, EQT = ['weapon', 'offhand', 'armor', 'helm', 'accessory'];
+const price = n => Math.max(1, Math.round(n * gtM.price()));
+function stockFor(room) {
+  if (room.gtStock) return room.gtStock; const f = gameState.floor, rd = v10Rng(((gameState.runSeed || 1) + room.id * 131 + f * 17) >>> 0), pick = a => a[Math.floor(rd() * a.length)], s = [];
+  const cons = Object.keys(CONS).filter(id => ITEMS_DB[id]).sort(() => rd() - .5).slice(0, 5); cons.forEach(id => s.push({ id, p: price(CONS[id]) }));
+  Object.keys(ITEMS_DB).filter(id => ITEMS_DB[id].type === 'ingredient').sort(() => rd() - .5).slice(0, 2).forEach(id => s.push({ id, p: price(1) }));
+  Object.keys(ITEMS_DB).filter(id => /^prosthetic/.test(ITEMS_DB[id].type)).sort(() => rd() - .5).slice(0, 2).forEach(id => s.push({ id, p: price(4) }));
+  const lg = Math.min(45, 8 + 3 * (f - 1)), ep = Math.min(45, 32 + 2 * (f - 1)), base = { rare: 3, epic: 5, legendary: 8 };
+  for (let i = 0; i < 3; i++) { const x = rd() * 100, r = x < lg ? 'legendary' : x < lg + ep ? 'epic' : 'rare', pool = Object.keys(ITEMS_DB).filter(id => EQT.includes(ITEMS_DB[id].type) && ITEMS_DB[id].rarity === r && !(ITEMS_DB[id].unique && gameState.player.inventory.includes(id)));
+    if (pool.length) s.push({ id: pick(pool), p: price(base[r] + Math.floor(f / 4)) }); }
+  return room.gtStock = s;
+}
+function shopHtml(room) {
+  const p = gameState.player, st = stockFor(room), tag = id => window.gtTag(id);
+  const buy = st.map((o, i) => `<div class="shop-row ${o.sold ? 'sold' : ''}"><span>${tag(o.id)}<div class="shop-ds">${ITEMS_DB[o.id].desc || ''}</div></span><button class="grim-btn gold" ${o.sold || p.luckyCoins < o.p ? 'disabled' : ''} onclick="gtShopBuy(${i})">${o.sold ? 'Vendido' : o.p + ' 🪙'}</button></div>`).join('');
+  const sell = p.inventory.map((id, idx) => ({ id, idx })).filter(x => EQT.includes(ITEMS_DB[x.id].type) && SELL[ITEMS_DB[x.id].rarity]).filter(x => !gameState.party.some(m => [...EQT, 'accessory2'].some(s => m[s] === x.id && false))).map(x => `<div class="shop-row"><span>${tag(x.id)}</span><button class="grim-btn" onclick="gtShopSell(${x.idx})">Vender +${SELL[ITEMS_DB[x.id].rarity]} 🪙</button></div>`).join('') || '<div style="color:#9a8f82">Nenhum equipamento sobressalente com valor (peças Comuns não têm valor).</div>';
+  return `<div style="text-align:center;color:#d4a64a;font-size:19px">Suas Moedas da Sorte: <b>${p.luckyCoins} 🪙</b>${gtM.price() < 1 ? ` · desconto ${Math.round((1 - gtM.price()) * 100)}%` : ''}</div><div class="shop-hd">COMPRAR</div>${buy}<div class="shop-hd">VENDER (mochila)</div>${sell}`;
+}
+window.gtShopBuy = i => { const room = getCurrentRoom(), o = stockFor(room)[i], p = gameState.player; if (!o || o.sold || p.luckyCoins < o.p) return; p.luckyCoins -= o.p; o.sold = true; p.inventory.push(o.id); addLog('§H💰 Mercador: +1 ' + window.gtTag(o.id) + ` (−${o.p} 🪙)`, 'gold'); updateHUD(); openModal('💰 Mercador Itinerante', shopHtml(room), 'gt-shop-modal'); };
+window.gtShopSell = idx => { const room = getCurrentRoom(), p = gameState.player, id = p.inventory[idx]; if (!id || !SELL[ITEMS_DB[id].rarity]) return; const v = SELL[ITEMS_DB[id].rarity]; p.inventory.splice(idx, 1); p.luckyCoins += v; addLog(`💰 Mercador compra ${ITEMS_DB[id].name} por ${v} 🪙.`, 'gold'); updateHUD(); openModal('💰 Mercador Itinerante', shopHtml(room), 'gt-shop-modal'); };
+const _v6i = window.v6Interact;
+window.v6Interact = function (room, p) {
+  if (room && room.merchant && Math.hypot(p.px - (room.merchant.x * 24 + 12), p.py - (room.merchant.y * 24 + 12)) <= 46) { openModal('💰 Mercador Itinerante — Troca por Moedas da Sorte', shopHtml(room), 'gt-shop-modal'); return true; }
+  return _v6i.apply(this, arguments);
+};
+function drawMerchant(t) {
+  if (gameState.mode !== 'EXPLORACAO_TOP_DOWN') return; const room = getCurrentRoom(); if (!room || !room.merchant) return;
+  const x = Math.round(room.merchant.x * 24 + 12), y = Math.round(room.merchant.y * 24 + 20), bob = Math.round(Math.sin(t * 2) * 1), g = ctx; g.save(); g.imageSmoothingEnabled = false;
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - 11, y + 1, 24, 4);
+  const r = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a, y + b + bob, w, h); };
+  r(-13, -20, 9, 14, '#3a2a18'); r(-14, -21, 10, 2, '#5a4026'); r(-10, -18, 2, 2, '#a8863a');
+  r(-8, -26, 16, 22, '#2c2236'); r(-8, -26, 16, 2, '#4a3858'); r(-10, -28, 20, 6, '#241a2c'); r(-6, -24, 12, 7, '#08060a'); r(-4, -22, 2, 2, '#d4a64a'); r(2, -22, 2, 2, '#d4a64a');
+  r(-7, -8, 14, 6, '#1c1424'); r(9, -16, 2, 10, '#5a4026'); r(8, -20, 4, 5, '#d99a38'); r(9, -19, 2, 3, '#ffe39a');
+  g.globalAlpha = .16 + .06 * Math.sin(t * 5); g.fillStyle = '#ffcf6a'; g.beginPath(); g.arc(x + 10, y - 17 + bob, 15, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.font = '12px serif'; g.textAlign = 'center'; g.fillText('💰', x, y - 34 + bob); g.restore();
+}
+const _ds = window.drawScene; window.drawScene = function (t) { const r = _ds.apply(this, arguments); try { drawMerchant(t); } catch (e) { } return r; };
+const _rm = window.renderHudMinimap;
+window.renderHudMinimap = function (t) {
+  const r = _rm.apply(this, arguments); try { const cur = getCurrentRoom(); if (gameState.mode !== 'EXPLORACAO_TOP_DOWN' || !cur) return r;
+    gameState.rooms.forEach(q => { if (!q.merchant || q.hiddenFromMap || !(q.visited || Object.values(cur.exits).includes(q.id) || q === cur)) return; const rx = 14 + q.gx * 47, ry = 10 + q.gy * 42; miniCtx.font = '12px serif'; miniCtx.fillText('💰', rx + 20, ry + 14); miniCtx.strokeStyle = '#d4a64a'; miniCtx.lineWidth = 1; miniCtx.strokeRect(rx + .5, ry + .5, 35, 31); }); } catch (e) { } return r;
+};
+
+/* ---------- pílulas de buffs/debuffs ---------- */
+function pillsFor(m) {
+  const o = [], S = m.statuses || {}, B = (ic, tx, tip) => o.push({ b: 1, ic, tx, tip }), D = (ic, tx, tip, c) => o.push({ b: 0, ic, tx, tip, c: c || 'red' }), p = gameState.player, inC = !!gameState.combat;
+  if (S.bleed > 0) D('🩸', `Sangramento ${S.bleed}t: −8% HP/turno`, 'Perde 8% do HP máximo (mín. 3) no fim de cada turno.');
+  if (S.burn > 0) D('🔥', `Queimadura ${S.burn}t: −6 HP/turno, −20% DEF`, 'Dano fixo por turno e armadura derretida.', 'red');
+  if (S.infection > 0) D('☣', 'Infecção: −10% HP máx. a cada 2 turnos', 'Reduz o HP MÁXIMO permanentemente até ser curada.', 'purple');
+  if (S.fracture > 0) D('🦴', `Fratura ${S.fracture}t: −35% ATQ, VEL ×0,5`, 'Osso quebrado: golpes fracos e lentidão.');
+  if (S.panic > 0) D('👁', `Pânico ${S.panic}t: −4 Mente/turno, 45% de perder o turno`, 'Remova com Vinho, Ópio ou Tônico.', 'blue');
+  if (S.cursed > 0) D('☠', `Amaldiçoado ${S.cursed}t`, 'Marca profana; Água Benta ou Elixir Purificador dissipam.', 'purple');
+  if (m.stunned > 0) D('💫', 'Atordoado: perde o próximo turno', 'Não pode agir no próximo turno.', 'blue');
+  if ((m.hunger ?? 100) <= 0) D('🍖', 'Inanição: −30% ATQ/DEF, −3 HP/turno', 'Coma algo para se recuperar.');
+  if (m.arms < 2 && !m.prostheticArm) D('🚫', 'Braço perdido: −20% ATQ (arma 2 mãos −45%)', 'Mutilação permanente.');
+  if (m.legs < 2 && !m.prostheticLeg) D('🚫', 'Perna perdida: −4 VEL', 'Mutilação permanente.');
+  if (p && p.torchSeconds <= 0 && !gameState.party.some(x => x.hp > 0 && x.boonId === 'abyssal_eyes')) { D('🌑', 'Escuridão: −1 Mente a cada 6s', 'Acenda a tocha com Óleo ou Tocha de Resina.', 'blue'); if (m.phobiaId === 'nyctophobia') D('😨', 'Nictofobia ativa: −25% Precisão', 'A fobia piora no escuro.', 'blue'); }
+  const slots = ['weapon', 'offhand', 'armor', 'helm', 'accessory', 'accessory2'], CUR = window.gtCUR || {};
+  slots.forEach(s => { const it = m[s] && ITEMS_DB[m[s]]; if (it && it.curse && CUR[it.curse]) D('☠', `Maldição Equipada: ${CUR[it.curse].t.split(': ').slice(1).join(': ')}`, `${it.name} — ${CUR[it.curse].t}`, 'purple'); });
+  if (inC && m.defending) B('🛡', `Postura Defensiva: dano −${m.unlockedSkills && m.unlockedSkills.includes('postura_bastiao') ? 75 : 50}%`, 'Reduz o dano recebido até o próximo turno.');
+  if (inC && m.combatDefMult > 1) B('🛡', `DEF +${Math.round((m.combatDefMult - 1) * 100)}%`, 'Defesa reforçada no combate atual.');
+  if (inC && m.combatAtkMult > 1) B('⚔', `ATQ +${Math.round((m.combatAtkMult - 1) * 100)}%`, 'Ataque reforçado no combate atual.');
+  if (inC && m.combatSpdBonus > 0) B('⚡', `Acelerado: +${m.combatSpdBonus} VEL`, 'Age mais cedo na ordem de turnos.');
+  if (inC && m.combatCritBonus > 0) B('🎯', `Crítico +${Math.round(m.combatCritBonus * 100)}%`, 'Maior chance de acerto crítico.');
+  if (m.mindRegen) B('✚', 'Regeneração de Mente: +2 a cada 8s', 'Equipamento ou dádiva restaurando a Mente fora de combate.');
+  let cm = gtM.cost(); slots.forEach(s => { const it = m[s] && ITEMS_DB[m[s]]; if (it && it.mindCostMult) cm *= it.mindCostMult; }); if (cm < .99) B('✨', `Custo de Mente −${Math.round((1 - cm) * 100)}%`, 'Habilidades custam menos Mente.');
+  return o;
+}
+const pillHtml = o => `<span class="gtp ${o.b ? 'gtp-b' : 'gtp-d gtp-' + o.c}" title="${o.tip.replace(/"/g, '&quot;')}">${o.ic} ${o.tx}</span>`;
+function decoratePcs() {
+  document.querySelectorAll('#hud-party-roster .pc').forEach((el, i) => { const m = gameState.party[i]; if (!m) return; const old = el.querySelector('.gt-pills'); if (old) old.remove(); const ps = pillsFor(m); if (!ps.length) return; (el.querySelector('.pc-body') || el).insertAdjacentHTML('beforeend', `<div class="gt-pills">${ps.map(pillHtml).join('')}</div>`); });
+}
+const _rcc = window.renderCombatControls;
+window.renderCombatControls = function () { const r = _rcc.apply(this, arguments); try { document.querySelectorAll('#cp-party-rows .cp-party-row').forEach((el, i) => { const m = gameState.party[i]; if (!m) return; const ps = pillsFor(m); if (ps.length) el.insertAdjacentHTML('beforeend', `<div class="gt-pills gt-pills-c">${ps.map(pillHtml).join('')}</div>`); }); } catch (e) { } return r; };
+
+window.gtStack = (h, n) => n > 1 ? h.replace(/(<div class="nm"[^>]*>)/, `$1<b style="color:#f2d184">x${n}</b> `) : h;
+/* ---------- Index / Enciclopédia ---------- */
+const IDX = {
+  'Debuffs': [['🩸 Sangramento', 'Perde 8% do HP máximo (mín. 3) por turno enquanto durar. Cura: Bandagem Limpa/Estéril, Elixir.'], ['☣ Infecção', 'A cada 2 turnos reduz o HP MÁXIMO (10%, mín. 4). Cura: Ervas Verdes, Antídoto, Bandagem Estéril, Elixir Purificador.'], ['🔥 Queimadura', '−6 HP por turno e −20% DEF/M.DEF. Cura: Água Benta, Elixir Purificador.'], ['☠ Amaldiçoado', 'Marca profana temporária. Água Benta ou Elixir Purificador dissipam. Itens Amaldiçoados equipados aplicam maldições contínuas (veja Raridades).'], ['🦴 Fratura', '−35% ATQ e VEL pela metade. Bandagens estabilizam.'], ['👁 Pânico', '−4 Mente por turno e 45% de chance de perder o turno. Dissipado por Vinho Antigo, Ópio, Tônico de Vigor ou Urro de Guerra.'], ['💫 Atordoado', 'Perde o próximo turno. Aplicado por golpes pesados e Maça/Martelo.'], ['🍖 Inanição', 'Fome em 0%: −30% ATQ/DEF e −3 HP por turno. Alimente-se (fogueira, carnes, ensopados).'], ['🌑 Escuridão', 'Tocha apagada: −1 Mente a cada 6s (fobias pioram). Use Óleo de Tocha ou Tocha de Resina.'], ['🚫 Mutilação Permanente', 'Braço perdido: −20% ATQ (armas de 2 mãos −45%). Perna perdida: −4 VEL. Próteses mecânicas compensam.']],
+  'Buffs & Posturas': [['🛡 Postura de Escudo', '+50% DEF, postura defensiva (dano recebido −50%) e +8 Mente.'], ['🩸 Frenesi Sangrento', '+45% ATQ e +20% de Crítico neste combate.'], ['📣 Urro de Guerra', '+35% ATQ e dissipa Pânico.'], ['💨 Bomba de Fumaça', '+6 VEL e postura evasiva.'], ['🖤 Véu de Luto', '+40% DEF e +4 VEL.'], ['🛡 Bênção Protetora', 'Aliado entra em postura defensiva.'], ['⚡ Aceleração', 'Aliado ganha +5 VEL e +25% ATQ.'], ['✚ Regeneração', 'Equipamentos/dádivas com regeneração restauram +2 Mente a cada 8s.']],
+  'Elementos & Dano': [['⚔ Físico', 'Cortes, impactos e disparos. Reduzido pela DEF.'], ['🕯 Oculto/Profano', 'Armas e golpes ocultos canalizam magia; reduzido pela M.DEF.'], ['✝ Sagrado', 'Poder consagrado, eficaz contra aberrações; reduzido pela M.DEF.'], ['🔥 Fogo / Ácido', 'Bombas incendiárias e frascos corrosivos causam Queimadura e derretem armadura; inimigos de fogo podem ativar fobias.'], ['🧠 Psíquico', 'Ataca a Mente: pânico, fobias, drenagem. Zere a Mente e o grupo enlouquece.'], ['🎯 Pontos Fracos', 'Cada inimigo tem um ponto fraco; acertá-lo o deixa VULNERÁVEL. Decepe membros para desarmá-lo.']],
+  'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']]
+};
+window.gtIdxTab = n => { const keys = Object.keys(IDX); $('gt-idx-body').innerHTML = IDX[keys[n]].map(([a, b]) => `<div class="idx-row"><b>${a}</b><div>${b}</div></div>`).join(''); document.querySelectorAll('.idx-tab').forEach((e, i) => e.classList.toggle('active', i === n)); };
+window.gtOpenIndex = function () { const keys = Object.keys(IDX); openModal('📜 Index / Mecânicas', `<div class="idx-tabs">${keys.map((k, i) => `<button class="grim-btn idx-tab" onclick="gtIdxTab(${i})">${k}</button>`).join('')}</div><div id="gt-idx-body"></div>`, 'gt-idx-modal'); gtIdxTab(0); };
+
+/* ---------- UI: seletor de modo, botões, CSS ---------- */
+const css = document.createElement('style');
+css.textContent = '.gt-pills{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}.gt-pills-c{flex-basis:100%}.gtp{font-size:10px;line-height:1.2;padding:1px 4px;border:1px solid;border-radius:2px;cursor:help;white-space:normal}' +
+  '.gtp-b{color:#9be39b;border-color:#3f8f4a;background:#12261a}.gtp-d.gtp-red{color:#ff8f8f;border-color:#b02a2a;background:#2a0f12}.gtp-d.gtp-purple{color:#d3a5ff;border-color:#7e22ce;background:#220f33}.gtp-d.gtp-blue{color:#8fc3ff;border-color:#2f6bb5;background:#0f1c33}' +
+  '.tree{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tcol h4{margin:0 0 6px;color:#d4a64a;text-align:center;font-family:Cinzel,serif;font-size:14px}.tlink{text-align:center;color:#6a5a3a;line-height:8px}' +
+  '.tnode{display:flex;gap:6px;border:1px solid #6a5a3a;background:#14100c;padding:5px}.tnode.lock{opacity:.45}.tnode.max{border-color:#d4a64a;box-shadow:0 0 6px #d4a64a66 inset}.tic{font-size:22px}.tbody{font-size:13px}.pips{color:#d4a64a;letter-spacing:1px}.td{color:#b5aa9d;font-size:12px;margin:2px 0}.treq{color:#c07a7a;font-size:11px}.tbody button{font-size:12px;padding:2px 6px;margin-top:3px}' +
+  '.shop-hd{margin:10px 0 4px;color:#d4a64a;font-family:Cinzel,serif;border-bottom:1px solid #6a5a3a}.shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px solid #2a2218}.shop-row.sold{opacity:.4}.shop-ds{font-size:12px;color:#9a8f82}' +
+  '.idx-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.idx-tab.active{border-color:#d4a64a;color:#f2d184}.idx-row{padding:5px 2px;border-bottom:1px solid #2a2218;font-size:15px}.idx-row b{color:#f0dcb4}' +
+  '#gt-mode{margin:6px auto;padding:6px 10px;border:1px solid #6a5a3a;background:#12100c;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:16px;color:#cfc5b8}#gt-mode label{cursor:pointer}';
+document.head.appendChild(css);
+function refreshInfo() { const e = $('gt-meta-info'); if (e) e.innerHTML = `✦ <b>${META.points}</b> Pontos · Recorde ∞: Andar <b>${META.rec.maxInf}</b> · Vitórias: <b>${META.rec.wins}</b>`; }
+function installUi() {
+  const prev = $('preview-panel'); if (prev && !$('gt-mode')) {
+    prev.insertAdjacentHTML('afterend', `<div id="gt-mode"><span>Modo de Jogo:</span><label><input type="radio" name="gtmode" value="normal" checked> Modo Normal (5 Andares + Epílogo)</label><label><input type="radio" name="gtmode" value="inf"> Modo Infinito (Profundezas Sem Fim)</label><button class="grim-btn gold" onclick="gtOpenTree()">🜏 Mesa de Melhorias</button><button class="grim-btn" onclick="gtOpenIndex()">📜 Index / Mecânicas</button><span id="gt-meta-info" style="color:#d4a64a"></span></div>`);
+    document.querySelectorAll('input[name="gtmode"]').forEach(r => r.addEventListener('change', () => { window.gtSelMode = r.value; }));
+  }
+  const hm = $('btn-hud-map'); if (hm && !$('btn-hud-index')) hm.insertAdjacentHTML('afterend', '<button id="btn-hud-index" class="grim-btn" onclick="gtOpenIndex()">📜 Index / Mecânicas</button>');
+  refreshInfo();
+}
+installUi();
+const _rc = window.returnToCreation; if (typeof _rc === 'function') window.returnToCreation = function () { const r = _rc.apply(this, arguments); installUi(); return r; };
 })();
 
 window.addEventListener('load', () => {
