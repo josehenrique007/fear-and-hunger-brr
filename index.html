@@ -4153,7 +4153,7 @@ function loadFromBedSave() {
       unlockedSkills: [],
       ...m
     }));
-    gameState.party[0] = gameState.player;
+    { const li = gameState.party.findIndex(x => x && x.gtLeader); gameState.party[li < 0 ? 0 : li] = gameState.player; }
     for(const m of gameState.party)if(m.level<MAX_PLAYER_LEVEL_FLOOR_1&&!(m.nextXp>0))m.nextXp=getRequiredXpForNextLevel(m.level);
     gameState.npcs = (data.npcs || []).map(n => ({
       ...n,
@@ -5778,7 +5778,7 @@ function enemyTurn(enemy, enemyIdx) {
     triggerGameOver('Todos os membros do grupo tombaram.');
     return;
   }
-  const targetIdx = aliveIndices[Math.floor(Math.random() * aliveIndices.length)];
+  const targetIdx = window.gtPickTarget(aliveIndices);
   const targetMember = gameState.party[targetIdx];
 
   if (enemy.markedTargetIdx >= 0) {
@@ -5924,7 +5924,7 @@ function enemyTurn(enemy, enemyIdx) {
     const animType = (ab.id === 'gole_acido' || ab.id === 'grito_lacerante' || ab.id === 'sorriso_perturbador' || ab.id === 'lamento_carmesim' || ab.id === 'tinta_eterna') ? 'magic' : 'slash';
     triggerAttackAnimation('enemy', enemyIdx, null, targetIdx, animType, '#ff5938', () => {
       for (let h = 0; h < hits; h++) {
-        const curTargetIdx = h === 0 ? targetIdx : aliveIndices[Math.floor(Math.random() * aliveIndices.length)];
+        const curTargetIdx = h === 0 ? targetIdx : window.gtPickTarget(aliveIndices);
         const curMember = gameState.party[curTargetIdx];
         if (!curMember || curMember.hp <= 0) continue;
         if (ab.dmg > 0) {
@@ -5997,6 +5997,7 @@ function applyDamageToPartyMember(enemy, targetIdx, rawDmg, statusInflicted, isS
 
   const effectiveDef = Math.floor(stats.def * (1 - armorPierce));
   let dmg = Math.max(3, rawDmg - Math.floor(effectiveDef * 0.6));
+  if (!isSpecial && targetIdx >= 2) dmg = Math.max(2, Math.floor(dmg * 0.8));
   if (member.defending) {
     const bastion = member.unlockedSkills && member.unlockedSkills.includes('postura_bastiao');
     dmg = Math.floor(dmg * (bastion ? 0.25 : 0.5));
@@ -8242,10 +8243,10 @@ function drawExplorationScene(t) {
 
 function getWidePartyFeet(W) {
   return [
-    { x: Math.round(W * 0.34), y: 296 },
-    { x: Math.round(W * 0.23), y: 272 },
-    { x: Math.round(W * 0.23), y: 332 },
-    { x: Math.round(W * 0.12), y: 300 }
+    { x: Math.round(W * 0.35), y: 282 },
+    { x: Math.round(W * 0.30), y: 336 },
+    { x: Math.round(W * 0.20), y: 270 },
+    { x: Math.round(W * 0.15), y: 326 }
   ];
 }
 
@@ -10092,7 +10093,7 @@ wrap('startNewDungeon', () => { window.gtRun = fresh(); gtRun.rooms.add('1:' + g
 const host = () => document.getElementById('end-overlay').parentNode;
 function closeRun() { const o = document.getElementById('gt-run'); if (o) o.remove(); }
 function showSummary() {
-  closeRun(); const g = gtRun, party = gameState.party, lead = party[0], cl = [...g.cursed];
+  closeRun(); const g = gtRun, party = gameState.party, lead = gameState.player || party[0], cl = [...g.cursed];
   const alive = party.filter(m => m.hp > 0), o = document.createElement('div'); o.id = 'gt-run';
   const row = (a, b) => `<div>${a}</div><div><b>${b}</b></div>`;
   o.innerHTML = `<h2>⚰ O Coração do Abismo Silenciou</h2><div style="color:#b5aa9d;margin-bottom:8px">Resumo da Descida</div><div class="g">` +
@@ -10110,7 +10111,7 @@ const FLV = {
   caster: 'As vozes que antes sussurravam agora silenciam, e esse silêncio é o mais ensurdecedor dos hinos.'
 };
 window.gtEpilogue = function () {
-  closeRun(); const g = gtRun, party = gameState.party, lead = party[0], alive = party.filter(m => m.hp > 0), dead = party.length - alive.length, cur = g.cursed.size;
+  closeRun(); const g = gtRun, party = gameState.party, lead = gameState.player || party[0], alive = party.filter(m => m.hp > 0), dead = party.length - alive.length, cur = g.cursed.size;
   const arch = ARCH[lead.classId], cn = (CLASSES.find(c => c.id === lead.classId) || {}).name || lead.shortName;
   const ps = [
     `A escadaria final desabou atrás de ${cn} como a garganta de um gigante que enfim parou de respirar. O Arauto do Abismo Sem Nome tombou, e a escuridão que sempre pareceu viva recuou, devagar, como maré cansada.`,
@@ -10358,7 +10359,9 @@ function pillsFor(m) {
   let cm = gtM.cost(); slots.forEach(s => { const it = m[s] && ITEMS_DB[m[s]]; if (it && it.mindCostMult) cm *= it.mindCostMult; }); if (cm < .99) B('✨', `Custo de Mente −${Math.round((1 - cm) * 100)}%`, 'Habilidades custam menos Mente.');
   return o;
 }
+window.gtPills = pillsFor;
 const pillHtml = o => `<span class="gtp ${o.b ? 'gtp-b' : 'gtp-d gtp-' + o.c}" title="${o.tip.replace(/"/g, '&quot;')}">${o.ic} ${o.tx}</span>`;
+window.gtPillHtml = pillHtml;
 function decoratePcs() {
   document.querySelectorAll('#hud-party-roster .pc').forEach((el, i) => { const m = gameState.party[i]; if (!m) return; const old = el.querySelector('.gt-pills'); if (old) old.remove(); const ps = pillsFor(m); if (!ps.length) return; (el.querySelector('.pc-body') || el).insertAdjacentHTML('beforeend', `<div class="gt-pills">${ps.map(pillHtml).join('')}</div>`); });
 }
@@ -10397,6 +10400,81 @@ function installUi() {
 }
 installUi();
 const _rc = window.returnToCreation; if (typeof _rc === 'function') window.returnToCreation = function () { const r = _rc.apply(this, arguments); installUi(); return r; };
+})();
+
+/* ============================================================================
+   V15 — STATUS ATIVOS NO INVENTÁRIO + FORMAÇÃO / ORDEM DA PARTY
+   ============================================================================ */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const FRONT = 2;
+window.gtRoleOf = i => (i < FRONT ? 'Vanguarda' : 'Retaguarda');
+window.gtPickTarget = a => { const w = a.map(i => (i < FRONT ? 3 : 1)); let r = Math.random() * w.reduce((x, y) => x + y, 0); for (let k = 0; k < a.length; k++) { r -= w[k]; if (r < 0) return a[k]; } return a[a.length - 1]; };
+const inCombat = () => !!gameState.combat || gameState.mode === 'COMBATE_TURNO';
+window.gtMove = function (i, d) {
+  if (inCombat()) { addLog('A formação só pode ser alterada fora do combate.', 'system'); return; }
+  const P = gameState.party, j = i + d; if (j < 0 || j >= P.length) return;
+  const mv = P[i]; [P[i], P[j]] = [P[j], P[i]]; selectedInventoryMemberIdx = P.indexOf(mv);
+  addLog(`⚔ Formação: ${mv.shortName} agora é ${j + 1}º (${gtRoleOf(j)}).`, 'gold');
+  updateHUD(); openInventoryModal();
+};
+const _snd = window.startNewDungeon;
+window.startNewDungeon = function () { const r = _snd.apply(this, arguments); if (gameState.player) gameState.player.gtLeader = true; return r; };
+
+/* ---------- status ativos do personagem selecionado ---------- */
+function extraBuffs(m) {
+  const o = [], B = (ic, tx, tip) => o.push({ b: 1, ic, tx, tip });
+  const boon = (typeof BOONS !== 'undefined' ? BOONS : []).find(b => b.id === m.boonId); if (boon) B('✦', `Dádiva: ${boon.name}`, boon.desc);
+  (m.unlockedSkills || []).forEach(s => { const h = HEXEN_SKILLS.find(x => x.id === s); if (h) B('🕯', `Ritual: ${h.name}`, h.desc); });
+  if (m.immuneInfection) B('🛡', 'Imune a Infecção', 'Habilidade de classe: nunca contrai Infecção.');
+  if (m.boonId === 'ironmind') B('🛡', 'Imune a Pânico inicial', 'Dádiva Mente Blindada.');
+  ['weapon', 'offhand', 'armor', 'helm', 'accessory', 'accessory2'].forEach(s => { const it = m[s] && ITEMS_DB[m[s]]; if (!it) return; Object.keys(it).filter(k => /^immune/.test(k) && it[k]).forEach(k => B('🛡', `Imune a ${({ immuneCurse: 'Amaldiçoado', immuneFracture: 'Fratura', immuneInfection: 'Infecção', immuneBleed: 'Sangramento', immunePanic: 'Pânico', immuneBurn: 'Queimadura' })[k] || k.slice(6)}`, `Concedido por ${it.name}.`)); });
+  return o;
+}
+function statusHtml(m) {
+  const all = window.gtPills(m), deb = all.filter(o => !o.b), buf = all.filter(o => o.b).concat(extraBuffs(m));
+  const row = o => `<div class="gt-srow">${window.gtPillHtml(o)}<div class="gt-sexp">${o.tip}</div></div>`;
+  return `<div class="sec-title" style="margin-top:8px;">🩺 Status &amp; Condições Ativas</div><div class="pv-box gt-status" style="margin-top:0;">` +
+    (deb.length ? `<div class="gt-sh gt-sh-d">Aflições</div>${deb.map(row).join('')}` : `<div class="gt-ok">✔ Saudável — Nenhuma aflição ativa</div>`) +
+    (buf.length ? `<div class="gt-sh gt-sh-b">Bênçãos &amp; Efeitos Positivos</div>${buf.map(row).join('')}` : '') + `</div>`;
+}
+function formHtml() {
+  const P = gameState.party, sel = selectedInventoryMemberIdx, lock = inCombat();
+  return `<div class="gt-form"><div class="gt-fh">⚔ Formação do Grupo <span>· 1º/2º Vanguarda (mais atacados) · 3º/4º Retaguarda (−20% de dano direto)</span></div><div class="gt-frow">` +
+    P.map((m, i) => `<div class="gt-fc ${i < FRONT ? 'front' : 'back'} ${i === sel ? 'sel' : ''} ${m.hp <= 0 ? 'dead' : ''}"><div class="gt-pos">${i + 1}º · ${i < FRONT ? '🛡 Vanguarda' : '🏹 Retaguarda'}</div><div class="gt-nm" onclick="selectInventoryMember(${i})">${m === gameState.player ? '👑 ' : ''}${m.shortName}</div><div class="gt-btns"><button class="grim-btn" ${lock || i === 0 ? 'disabled' : ''} onclick="gtMove(${i},-1)">▲ Subir</button><button class="grim-btn" ${lock || i === P.length - 1 ? 'disabled' : ''} onclick="gtMove(${i},1)">▼ Descer</button></div></div>`).join('') +
+    `</div>${lock ? '<div class="gt-lock">🔒 Indisponível durante o combate.</div>' : ''}</div>`;
+}
+const _oi = window.openInventoryModal;
+window.openInventoryModal = function () {
+  const r = _oi.apply(this, arguments);
+  try {
+    const body = $('modal-body'), lay = body && body.querySelector('.inv-layout'); if (!lay) return r;
+    const m = gameState.party[selectedInventoryMemberIdx]; if (!m) return r;
+    lay.insertAdjacentHTML('beforebegin', formHtml());
+    const boxes = lay.querySelectorAll('.inv-col:first-child > .pv-box'); const anchor = boxes[boxes.length - 1]; if (anchor) anchor.insertAdjacentHTML('afterend', statusHtml(m));
+  } catch (e) { console.error('v15', e); }
+  return r;
+};
+const _uh = window.updateHUD;
+window.updateHUD = function () {
+  const r = _uh.apply(this, arguments);
+  try { document.querySelectorAll('#hud-party-roster .pc').forEach((el, i) => { const n = el.querySelector('.pc-name span'); if (n && !n.querySelector('.gt-rb')) n.insertAdjacentHTML('afterbegin', `<b class="gt-rb ${i < FRONT ? 'f' : 'b'}" title="${gtRoleOf(i)}">${i + 1}º${i < FRONT ? '🛡' : '🏹'}</b> `); }); } catch (e) { }
+  return r;
+};
+const _rcc = window.renderCombatControls;
+window.renderCombatControls = function () {
+  const r = _rcc.apply(this, arguments);
+  try { document.querySelectorAll('#cp-party-rows .cp-party-row .cp-member-name').forEach((el, i) => { if (!el.querySelector('.gt-rb')) el.insertAdjacentHTML('afterbegin', `<b class="gt-rb ${i < FRONT ? 'f' : 'b'}" title="${gtRoleOf(i)}">${i + 1}º${i < FRONT ? '🛡' : '🏹'}</b> `); }); } catch (e) { }
+  return r;
+};
+const css = document.createElement('style');
+css.textContent = '.gt-form{border:1px solid #6a5a3a;background:#100d0a;padding:5px 7px;margin-bottom:6px;flex:none}.gt-fh{font-family:Cinzel,serif;color:#d4a64a;font-size:14px}.gt-fh span{font-family:inherit;color:#9a8f82;font-size:12px}' +
+  '.gt-frow{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.gt-fc{flex:1 1 130px;border:1px solid #3a2f24;padding:3px 5px;background:#16120d}.gt-fc.front{border-left:3px solid #c0553a}.gt-fc.back{border-left:3px solid #4a7aa8}.gt-fc.sel{box-shadow:0 0 6px #d4a64a88 inset;border-color:#d4a64a}.gt-fc.dead{opacity:.5}' +
+  '.gt-pos{font-size:11px;color:#b5aa9d}.gt-nm{font-size:15px;color:#f0dcb4;cursor:pointer}.gt-btns{display:flex;gap:3px;margin-top:2px}.gt-btns button{font-size:11px;padding:1px 5px}.gt-lock{font-size:12px;color:#c07a7a;margin-top:3px}' +
+  '.gt-status{font-size:13px}.gt-sh{font-family:Cinzel,serif;font-size:12px;margin:4px 0 2px}.gt-sh-d{color:#e07a7a}.gt-sh-b{color:#8fd68f}.gt-srow{margin-bottom:4px}.gt-srow .gtp{font-size:12px}.gt-sexp{font-size:12px;color:#9a8f82;margin:1px 0 0 4px}.gt-ok{color:#8fd68f;font-size:14px;padding:3px 0}' +
+  '.gt-rb{font-size:10px;padding:0 3px;border-radius:2px;margin-right:2px}.gt-rb.f{color:#ffb39a;background:#3a1810}.gt-rb.b{color:#a8cdf0;background:#10243a}';
+document.head.appendChild(css);
 })();
 
 window.addEventListener('load', () => {
