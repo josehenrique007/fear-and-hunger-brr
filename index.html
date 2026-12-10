@@ -6283,7 +6283,7 @@ function getItemCategoryLabel(it) {
     weapon: 'Arma (Mão Principal)', offhand: 'Mão Secundária / Foco', armor: 'Armadura / Traje',
     helm: 'Elmo / Capuz', accessory: 'Acessório', consumable: 'Consumível', ingredient: 'Ingrediente',
     tool: 'Ferramenta', recipe_book: 'Tomo de Receita', soul_item: 'Alma Única',
-    prosthetic_arm: 'Prótese de Braço', prosthetic_leg: 'Prótese de Perna'
+    prosthetic_arm: 'Prótese de Braço', prosthetic_leg: 'Prótese de Perna', grimoire: '📖 Grimório Elemental'
   };
   const rarity = it.unique ? 'Único / Relíquia' : (it.type === 'soul_item' ? 'Raro' : 'Comum');
   return `${map[it.type] || 'Item'} · ${rarity}`;
@@ -6612,12 +6612,13 @@ function bagItemHtml(idx, id, m, mi) {
       : it.type === 'recipe_book' ? 'Ler Receita'
       : it.type === 'soul_item' ? 'Absorver Alma'
       : (it.type === 'ingredient' || it.type === 'tool') ? 'Inspecionar'
+      : it.type === 'grimoire' ? `📖 Equipar em ${m.shortName}`
       : 'Equipar';
-    const blocked = (id === 'grimorio' && ARCH[m.classId] === 'martial');
+    const blocked = (id === 'grimorio' && ARCH[m.classId] === 'martial') || (it.type === 'grimoire' && m.boonId === 'cursed');
     right = blocked
       ? `<button class="grim-btn blocked" disabled>🚫 Bloqueado</button>`
       : `<button class="grim-btn" onclick="useInventoryItem(${idx});openInventoryModal();">${lbl}</button>`;
-    if (blocked) extra = `<div class="warn">⚠ Classes marciais não podem ler grimórios.</div>`;
+    if (blocked) extra = `<div class="warn">⚠ ${it.type === 'grimoire' ? 'A maldição selou os elementos arcanos: Amaldiçoados não abrem grimórios.' : 'Classes marciais não podem ler grimórios.'}</div>`;
   }
   return `<div class="inv-item ${it.unique ? 'unique-item' : ''}" ${tt}>
     <div><div class="nm">${it.unique ? '💎 ' : ''}${it.name}</div><div class="ds">${it.desc}</div>${extra}</div>
@@ -10381,7 +10382,7 @@ const IDX = {
   'Buffs & Posturas': [['🛡 Postura de Escudo', '+50% DEF, postura defensiva (dano recebido −50%) e +8 Mente.'], ['🩸 Frenesi Sangrento', '+45% ATQ e +20% de Crítico neste combate.'], ['📣 Urro de Guerra', '+35% ATQ e dissipa Pânico.'], ['💨 Bomba de Fumaça', '+6 VEL e postura evasiva.'], ['🖤 Véu de Luto', '+40% DEF e +4 VEL.'], ['🛡 Bênção Protetora', 'Aliado entra em postura defensiva.'], ['⚡ Aceleração', 'Aliado ganha +5 VEL e +25% ATQ.'], ['✚ Regeneração', 'Equipamentos/dádivas com regeneração restauram +2 Mente a cada 8s.']],
   'Elementos & Dano': [['⚔ Físico', 'Cortes, impactos e disparos. Reduzido pela DEF.'], ['🕯 Oculto/Profano', 'Armas e golpes ocultos canalizam magia; reduzido pela M.DEF.'], ['✝ Sagrado', 'Poder consagrado, eficaz contra aberrações; reduzido pela M.DEF.'], ['🔥 Fogo / Ácido', 'Bombas incendiárias e frascos corrosivos causam Queimadura e derretem armadura; inimigos de fogo podem ativar fobias.'], ['🧠 Psíquico', 'Ataca a Mente: pânico, fobias, drenagem. Zere a Mente e o grupo enlouquece.'], ['🎯 Pontos Fracos', 'Cada inimigo tem um ponto fraco; acertá-lo o deixa VULNERÁVEL. Decepe membros para desarmá-lo.']],
   'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']],
-  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal: máx. Nv. 25 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']]
+  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal: máx. Nv. 25 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']]
 };
 window.gtIdxTab = n => { const keys = Object.keys(IDX); $('gt-idx-body').innerHTML = IDX[keys[n]].map(([a, b]) => `<div class="idx-row"><b>${a}</b><div>${b}</div></div>`).join(''); document.querySelectorAll('.idx-tab').forEach((e, i) => e.classList.toggle('active', i === n)); };
 window.gtOpenIndex = function () { const keys = Object.keys(IDX); openModal('📜 Index / Mecânicas', `<div class="idx-tabs">${keys.map((k, i) => `<button class="grim-btn idx-tab" onclick="gtIdxTab(${i})">${k}</button>`).join('')}</div><div id="gt-idx-body"></div>`, 'gt-idx-modal'); gtIdxTab(0); };
@@ -10531,6 +10532,8 @@ const KINDS = [
 ];
 window.gtElems = ELEMS;
 window.gtElemSkills = el => ELEMS[el] ? KINDS.map((k, i) => ({ idx: i, el, kind: k, name: ELEMS[el].nm[i], cost: k.cost, desc: `${k.tag}. ${ELEMS[el].st}` })) : [];
+window.gtGrim = {}; /* registro id -> { el, idx } dos grimórios */
+window.gtAllElemSkills = m => { const out = []; if (m.awakenedElement) gtElemSkills(m.awakenedElement).forEach(s => out.push(Object.assign({}, s, { book: false }))); (m.grimoires || []).forEach(id => { const g = window.gtGrim[id]; if (g) out.push(Object.assign({}, gtElemSkills(g.el)[g.idx], { book: true, gid: id })); }); return out; };
 
 const SFX = { veneno: ['square', 180, 90, .35, .18], fogo: ['sawtooth', 300, 900, .3, .2], escuridao: ['sine', 220, 40, .5, .3], gelo: ['triangle', 1900, 1100, .35, .2], luz: ['sine', 660, 1320, .45, .22], vento: ['sawtooth', 250, 1200, .4, .12], fisico: ['square', 150, 50, .2, .3] };
 function elemSfx(el) {
@@ -10558,7 +10561,7 @@ function elemStatus(m, t, el, k) {
   else if (el === 'fisico') { if (Math.random() < (strong ? .75 : .4)) applyEnemyBleed(t); if (k.id === 'massive') { t.atk = Math.max(3, Math.floor(t.atk * .88)); addLog(`🦴 ${t.name} sofre Fratura (−12% ATQ)!`, 'gold'); } }
 }
 function runElem(m, ai, limbKey) {
-  const c = gameState.combat, el = m.awakenedElement, sk = gtElemSkills(el)[ai], E = ELEMS[el]; if (!c || !sk) return;
+  const c = gameState.combat, sk = gtAllElemSkills(m)[ai], el = sk && sk.el, E = ELEMS[el]; if (!c || !sk) return;
   const k = sk.kind, cost = window.gtCost(m, k.cost); if (m.mind < cost) return;
   changeMemberMind(m, -cost); combatMenuView = 'main'; pendingCombatAction = null;
   const enemy = getActiveCombatEnemy(), aIdx = c.activePartyIdx, selIdx = c.selectedEnemyIdx;
@@ -10584,7 +10587,7 @@ function runElem(m, ai, limbKey) {
 }
 window.gtOpenElem = function () { combatMenuView = 'elem'; renderCombatControls(); };
 window.gtPickElem = function (i) {
-  const c = gameState.combat; if (!c || c.activePartyIdx < 0) return; const m = gameState.party[c.activePartyIdx], sk = gtElemSkills(m.awakenedElement)[i]; if (!sk) return;
+  const c = gameState.combat; if (!c || c.activePartyIdx < 0) return; const m = gameState.party[c.activePartyIdx], sk = gtAllElemSkills(m)[i]; if (!sk) return;
   const cost = window.gtCost(m, sk.cost); if (m.mind < cost) return;
   if (sk.kind.id === 'single' || sk.kind.id === 'massive') { pendingCombatAction = { kind: 'elem', idx: i, name: sk.name, cost, fromSkills: false }; combatMenuView = 'target_limb'; renderCombatControls(); }
   else runElem(m, i, null);
@@ -10612,15 +10615,17 @@ window.renderCombatControls = function () {
   const r = _rcc.apply(this, arguments);
   try {
     const c = gameState.combat, left = $('cp-left'); if (!c || !left || c.activePartyIdx < 0 || gameState.AGUARDANDO_COIN_TOSS) return r;
-    const m = gameState.party[c.activePartyIdx], E = m && ELEMS[m.awakenedElement];
+    const m = gameState.party[c.activePartyIdx]; if (!m) return r;
+    const E = ELEMS[m.awakenedElement], all = gtAllElemSkills(m);
     if (combatMenuView === 'main') {
       const btns = left.querySelectorAll('.cp-menu-list > button.cp-cmd-btn'); if (!btns[1] || left.querySelector('.gt-elem-btn')) return r;
-      btns[1].insertAdjacentHTML('afterend', E
-        ? `<button class="grim-btn cp-cmd-btn gt-elem-btn" style="border-color:${E.c}" data-tt-title="Elemento: ${E.n}" data-tt-cost="5 ataques · 8 a 30 Mente" data-tt-desc="${esc(E.st)}" onclick="gtOpenElem()"><span>${E.ic} Elemento: ${E.n}</span><span style="font-size:16px;color:${E.c}">(5) ▸</span></button>`
-        : `<button class="grim-btn cp-cmd-btn gt-elem-btn" disabled data-tt-title="Elemento adormecido" data-tt-cost="Desperta no Nível 2" data-tt-desc="Suba o primeiro nível para sortear o elemento."><span>🔒 Elemento</span><span style="font-size:16px;color:#9a8f82">Nv. 2</span></button>`);
-    } else if (combatMenuView === 'elem' && E) {
-      left.innerHTML = `<div class="cp-sub-hdr"><span>${E.ic} ${E.n.toUpperCase()}</span><span>${Math.round(m.mind)} MENTE</span></div><div class="cp-menu-list">` +
-        gtElemSkills(m.awakenedElement).map(s => { const cost = window.gtCost(m, s.cost); return `<button class="grim-btn cp-cmd-btn" ${m.mind < cost ? 'disabled' : ''} style="border-color:${E.c}66" data-tt-title="${esc(s.name)}" data-tt-cost="Custo: ${cost} Mente" data-tt-desc="${esc(s.desc)}" onclick="gtPickElem(${s.idx})"><span>${s.name}</span><span style="font-size:16px;color:${E.c}">${cost} Mente</span></button>`; }).join('') +
+      const nb = all.filter(s => s.book).length;
+      btns[1].insertAdjacentHTML('afterend', all.length
+        ? `<button class="grim-btn cp-cmd-btn gt-elem-btn" style="border-color:${E ? E.c : '#d4a64a'}" data-tt-title="${E ? 'Elemento: ' + E.n : 'Grimórios Elementais'}" data-tt-cost="${all.length} ataques · 8 a 30 Mente${nb ? ' · ' + nb + ' de grimório' : ''}" data-tt-desc="${esc(E ? E.st : 'Ataques ensinados pelos grimórios equipados.')}" onclick="gtOpenElem()"><span>${E ? E.ic + ' Elemento: ' + E.n : '📖 Elemento: Grimórios'}</span><span style="font-size:16px;color:${E ? E.c : '#d4a64a'}">(${all.length}) ▸</span></button>`
+        : `<button class="grim-btn cp-cmd-btn gt-elem-btn" disabled data-tt-title="Elemento adormecido" data-tt-cost="Desperta no Nível 2" data-tt-desc="Suba o primeiro nível para sortear o elemento, ou equipe um grimório."><span>🔒 Elemento</span><span style="font-size:16px;color:#9a8f82">Nv. 2</span></button>`);
+    } else if (combatMenuView === 'elem' && all.length) {
+      left.innerHTML = `<div class="cp-sub-hdr"><span>${E ? E.ic + ' ' + E.n.toUpperCase() : '📖 GRIMÓRIOS'}</span><span>${Math.round(m.mind)} MENTE</span></div><div class="cp-menu-list">` +
+        all.map((s, i) => { const SE = ELEMS[s.el], cost = window.gtCost(m, s.cost); return `<button class="grim-btn cp-cmd-btn" ${m.mind < cost ? 'disabled' : ''} style="border-color:${SE.c}66" data-tt-title="${esc((s.book ? '📖 ' : '') + s.name)}" data-tt-cost="Custo: ${cost} Mente${s.book ? ' · Grimório · ' + SE.n : ''}" data-tt-desc="${esc(s.desc)}" onclick="gtPickElem(${i})"><span>${s.book ? '📖 ' : ''}${s.name}${s.book ? ` <i style="color:${SE.c};font-size:14px;font-style:normal">${SE.ic}</i>` : ''}</span><span style="font-size:16px;color:${SE.c}">${cost} Mente</span></button>`; }).join('') +
         `<button class="grim-btn cp-cmd-btn back-btn" onclick="combatMenuBack()">← Voltar</button></div>`;
     }
   } catch (e) { console.error('v16', e); }
@@ -10673,7 +10678,7 @@ window.openInventoryModal = function () {
   try {
     const body = $('modal-body'), m = gameState.party[selectedInventoryMemberIdx]; if (!body || !m || body.querySelector('.gt-el')) return r; const E = ELEMS[m.awakenedElement];
     const html = E ? `<div class="gt-el" style="border-color:${E.c}"><b style="color:${E.c}">${E.ic} Elemento Desperto: ${E.n}</b> <span>${E.st}</span><div>${gtElemSkills(m.awakenedElement).map(s => `${s.name} <i>(${s.cost}M)</i>`).join(' · ')}</div></div>` : `<div class="gt-el"><b>🔒 Elemento adormecido</b> <span>Desperta ao subir para o Nível 2.</span></div>`;
-    const f = body.querySelector('.gt-form'), lay = body.querySelector('.inv-layout'); if (f) f.insertAdjacentHTML('afterend', html); else if (lay) lay.insertAdjacentHTML('beforebegin', html);
+    const html2 = html + gtGrimSlotsHtml(m, selectedInventoryMemberIdx), f = body.querySelector('.gt-form'), lay = body.querySelector('.inv-layout'); if (f) f.insertAdjacentHTML('afterend', html2); else if (lay) lay.insertAdjacentHTML('beforebegin', html2);
   } catch (e) { console.error('v16', e); }
   return r;
 };
@@ -10702,6 +10707,61 @@ window.buildCombatEnemyInstance = function () {
   return e;
 };
 
+
+/* ---------- 6. GRIMÓRIOS ELEMENTAIS: drop em baús, até 3 equipados por personagem ---------- */
+const GRIM_MAX = 3, GRIM_CHEST_CHANCE = 0.5;           /* chance de um baú soltar um grimório */
+const GRIM_W = [30, 18, 12, 18, 10];                    /* peso do sorteio do ataque: golpe, rajada, massivo, AoE leve, AoE forte */
+const GRIM_RAR = ['common', 'rare', 'epic', 'rare', 'epic'];
+POOL6.forEach(el => KINDS.forEach((k, i) => {            /* Físico fica de fora: segue a regra do sorteio comum */
+  const id = `gtgrim_${el}_${i}`, E = ELEMS[el]; window.gtGrim[id] = { el, idx: i };
+  ITEMS_DB[id] = { name: `Grimório: ${E.nm[i]}`, type: 'grimoire', element: el, rarity: GRIM_RAR[i], noDrop: true, desc: `Tomo de ${E.n}. Ensina ${E.nm[i]} (${k.cost} Mente): ${k.tag}. ${E.st}` };
+}));
+function rollGrimoire() {
+  const el = POOL6[rnd(POOL6.length)]; let r = Math.random() * GRIM_W.reduce((x, y) => x + y, 0), i = 0;
+  for (; i < KINDS.length - 1; i++) { r -= GRIM_W[i]; if (r < 0) break; }
+  return `gtgrim_${el}_${i}`;
+}
+window.gtRollGrimoire = rollGrimoire;
+const _foc = window.finalizeOpenChest;
+window.finalizeOpenChest = function (chest) {
+  const r = _foc.apply(this, arguments);
+  try { if (Math.random() < GRIM_CHEST_CHANCE) { const id = rollGrimoire(); gameState.player.inventory.push(id); addLog('§H📖 Baú saqueado: +1 ' + window.gtTag(id) + '!', 'gold'); updateHUD(); } } catch (e) { console.error('v17', e); }
+  return r;
+};
+function equipGrimoire(idx, m) {
+  const p = gameState.player, id = p.inventory[idx], g = window.gtGrim[id]; if (!g || !m) return false;
+  const E = ELEMS[g.el];
+  if (m.boonId === 'cursed') { addLog(`☠ ${m.shortName}: a maldição selou os elementos arcanos — o grimório se recusa a abrir.`, 'blood'); return false; }
+  m.grimoires = m.grimoires || [];
+  if (m.grimoires.length >= GRIM_MAX) { addLog(`${m.shortName} já carrega ${GRIM_MAX} grimórios. Remova um antes de equipar outro.`, 'blood'); return false; }
+  if (m.grimoires.some(x => window.gtGrim[x] && window.gtGrim[x].el === g.el && window.gtGrim[x].idx === g.idx) || (m.awakenedElement === g.el)) { addLog(`${m.shortName} já domina ${E.nm[g.idx]}${m.awakenedElement === g.el ? ' (é do seu elemento)' : ''}. O grimório seria redundante.`, 'blood'); return false; }
+  p.inventory.splice(idx, 1); m.grimoires.push(id); playSfx('craft');
+  addLog(`📖 ${m.shortName} equipou ${ITEMS_DB[id].name} — ${E.nm[g.idx]} agora está na aba Elemento.`, 'gold'); updateHUD(); return true;
+}
+const _uii = window.useInventoryItem;
+window.useInventoryItem = function (idx, tm) {
+  const p = gameState.player, it = ITEMS_DB[p.inventory[idx]];
+  if (it && it.type === 'grimoire') { if (inCombat()) addLog('Grimórios só podem ser trocados fora do combate.', 'system'); else equipGrimoire(idx, tm || gameState.party[selectedInventoryMemberIdx] || p); return; }
+  return _uii.apply(this, arguments);
+};
+window.gtUnequipGrimoire = function (mi, slot) {
+  const m = gameState.party[mi]; if (!m || !m.grimoires || !m.grimoires[slot]) return;
+  if (inCombat()) { addLog('Grimórios só podem ser trocados fora do combate.', 'system'); return; }
+  const id = m.grimoires.splice(slot, 1)[0]; gameState.player.inventory.push(id);
+  addLog(`📖 ${m.shortName} guardou ${ITEMS_DB[id].name} na mochila.`, 'system'); updateHUD(); openInventoryModal();
+};
+window.gtGrimSlotsHtml = (m, mi) => {
+  const L = m.grimoires || [], lock = inCombat(); let h = `<div class="gt-gr"><b style="color:#d4a64a">📖 Grimórios Equipados (${L.length}/${GRIM_MAX})</b>`;
+  if (m.boonId === 'cursed') h += `<div style="color:#c9a0ff;font-size:12px">☠ A maldição selou os elementos arcanos: não pode usar grimórios.</div>`;
+  for (let s = 0; s < GRIM_MAX; s++) {
+    const g = L[s] && window.gtGrim[L[s]];
+    if (!g) { h += `<div class="gt-gs empty">— vazio —</div>`; continue; }
+    const E = ELEMS[g.el], k = KINDS[g.idx];
+    h += `<div class="gt-gs" style="border-color:${E.c}88"><span>📖 <b style="color:${E.c}">${E.ic} ${E.nm[g.idx]}</b> <i>${k.cost}M · ${k.tag}</i></span><button class="grim-btn" ${lock ? 'disabled' : ''} onclick="gtUnequipGrimoire(${mi},${s})">Remover</button></div>`;
+  }
+  return h + '</div>';
+};
+
 const css = document.createElement('style');
 css.textContent = '#gt-lv-ov{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at center,rgba(48,10,16,.93),rgba(4,2,4,.98));display:flex;align-items:center;justify-content:center;padding:10px;animation:gtlvf .35s}@keyframes gtlvf{from{opacity:0}to{opacity:1}}' +
   '.gt-lv-box{max-width:560px;width:100%;max-height:96vh;overflow:auto;background:linear-gradient(#1a1410,#0d0a08);border:3px double #b8903c;box-shadow:0 0 40px #b8903c55,inset 0 0 30px #000;padding:14px 18px;text-align:center;color:#e8dcc4;font-family:VT323,monospace}' +
@@ -10710,7 +10770,8 @@ css.textContent = '#gt-lv-ov{position:fixed;inset:0;z-index:100000;background:ra
   '.gt-wwrap{position:relative;width:220px;margin:16px auto 10px}.gt-ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:#f5d27a;font-size:30px;z-index:2;text-shadow:0 0 8px #000}' +
   '.gt-wheel{position:relative;width:220px;height:220px;border-radius:50%;border:4px solid #b8903c;box-shadow:0 0 24px #000,inset 0 0 22px #000;transition:transform 4.3s cubic-bezier(.12,.7,.1,1)}.gt-wl{position:absolute;left:50%;top:50%;font-size:28px;text-shadow:0 0 4px #000}' +
   '.gt-mv{display:inline-flex;gap:2px;margin-left:4px}.gt-mv button{font-size:10px;line-height:1;padding:1px 4px;background:#1a1410;color:#d4a64a;border:1px solid #6a5a3a;cursor:pointer}.gt-mv button:disabled{opacity:.3;cursor:default}' +
-  '.gt-fc.pos{border-left:3px solid #d4a64a}.gt-el{border:1px solid #6a5a3a;background:#100d0a;padding:4px 7px;margin-bottom:6px;font-size:14px;color:#cfc5b8;flex:none}.gt-el span{color:#9a8f82;font-size:12px}.gt-el i{color:#79a7cf;font-style:normal}';
+  '.gt-fc.pos{border-left:3px solid #d4a64a}.gt-el{border:1px solid #6a5a3a;background:#100d0a;padding:4px 7px;margin-bottom:6px;font-size:14px;color:#cfc5b8;flex:none}.gt-el span{color:#9a8f82;font-size:12px}.gt-el i{color:#79a7cf;font-style:normal}' +
+  '.gt-gr{border:1px solid #6a5a3a;background:#100d0a;padding:4px 7px;margin-bottom:6px;font-size:14px;color:#cfc5b8;flex:none}.gt-gs{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #3a2f24;padding:2px 5px;margin-top:3px}.gt-gs.empty{color:#857b70;justify-content:center}.gt-gs i{color:#9a8f82;font-style:normal;font-size:12px}.gt-gs button{font-size:12px;padding:1px 6px;flex:none}';
 document.head.appendChild(css);
 })();
 
