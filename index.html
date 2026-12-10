@@ -2886,7 +2886,9 @@ function playSfx(type) {
    ============================================================================ */
 const SAVE_KEY = 'abismo_fome_bed_save_v4';
 const BESTIARY_KEY = 'abismo_fome_bestiary_v1';
-let MAX_PLAYER_LEVEL_FLOOR_1 = 15;
+let MAX_PLAYER_LEVEL_FLOOR_1 = 5;
+function gtAbsCap() { return gameState.gtInf ? 50 : 25; }
+function gtCapFor(f) { f = Math.max(1, Number(f) || 1); return Math.min(gtAbsCap(), f * 5); } // maxLevelForCurrentFloor
 const TORCH_MAX_SECONDS = 180;
 
 let selectedClassIdx = 0;
@@ -3026,9 +3028,10 @@ function createCharacterEntity(cls, boon, phobia, isMain) {
 }
 
 function grantMemberXp(member, amount) {
-  if (!member || member.level >= MAX_PLAYER_LEVEL_FLOOR_1) return;
+  if (!member || member.level >= MAX_PLAYER_LEVEL_FLOOR_1) return; // teto do andar: não acumula XP excedente
   member.xp += amount;
   let leveledUp = false;
+  const before = { level: member.level, maxHp: member.maxHp, maxMind: member.maxMind, atk: member.baseAtk, def: member.baseDef, mdef: member.baseMagDef, spd: member.spd, crit: member.crit || 0, acc: member.acc || 0 };
 
   while (member.level < MAX_PLAYER_LEVEL_FLOOR_1 && member.xp >= member.nextXp) {
     member.xp -= member.nextXp;
@@ -3045,12 +3048,14 @@ function grantMemberXp(member, amount) {
     member.baseDef += 1;
     member.baseMagDef += 1;
     if (member.level % 2 === 0) member.spd += 1;
+    member.crit = (member.crit || 0) + 0.005;
+    member.acc = Math.min(1.1, (member.acc || 0.88) + 0.004);
 
     if (member.level >= MAX_PLAYER_LEVEL_FLOOR_1) {
       member.level = MAX_PLAYER_LEVEL_FLOOR_1;
       member.xp = 0;
       member.nextXp = 0;
-      addLog(`⭐ LEVEL UP! ${member.shortName} alcançou o Nível ${MAX_PLAYER_LEVEL_FLOOR_1} — MAX!`, 'gold');
+      addLog(`⭐ LEVEL UP! ${member.shortName} alcançou o Nível ${MAX_PLAYER_LEVEL_FLOOR_1} — ${member.level >= gtAbsCap() ? 'MAX!' : 'MAX DO ANDAR!'}`, 'gold');
     } else {
       member.nextXp = getRequiredXpForNextLevel(member.level);
       addLog(`⭐ LEVEL UP! ${member.shortName} subiu para o Nível ${member.level}! (+${hpGain} HP, +${mindGain} Mente, +2 ATQ, +1 DEF)`, 'gold');
@@ -3059,6 +3064,7 @@ function grantMemberXp(member, amount) {
 
   if (leveledUp && gameState.player) {
     spawnFloatingText(`LEVEL UP! Nv.${member.level}`, gameState.player.px, gameState.player.py - 16, '#f5d27a');
+    if (window.gtQueueLevelUp) window.gtQueueLevelUp(member, before);
   }
 }
 
@@ -4126,13 +4132,13 @@ function loadFromBedSave() {
       v3SetFloor(data.v3.floor, data.v3.seed);
       gameState.floor = data.v3.floor;
       gameState.runSeed = data.v3.seed;
-      MAX_PLAYER_LEVEL_FLOOR_1 = data.v3.floor * 15;
+      MAX_PLAYER_LEVEL_FLOOR_1 = gtCapFor(data.v3.floor);
       gameState.sequestroUsadoNoAndar = !!data.v3.kidnapUsed;
     } else {
       v3SetFloor(1, null);
       gameState.floor = 1;
       gameState.runSeed = null;
-      MAX_PLAYER_LEVEL_FLOOR_1 = 15;
+      MAX_PLAYER_LEVEL_FLOOR_1 = gtCapFor(1);
     }
 
     gameState.player = data.player;
@@ -4599,7 +4605,7 @@ function buildCombatEnemyInstance(enemyState, idx, enemyFirstStrike) {
     category: tpl.category,
     isBoss: !!tpl.isBoss,
     isMiniBoss: !!tpl.isMiniBoss,
-    xpReward: Math.round((tpl.xpBase || 40) * (1 + lvl * 0.14) * 1.28),
+    xpReward: Math.round((tpl.xpBase || 40) * (1 + lvl * 0.14) * 0.62),
     weakPoint: tpl.weakPoint,
     vulnerable: false,
     hp: scaledHp,
@@ -4728,6 +4734,7 @@ function advanceToNextCombatTurn() {
     if (candidates.length > 0) {
       candidates.sort((a, b) => (b.gauge !== a.gauge) ? b.gauge - a.gauge : (a.type === 'party' ? -1 : 1));
       nextActor = candidates[0];
+      if (nextActor.type === 'party' && window.gtOrderedPartyActor) nextActor = window.gtOrderedPartyActor(nextActor);
     }
   }
 
@@ -5997,7 +6004,6 @@ function applyDamageToPartyMember(enemy, targetIdx, rawDmg, statusInflicted, isS
 
   const effectiveDef = Math.floor(stats.def * (1 - armorPierce));
   let dmg = Math.max(3, rawDmg - Math.floor(effectiveDef * 0.6));
-  if (!isSpecial && targetIdx >= 2) dmg = Math.max(2, Math.floor(dmg * 0.8));
   if (member.defending) {
     const bastion = member.unlockedSkills && member.unlockedSkills.includes('postura_bastiao');
     dmg = Math.floor(dmg * (bastion ? 0.25 : 0.5));
@@ -6675,7 +6681,7 @@ function openInventoryModal() {
           </div>
           <div class="pv-box" style="flex:1;margin:0;">
             <div class="cinzel" style="color:#c8a97e;font-size:15px;">${m.name}</div>
-            <div style="font-size:14px;color:#d4a64a;">Nível ${m.level} · ${m.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? 'MAX' : `XP ${m.xp}/${m.nextXp}`}</div>
+            <div style="font-size:14px;color:#d4a64a;">Nível ${m.level} · ${m.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? (m.level >= gtAbsCap() ? 'MAX' : 'MAX DO ANDAR') : `XP ${m.xp}/${m.nextXp}`}</div>
             <span class="badge ${arch}">${ARCH_INFO[arch].label}</span>
           </div>
         </div>
@@ -6949,7 +6955,7 @@ function updateHUD() {
           <div class="bar mind" title="Mente"><i style="width:${mind}%"></i></div>
           <div class="bar-lbl"><span>MENTE</span><span>${Math.round(m.mind)}/${m.maxMind}</span></div>
           <div class="bar xp" title="XP"><i style="width:${xp}%"></i></div>
-          <div class="bar-lbl"><span>XP</span><span>${max ? 'MAX' : m.xp + '/' + m.nextXp}</span></div>
+          <div class="bar-lbl"><span>XP</span><span>${max ? (m.level >= gtAbsCap() ? 'MAX' : 'MAX DO ANDAR') : m.xp + '/' + m.nextXp}</span></div>
         </div>
       </div>
     `;
@@ -7972,7 +7978,7 @@ function v3Descend() {
   playSfx('heartbeat');
   v3SetFloor(2, gameState.runSeed);
   gameState.floor = 2;
-  MAX_PLAYER_LEVEL_FLOOR_1 = 30;
+  MAX_PLAYER_LEVEL_FLOOR_1 = gtCapFor(2);
   gameState.rooms = ROOMS_DATA.map(r => ({
     ...r,
     visited: r.id === 31,
@@ -7997,7 +8003,7 @@ function v3Descend() {
     }))
   }));
   gameState.mode = 'EXPLORACAO_TOP_DOWN';
-  addLog('⬇ Vocês descem rumo às CATACUMBAS PROFUNDAS (2º Andar — Cap Nível 30).', 'gold');
+  addLog('⬇ Vocês descem rumo às CATACUMBAS PROFUNDAS (2º Andar — Cap Nível 10).', 'gold');
   enterRoom(31, 9 * 24 + 12, 7 * 24 + 12);
   updateHUD();
 }
@@ -9457,13 +9463,13 @@ function v10Generate(f,seed){const def=V10_FLOORS[f],rand=v10Rng((seed||8723)+f*
 }
 const v10OriginalSetFloor=v3SetFloor;
 window.v3SetFloor=function(f,seed){f=Math.max(1,Math.min(5,Number(f)||1));if(f<=2){v10OriginalSetFloor(f,seed);v10Connect(ROOMS_DATA);const pool=V10_ENEMIES.filter(x=>x[2]===f&&!x[6]);const rooms=ROOMS_DATA.filter(r=>!r.bed&&r.enemies.length===1&&!ENEMY_TEMPLATES[r.enemies[0].type].isBoss);pool.forEach((e,i)=>{const r=rooms[i];if(r)r.enemies.push({type:e[0],name:e[1],level:r.enemies[0].level,x:12,y:10});});if(f===2){const boss=ROOMS_DATA.find(r=>r.id===50);boss.enemies[0].isBoss=true;}}
- else{ROOMS_DATA.splice(0,ROOMS_DATA.length,...v10Generate(f,seed));V3.floor=f;V3.seed=seed;V3.spawnId=V10_FLOORS[f].start;document.getElementById('game-screen').dataset.floor=String(f);}MAX_PLAYER_LEVEL_FLOOR_1=V10_FLOORS[f].cap;};
+ else{ROOMS_DATA.splice(0,ROOMS_DATA.length,...v10Generate(f,seed));V3.floor=f;V3.seed=seed;V3.spawnId=V10_FLOORS[f].start;document.getElementById('game-screen').dataset.floor=String(f);}MAX_PLAYER_LEVEL_FLOOR_1=gtCapFor(f);};
 const v10Start=startNewDungeon;
 window.startNewDungeon=function(){gameState.floor=1;gameState.runSeed=Math.floor(Math.random()*2147483647);v3SetFloor(1,gameState.runSeed);const ret=v10Start.apply(this,arguments);v10ResumeExploration();return ret;};
 // Keep boss progression mandatory. The existing secret-cell route reaches the current guardian.
 window.v3Descend=function(){const f=gameState.floor,room=getCurrentRoom();if(f>=5||!room?.stairsOpen||room.secretCell||!room.enemyStates.some(e=>!e.alive&&ENEMY_TEMPLATES[e.type]?.isBoss))return;const next=f+1;playSfx('heartbeat');v3SetFloor(next,gameState.runSeed);gameState.floor=next;for(const m of gameState.party)if(m.level<MAX_PLAYER_LEVEL_FLOOR_1&&!(m.nextXp>0))m.nextXp=getRequiredXpForNextLevel(m.level);gameState.sequestroUsadoNoAndar=false;V7.kid=null;V7.banner=null;
  gameState.rooms=ROOMS_DATA.map(r=>({...r,visited:false,secretOpened:false,secretWestOpened:false,secretSouthOpened:false,bellRung:false,clockSolved:false,traps:(r.traps||[]).map(t=>({...t})),chests:r.chests.map(c=>({...c})),props:(r.props||[]).map(p=>({...p})),enemyStates:r.enemies.map((e,i)=>({...e,uid:r.id+'_en_'+i,alive:true,looted:false,px:e.x*24+12,py:e.y*24+12,facingAngle:Math.PI,patrolTimer:i*1.4,alerted:false}))}));
- gameState.mode='EXPLORACAO_TOP_DOWN';enterRoom(V10_FLOORS[next].start,228,180);v10ResumeExploration();addLog(`⬇ ${V10_FLOORS[next].name} · Andar ${next}/5 · Nível máximo ${next*15}`, 'gold');};
+ gameState.mode='EXPLORACAO_TOP_DOWN';enterRoom(V10_FLOORS[next].start,228,180);v10ResumeExploration();addLog(`⬇ ${V10_FLOORS[next].name} · Andar ${next}/5 · Nível máximo ${gtCapFor(next)}`, 'gold');};
 // Ensure bridge entrances can be reached without crossing impassable abyss tiles.
 const v10Tiles=buildRoomTiles;window.buildRoomTiles=function(room){const g=v10Tiles(room);if(room.floor==='abyss'){if(room.exits.N)for(let y=1;y<=7;y++)for(let x=9;x<=10;x++)if(g[y][x]==='abyss')g[y][x]='bridge';if(room.exits.S)for(let y=7;y<14;y++)for(let x=9;x<=10;x++)if(g[y][x]==='abyss')g[y][x]='bridge';}return g;};
 function v10ResumeExploration(){const room=getCurrentRoom();if(!room||!gameState.player)return;gameState.mode='EXPLORACAO_TOP_DOWN';gameState.coinCallback=null;gameState.screenShake=0;gameState.hitFlash=0;gameState.particles=[];gameState.floatingTexts=[];if(window.V7){V7.kid=null;V7.banner=null;}closeModal();closeBottomDialogue();for(const id of ['coin-overlay','end-overlay']){const el=document.getElementById(id);el.classList.remove('active');el.style.opacity='';}room.tileGrid=buildRoomTiles(room);if(window.v8Restore)window.v8Restore();const p=gameState.player;if(!Number.isFinite(p.px)||!Number.isFinite(p.py)){p.px=108;p.py=180;}resolveUnstuckPosition(room,p);canvas.style.opacity='1';canvas.style.visibility='visible';canvas.style.display='block';syncCanvasResolutionForMode();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;lastFrameTime=performance.now();updateHUD();}
@@ -10247,7 +10253,7 @@ function addMerchant(rooms, f, seed) {
 if (!Object.getOwnPropertyDescriptor(window, 'V3_SPAWN_ID')) Object.defineProperty(window, 'V3_SPAWN_ID', { configurable: true, get: () => V3.spawnId });
 const _sf = window.v3SetFloor;
 window.v3SetFloor = function (f, seed) {
-  if (gameState.gtInf) { f = Math.max(1, Number(f) || 1); const rooms = genInf(f, seed); addMerchant(rooms, f, seed); ROOMS_DATA.splice(0, ROOMS_DATA.length, ...rooms); V3.floor = f; V3.seed = seed; V3.spawnId = 1; $('game-screen').dataset.floor = String(((f - 1) % 5) + 1); MAX_PLAYER_LEVEL_FLOOR_1 = f * 15; return; }
+  if (gameState.gtInf) { f = Math.max(1, Number(f) || 1); const rooms = genInf(f, seed); addMerchant(rooms, f, seed); ROOMS_DATA.splice(0, ROOMS_DATA.length, ...rooms); V3.floor = f; V3.seed = seed; V3.spawnId = 1; $('game-screen').dataset.floor = String(((f - 1) % 5) + 1); MAX_PLAYER_LEVEL_FLOOR_1 = gtCapFor(f); return; }
   _sf.call(this, f, seed); addMerchant(ROOMS_DATA, f, seed);
 };
 const _snd = window.startNewDungeon;
@@ -10264,7 +10270,7 @@ window.v3Descend = function () {
   gameState.sequestroUsadoNoAndar = false; V7.kid = null; V7.banner = null;
   gameState.rooms = ROOMS_DATA.map(r => ({ ...r, visited: false, secretOpened: false, secretWestOpened: false, secretSouthOpened: false, bellRung: false, clockSolved: false, traps: (r.traps || []).map(t => ({ ...t })), chests: r.chests.map(c => ({ ...c })), props: (r.props || []).map(p => ({ ...p })), enemyStates: r.enemies.map((e, i) => ({ ...e, uid: r.id + '_en_' + i, alive: true, looted: false, px: e.x * 24 + 12, py: e.y * 24 + 12, facingAngle: Math.PI, patrolTimer: i * 1.4, alerted: false })) }));
   gameState.mode = 'EXPLORACAO_TOP_DOWN'; enterRoom(1, 228, 180); v10ResumeExploration(); META.rec.maxInf = Math.max(META.rec.maxInf, next); saveMeta();
-  addLog(`⬇ Profundezas Sem Fim · Andar ${next} · Nível máximo ${next * 15}`, 'gold');
+  addLog(`⬇ Profundezas Sem Fim · Andar ${next} · Nível máximo ${gtCapFor(next)}`, 'gold');
 };
 const _btl = window.buildCombatEnemyInstance;
 window.buildCombatEnemyInstance = function () {
@@ -10374,7 +10380,8 @@ const IDX = {
   'Debuffs': [['🩸 Sangramento', 'Perde 8% do HP máximo (mín. 3) por turno enquanto durar. Cura: Bandagem Limpa/Estéril, Elixir.'], ['☣ Infecção', 'A cada 2 turnos reduz o HP MÁXIMO (10%, mín. 4). Cura: Ervas Verdes, Antídoto, Bandagem Estéril, Elixir Purificador.'], ['🔥 Queimadura', '−6 HP por turno e −20% DEF/M.DEF. Cura: Água Benta, Elixir Purificador.'], ['☠ Amaldiçoado', 'Marca profana temporária. Água Benta ou Elixir Purificador dissipam. Itens Amaldiçoados equipados aplicam maldições contínuas (veja Raridades).'], ['🦴 Fratura', '−35% ATQ e VEL pela metade. Bandagens estabilizam.'], ['👁 Pânico', '−4 Mente por turno e 45% de chance de perder o turno. Dissipado por Vinho Antigo, Ópio, Tônico de Vigor ou Urro de Guerra.'], ['💫 Atordoado', 'Perde o próximo turno. Aplicado por golpes pesados e Maça/Martelo.'], ['🍖 Inanição', 'Fome em 0%: −30% ATQ/DEF e −3 HP por turno. Alimente-se (fogueira, carnes, ensopados).'], ['🌑 Escuridão', 'Tocha apagada: −1 Mente a cada 6s (fobias pioram). Use Óleo de Tocha ou Tocha de Resina.'], ['🚫 Mutilação Permanente', 'Braço perdido: −20% ATQ (armas de 2 mãos −45%). Perna perdida: −4 VEL. Próteses mecânicas compensam.']],
   'Buffs & Posturas': [['🛡 Postura de Escudo', '+50% DEF, postura defensiva (dano recebido −50%) e +8 Mente.'], ['🩸 Frenesi Sangrento', '+45% ATQ e +20% de Crítico neste combate.'], ['📣 Urro de Guerra', '+35% ATQ e dissipa Pânico.'], ['💨 Bomba de Fumaça', '+6 VEL e postura evasiva.'], ['🖤 Véu de Luto', '+40% DEF e +4 VEL.'], ['🛡 Bênção Protetora', 'Aliado entra em postura defensiva.'], ['⚡ Aceleração', 'Aliado ganha +5 VEL e +25% ATQ.'], ['✚ Regeneração', 'Equipamentos/dádivas com regeneração restauram +2 Mente a cada 8s.']],
   'Elementos & Dano': [['⚔ Físico', 'Cortes, impactos e disparos. Reduzido pela DEF.'], ['🕯 Oculto/Profano', 'Armas e golpes ocultos canalizam magia; reduzido pela M.DEF.'], ['✝ Sagrado', 'Poder consagrado, eficaz contra aberrações; reduzido pela M.DEF.'], ['🔥 Fogo / Ácido', 'Bombas incendiárias e frascos corrosivos causam Queimadura e derretem armadura; inimigos de fogo podem ativar fobias.'], ['🧠 Psíquico', 'Ataca a Mente: pânico, fobias, drenagem. Zere a Mente e o grupo enlouquece.'], ['🎯 Pontos Fracos', 'Cada inimigo tem um ponto fraco; acertá-lo o deixa VULNERÁVEL. Decepe membros para desarmá-lo.']],
-  'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']]
+  'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']],
+  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal: máx. Nv. 25 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']]
 };
 window.gtIdxTab = n => { const keys = Object.keys(IDX); $('gt-idx-body').innerHTML = IDX[keys[n]].map(([a, b]) => `<div class="idx-row"><b>${a}</b><div>${b}</div></div>`).join(''); document.querySelectorAll('.idx-tab').forEach((e, i) => e.classList.toggle('active', i === n)); };
 window.gtOpenIndex = function () { const keys = Object.keys(IDX); openModal('📜 Index / Mecânicas', `<div class="idx-tabs">${keys.map((k, i) => `<button class="grim-btn idx-tab" onclick="gtIdxTab(${i})">${k}</button>`).join('')}</div><div id="gt-idx-body"></div>`, 'gt-idx-modal'); gtIdxTab(0); };
@@ -10409,8 +10416,8 @@ const _rc = window.returnToCreation; if (typeof _rc === 'function') window.retur
 'use strict';
 const $ = id => document.getElementById(id);
 const FRONT = 2;
-window.gtRoleOf = i => (i < FRONT ? 'Vanguarda' : 'Retaguarda');
-window.gtPickTarget = a => { const w = a.map(i => (i < FRONT ? 3 : 1)); let r = Math.random() * w.reduce((x, y) => x + y, 0); for (let k = 0; k < a.length; k++) { r -= w[k]; if (r < 0) return a[k]; } return a[a.length - 1]; };
+window.gtRoleOf = i => (i + 1) + 'º Lugar';
+window.gtPickTarget = a => a[Math.floor(Math.random() * a.length)]; // sem peso de posição
 const inCombat = () => !!gameState.combat || gameState.mode === 'COMBATE_TURNO';
 window.gtMove = function (i, d) {
   if (inCombat()) { addLog('A formação só pode ser alterada fora do combate.', 'system'); return; }
@@ -10441,8 +10448,8 @@ function statusHtml(m) {
 }
 function formHtml() {
   const P = gameState.party, sel = selectedInventoryMemberIdx, lock = inCombat();
-  return `<div class="gt-form"><div class="gt-fh">⚔ Formação do Grupo <span>· 1º/2º Vanguarda (mais atacados) · 3º/4º Retaguarda (−20% de dano direto)</span></div><div class="gt-frow">` +
-    P.map((m, i) => `<div class="gt-fc ${i < FRONT ? 'front' : 'back'} ${i === sel ? 'sel' : ''} ${m.hp <= 0 ? 'dead' : ''}"><div class="gt-pos">${i + 1}º · ${i < FRONT ? '🛡 Vanguarda' : '🏹 Retaguarda'}</div><div class="gt-nm" onclick="selectInventoryMember(${i})">${m === gameState.player ? '👑 ' : ''}${m.shortName}</div><div class="gt-btns"><button class="grim-btn" ${lock || i === 0 ? 'disabled' : ''} onclick="gtMove(${i},-1)">▲ Subir</button><button class="grim-btn" ${lock || i === P.length - 1 ? 'disabled' : ''} onclick="gtMove(${i},1)">▼ Descer</button></div></div>`).join('') +
+  return `<div class="gt-form"><div class="gt-fh">⚔ Formação do Grupo <span>· A ordem define a sequência de turnos (1º → 2º → 3º → 4º) e a posição na arena. Sem bônus ou penalidades.</span></div><div class="gt-frow">` +
+    P.map((m, i) => `<div class="gt-fc pos ${i === sel ? 'sel' : ''} ${m.hp <= 0 ? 'dead' : ''}"><div class="gt-pos">${i + 1}º Lugar</div><div class="gt-nm" onclick="selectInventoryMember(${i})">${m === gameState.player ? '👑 ' : ''}${m.shortName}</div><div class="gt-btns"><button class="grim-btn" ${lock || i === 0 ? 'disabled' : ''} onclick="gtMove(${i},-1)">▲ Subir</button><button class="grim-btn" ${lock || i === P.length - 1 ? 'disabled' : ''} onclick="gtMove(${i},1)">▼ Descer</button></div></div>`).join('') +
     `</div>${lock ? '<div class="gt-lock">🔒 Indisponível durante o combate.</div>' : ''}</div>`;
 }
 const _oi = window.openInventoryModal;
@@ -10459,13 +10466,13 @@ window.openInventoryModal = function () {
 const _uh = window.updateHUD;
 window.updateHUD = function () {
   const r = _uh.apply(this, arguments);
-  try { document.querySelectorAll('#hud-party-roster .pc').forEach((el, i) => { const n = el.querySelector('.pc-name span'); if (n && !n.querySelector('.gt-rb')) n.insertAdjacentHTML('afterbegin', `<b class="gt-rb ${i < FRONT ? 'f' : 'b'}" title="${gtRoleOf(i)}">${i + 1}º${i < FRONT ? '🛡' : '🏹'}</b> `); }); } catch (e) { }
+  try { document.querySelectorAll('#hud-party-roster .pc').forEach((el, i) => { const n = el.querySelector('.pc-name span'); if (n && !n.querySelector('.gt-rb')) n.insertAdjacentHTML('afterbegin', `<b class="gt-rb f" title="${gtRoleOf(i)}">${i + 1}º</b> `); }); } catch (e) { }
   return r;
 };
 const _rcc = window.renderCombatControls;
 window.renderCombatControls = function () {
   const r = _rcc.apply(this, arguments);
-  try { document.querySelectorAll('#cp-party-rows .cp-party-row .cp-member-name').forEach((el, i) => { if (!el.querySelector('.gt-rb')) el.insertAdjacentHTML('afterbegin', `<b class="gt-rb ${i < FRONT ? 'f' : 'b'}" title="${gtRoleOf(i)}">${i + 1}º${i < FRONT ? '🛡' : '🏹'}</b> `); }); } catch (e) { }
+  try { document.querySelectorAll('#cp-party-rows .cp-party-row .cp-member-name').forEach((el, i) => { if (!el.querySelector('.gt-rb')) el.insertAdjacentHTML('afterbegin', `<b class="gt-rb f" title="${gtRoleOf(i)}">${i + 1}º</b> `); }); } catch (e) { }
   return r;
 };
 const css = document.createElement('style');
@@ -10474,6 +10481,236 @@ css.textContent = '.gt-form{border:1px solid #6a5a3a;background:#100d0a;padding:
   '.gt-pos{font-size:11px;color:#b5aa9d}.gt-nm{font-size:15px;color:#f0dcb4;cursor:pointer}.gt-btns{display:flex;gap:3px;margin-top:2px}.gt-btns button{font-size:11px;padding:1px 5px}.gt-lock{font-size:12px;color:#c07a7a;margin-top:3px}' +
   '.gt-status{font-size:13px}.gt-sh{font-family:Cinzel,serif;font-size:12px;margin:4px 0 2px}.gt-sh-d{color:#e07a7a}.gt-sh-b{color:#8fd68f}.gt-srow{margin-bottom:4px}.gt-srow .gtp{font-size:12px}.gt-sexp{font-size:12px;color:#9a8f82;margin:1px 0 0 4px}.gt-ok{color:#8fd68f;font-size:14px;padding:3px 0}' +
   '.gt-rb{font-size:10px;padding:0 3px;border-radius:2px;margin-right:2px}.gt-rb.f{color:#ffb39a;background:#3a1810}.gt-rb.b{color:#a8cdf0;background:#10243a}';
+document.head.appendChild(css);
+})();
+
+/* ============================================================================
+   V16 — ORDEM DO GRUPO · 7 ELEMENTOS (35 ATAQUES) · LEVEL UP / SORTEIO · LEVEL CAP 25/50
+   ============================================================================ */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const inCombat = () => !!gameState.combat || gameState.mode === 'COMBATE_TURNO';
+const rnd = n => Math.floor(Math.random() * n);
+
+/* ---------- 1. ORDEM DO GRUPO (1º-4º Lugar, sem bônus/penalidade) ---------- */
+function syncMain() { const mm = gameState.party.find(x => x && x.isMain); if (mm && gameState.player !== mm) gameState.player = mm; }
+window.gtSyncMain = syncMain;
+window.gtMove = function (i, d) {
+  if (inCombat()) { addLog('A ordem do grupo só pode ser alterada fora do combate.', 'system'); return; }
+  const P = gameState.party, j = i + d; if (j < 0 || j >= P.length) return;
+  const mv = P[i]; [P[i], P[j]] = [P[j], P[i]]; syncMain(); selectedInventoryMemberIdx = P.indexOf(mv);
+  addLog(`⚔ Ordem do grupo: ${mv.shortName} agora é o ${j + 1}º Lugar.`, 'gold');
+  updateHUD(); const bd = $('modal-backdrop'); if (bd && bd.classList.contains('active')) openInventoryModal();
+};
+/* sequência exata de turnos do grupo: 1º → 2º → 3º → 4º (inimigos continuam pela VEL) */
+window.gtOrderedPartyActor = function (best) {
+  const c = gameState.combat, P = gameState.party, n = P.length, cur = Number.isInteger(c.gtCursor) ? c.gtCursor : -1;
+  for (let k = 1; k <= n; k++) { const i = (cur + k) % n; if (P[i].hp > 0) { c.gtCursor = i; P[i].gauge = Math.max(P[i].gauge, 100); return { type: 'party', idx: i, gauge: P[i].gauge }; } }
+  return best;
+};
+const _lb = window.loadFromBedSave; window.loadFromBedSave = function () { const r = _lb.apply(this, arguments); try { syncMain(); } catch (e) { } return r; };
+
+/* ---------- 2. OS 7 ELEMENTOS ---------- */
+const ELEMS = {
+  veneno: { n: 'Veneno', ic: '☣', c: '#6fdc3a', st: 'Aplica Infecção: dano contínuo e corrói DEF/M.DEF.', nm: ['Dardo Peçonhento', 'Chuva de Esporos', 'Golpe Corrosivo', 'Névoa Tóxica', 'Praga do Abismo'] },
+  fogo: { n: 'Fogo', ic: '🔥', c: '#ff7a2a', st: 'Aplica Queimadura: dano contínuo por fogo.', nm: ['Lança de Brasa', 'Rajada de Fagulhas', 'Punho Ígneo', 'Onda de Calor', 'Inferno Carmesim'] },
+  escuridao: { n: 'Escuridão', ic: '🌑', c: '#9b5de5', st: 'Aplica Amaldiçoado e drena Mente do alvo para o conjurador.', nm: ['Toque Sombrio', 'Enxame de Sombras', 'Lâmina do Vazio', 'Véu Opressor', 'Eclipse Profano'] },
+  gelo: { n: 'Gelo', ic: '❄', c: '#7fd0ff', st: 'Reduz Velocidade e pode Atordoar.', nm: ['Estilhaço Glacial', 'Tempestade de Agulhas', 'Martelo de Geada', 'Sopro Polar', 'Era Glacial'] },
+  luz: { n: 'Luz', ic: '✦', c: '#ffd86b', st: 'Purifica o conjurador; +50% de dano contra mortos-vivos e abissais.', nm: ['Raio Consagrado', 'Chuva de Centelhas', 'Lança do Julgamento', 'Aurora Purificadora', 'Colunas do Juízo'] },
+  vento: { n: 'Vento', ic: '🌀', c: '#7fe8e0', st: 'Ignora 50% da defesa; alta precisão e +1 VEL de combate.', nm: ['Corte de Vento', 'Furacão de Lâminas', 'Cisalha Sônica', 'Rajada Cortante', 'Ciclone Abissal'] },
+  fisico: { n: 'Físico', ic: '⚔', c: '#c0392b', st: 'Impacto bruto: causa Sangramento ou Fratura.', nm: ['Golpe Brutal', 'Chuva de Golpes', 'Esmagamento Selvagem', 'Varredura de Aço', 'Massacre Sangrento'] }
+};
+const POOL6 = ['veneno', 'fogo', 'escuridao', 'gelo', 'luz', 'vento']; /* Físico só via Amaldiçoado */
+const KINDS = [
+  { id: 'single', cost: 8, mult: 1.0, tag: 'Golpe focado em 1 membro do inimigo' },
+  { id: 'chaos', cost: 16, mult: 0.5, tag: '5 golpes em membros sorteados' },
+  { id: 'massive', cost: 24, mult: 2.6, tag: 'Impacto devastador em 1 membro' },
+  { id: 'aoeL', cost: 14, mult: 0.7, tag: 'Dano leve em todos os inimigos' },
+  { id: 'aoeH', cost: 30, mult: 1.6, tag: 'Cataclismo em todos os inimigos' }
+];
+window.gtElems = ELEMS;
+window.gtElemSkills = el => ELEMS[el] ? KINDS.map((k, i) => ({ idx: i, el, kind: k, name: ELEMS[el].nm[i], cost: k.cost, desc: `${k.tag}. ${ELEMS[el].st}` })) : [];
+
+const SFX = { veneno: ['square', 180, 90, .35, .18], fogo: ['sawtooth', 300, 900, .3, .2], escuridao: ['sine', 220, 40, .5, .3], gelo: ['triangle', 1900, 1100, .35, .2], luz: ['sine', 660, 1320, .45, .22], vento: ['sawtooth', 250, 1200, .4, .12], fisico: ['square', 150, 50, .2, .3] };
+function elemSfx(el) {
+  if (!audioEnabled || !audioCtx || !masterGainNode || !SFX[el]) return; const s = SFX[el], t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = s[0]; o.frequency.setValueAtTime(s[1], t); o.frequency.exponentialRampToValueAtTime(s[2], t + s[3]); g.gain.setValueAtTime(s[4], t); g.gain.exponentialRampToValueAtTime(.001, t + s[3] + .02);
+  o.connect(g); g.connect(masterGainNode); o.start(t); o.stop(t + s[3] + .03);
+}
+const liveLimbs = e => Object.keys(e.limbs).filter(k => !e.limbs[k].severed);
+const holyWeak = e => e.category === 'undead' || /abis|abyss|vazio|espectro|ossos|ossuario|oraculo/.test(e.type || '');
+
+function elemDamage(m, t, el, k) {
+  const st = getEffectiveMemberStats(m), defv = el === 'fisico' ? t.def * 0.5 : t.magDef * 0.35, pierce = el === 'vento' ? 0.5 : 0;
+  let d = Math.floor((10 + st.atk * 0.55 + m.level * 1.5) * k.mult) - Math.floor(defv * (1 - pierce)) + rnd(5);
+  if (el === 'luz' && holyWeak(t)) d = Math.floor(d * 1.5);
+  if (el === 'fogo' && m.boonId === 'charred') d = Math.floor(d * 1.25);
+  const crit = Math.random() < st.crit + (el === 'vento' ? 0.10 : 0); if (crit) d = Math.floor(d * 1.6);
+  return { dmg: Math.max(4, d), crit };
+}
+function elemStatus(m, t, el, k) {
+  if (t.hp <= 0) return; const strong = k.id === 'massive' || k.id === 'aoeH';
+  if (el === 'veneno') { t.poison = 3; t.def = Math.max(0, t.def - (strong ? 2 : 1)); t.magDef = Math.max(0, t.magDef - (strong ? 2 : 1)); addLog(`☣ ${t.name} está Infectado: corroído e envenenado!`, 'mind'); }
+  else if (el === 'fogo') { t.burn = 3; addLog(`🔥 ${t.name} está em chamas!`, 'blood'); }
+  else if (el === 'escuridao') { if (!(t.cursed > 0)) { t._baseAtk = t.atk; t.atk = Math.max(1, Math.floor(t.atk * 0.8)); } t.cursed = 3; addLog(`☠ ${t.name} foi Amaldiçoado pelas trevas!`, 'mind'); }
+  else if (el === 'gelo') { t.spd = Math.max(2, t.spd - (strong ? 2 : 1)); if (!t.enraged && Math.random() < (strong ? .5 : .3)) { t.stunned = 1; addLog(`❄ ${t.name} congela e fica Atordoado!`, 'gold'); } }
+  else if (el === 'fisico') { if (Math.random() < (strong ? .75 : .4)) applyEnemyBleed(t); if (k.id === 'massive') { t.atk = Math.max(3, Math.floor(t.atk * .88)); addLog(`🦴 ${t.name} sofre Fratura (−12% ATQ)!`, 'gold'); } }
+}
+function runElem(m, ai, limbKey) {
+  const c = gameState.combat, el = m.awakenedElement, sk = gtElemSkills(el)[ai], E = ELEMS[el]; if (!c || !sk) return;
+  const k = sk.kind, cost = window.gtCost(m, k.cost); if (m.mind < cost) return;
+  changeMemberMind(m, -cost); combatMenuView = 'main'; pendingCombatAction = null;
+  const enemy = getActiveCombatEnemy(), aIdx = c.activePartyIdx, selIdx = c.selectedEnemyIdx;
+  const animLimb = limbKey || (enemy.limbs.torso && !enemy.limbs.torso.severed ? 'torso' : liveLimbs(enemy)[0]);
+  const hit = (t, lk) => { if (t.hp <= 0) return; const wasV = t.vulnerable, r = elemDamage(m, t, el, k); let d = r.dmg; if (wasV) { d = Math.floor(d * 1.5); t.vulnerable = false; } applyDamageToEnemy(m, t, lk, d, r.crit || wasV, el === 'fisico'); };
+  triggerAttackAnimation('party', aIdx, animLimb, selIdx, 'magic', E.c, () => {
+    elemSfx(el); addLog(`${E.ic} ${m.shortName} lança ${sk.name} (${E.n})!`, 'gold');
+    if (k.id === 'single' || k.id === 'massive') {
+      const ch = Math.min(.98, getLimbHitChance(m, enemy, limbKey) + (el === 'vento' ? .12 : .05));
+      if (!enemy.vulnerable && Math.random() > ch) { addLog(`${m.shortName} usa ${sk.name}, mas erra o alvo!`, 'system'); return; }
+      hit(enemy, limbKey); elemStatus(m, enemy, el, k);
+    } else if (k.id === 'chaos') {
+      for (let h = 0; h < 5; h++) { const ls = liveLimbs(enemy); if (enemy.hp <= 0 || !ls.length) break; hit(enemy, ls[rnd(ls.length)]); }
+      elemStatus(m, enemy, el, k);
+    } else {
+      c.enemies.filter(e => e.hp > 0).forEach(t => { const ls = liveLimbs(t); if (!ls.length) return; hit(t, t.limbs.torso && !t.limbs.torso.severed ? 'torso' : ls[rnd(ls.length)]); elemStatus(m, t, el, k); });
+    }
+    if (el === 'escuridao') { changeMemberMind(m, 3); addLog(`🔮 ${m.shortName} drena +3 Mente das trevas.`, 'mind'); }
+    if (el === 'luz' && (m.statuses.panic > 0 || m.statuses.cursed > 0)) { m.statuses.panic = 0; m.statuses.cursed = 0; addLog(`✦ A Luz purifica ${m.shortName} de Pânico e Maldição.`, 'gold'); }
+    if (el === 'vento') m.combatSpdBonus = Math.min(6, (m.combatSpdBonus || 0) + 1);
+  });
+  setTimeout(() => { if (gameState.combat && !gameState.AGUARDANDO_COIN_TOSS) finishMemberTurnStatuses(m); }, 420);
+}
+window.gtOpenElem = function () { combatMenuView = 'elem'; renderCombatControls(); };
+window.gtPickElem = function (i) {
+  const c = gameState.combat; if (!c || c.activePartyIdx < 0) return; const m = gameState.party[c.activePartyIdx], sk = gtElemSkills(m.awakenedElement)[i]; if (!sk) return;
+  const cost = window.gtCost(m, sk.cost); if (m.mind < cost) return;
+  if (sk.kind.id === 'single' || sk.kind.id === 'massive') { pendingCombatAction = { kind: 'elem', idx: i, name: sk.name, cost, fromSkills: false }; combatMenuView = 'target_limb'; renderCombatControls(); }
+  else runElem(m, i, null);
+};
+const _eta = window.executeTargetedActionOnLimb;
+window.executeTargetedActionOnLimb = function (limbKey) {
+  const a = pendingCombatAction; if (a && a.kind === 'elem') { const c = gameState.combat; if (!c || c.activePartyIdx < 0) return; pendingCombatAction = null; runElem(gameState.party[c.activePartyIdx], a.idx, limbKey); return; }
+  return _eta.apply(this, arguments);
+};
+const _cmb = window.combatMenuBack;
+window.combatMenuBack = function () {
+  const a = pendingCombatAction;
+  if (combatMenuView === 'target_limb' && a && a.kind === 'elem') { const tt = $('grim-tooltip'); if (tt) tt.style.display = 'none'; combatMenuView = 'elem'; pendingCombatAction = null; renderCombatControls(); return; }
+  if (combatMenuView === 'elem') { combatMenuView = 'main'; renderCombatControls(); return; }
+  return _cmb.apply(this, arguments);
+};
+const _et = window.enemyTurn;
+window.enemyTurn = function (en) {
+  if (en && en.poison > 0 && en.hp > 0) { const d = Math.max(5, Math.floor(en.maxHp * 0.05)); en.hp = Math.max(0, en.hp - d); en.poison--; addLog(`☣ ${en.name} sofre ${d} de dano por Infecção.`, 'blood'); }
+  return _et.apply(this, arguments);
+};
+const esc = s => String(s || '').replace(/"/g, '&quot;');
+const _rcc = window.renderCombatControls;
+window.renderCombatControls = function () {
+  const r = _rcc.apply(this, arguments);
+  try {
+    const c = gameState.combat, left = $('cp-left'); if (!c || !left || c.activePartyIdx < 0 || gameState.AGUARDANDO_COIN_TOSS) return r;
+    const m = gameState.party[c.activePartyIdx], E = m && ELEMS[m.awakenedElement];
+    if (combatMenuView === 'main') {
+      const btns = left.querySelectorAll('.cp-menu-list > button.cp-cmd-btn'); if (!btns[1] || left.querySelector('.gt-elem-btn')) return r;
+      btns[1].insertAdjacentHTML('afterend', E
+        ? `<button class="grim-btn cp-cmd-btn gt-elem-btn" style="border-color:${E.c}" data-tt-title="Elemento: ${E.n}" data-tt-cost="5 ataques · 8 a 30 Mente" data-tt-desc="${esc(E.st)}" onclick="gtOpenElem()"><span>${E.ic} Elemento: ${E.n}</span><span style="font-size:16px;color:${E.c}">(5) ▸</span></button>`
+        : `<button class="grim-btn cp-cmd-btn gt-elem-btn" disabled data-tt-title="Elemento adormecido" data-tt-cost="Desperta no Nível 2" data-tt-desc="Suba o primeiro nível para sortear o elemento."><span>🔒 Elemento</span><span style="font-size:16px;color:#9a8f82">Nv. 2</span></button>`);
+    } else if (combatMenuView === 'elem' && E) {
+      left.innerHTML = `<div class="cp-sub-hdr"><span>${E.ic} ${E.n.toUpperCase()}</span><span>${Math.round(m.mind)} MENTE</span></div><div class="cp-menu-list">` +
+        gtElemSkills(m.awakenedElement).map(s => { const cost = window.gtCost(m, s.cost); return `<button class="grim-btn cp-cmd-btn" ${m.mind < cost ? 'disabled' : ''} style="border-color:${E.c}66" data-tt-title="${esc(s.name)}" data-tt-cost="Custo: ${cost} Mente" data-tt-desc="${esc(s.desc)}" onclick="gtPickElem(${s.idx})"><span>${s.name}</span><span style="font-size:16px;color:${E.c}">${cost} Mente</span></button>`; }).join('') +
+        `<button class="grim-btn cp-cmd-btn back-btn" onclick="combatMenuBack()">← Voltar</button></div>`;
+    }
+  } catch (e) { console.error('v16', e); }
+  return r;
+};
+
+/* ---------- 3. TELA DE LEVEL UP + SORTEIO ELEMENTAL ---------- */
+const LQ = []; let open = false;
+const snap = m => ({ level: m.level, maxHp: m.maxHp, maxMind: m.maxMind, atk: m.baseAtk, def: m.baseDef, mdef: m.baseMagDef, spd: m.spd, crit: m.crit || 0, acc: m.acc || 0 });
+window.gtQueueLevelUp = function (m, before) {
+  LQ.push({ t: 'lvl', m, b: before, a: snap(m) });
+  if (!m.awakenedElement) { const el = m.boonId === 'cursed' ? 'fisico' : POOL6[rnd(6)]; m.awakenedElement = el; LQ.push({ t: 'elem', m, el }); }
+  pump();
+};
+function closeOv() { const o = $('gt-lv-ov'); if (o) o.remove(); open = false; try { updateHUD(); } catch (e) { } pump(); }
+function pump() { if (open || !LQ.length) return; open = true; try { clearKeys(); } catch (e) { } const it = LQ.shift(); document.body.insertAdjacentHTML('beforeend', `<div id="gt-lv-ov"><div class="gt-lv-box" id="gt-lv-box"></div></div>`); it.t === 'lvl' ? showLvl(it) : showElem(it); }
+const pct = v => (Math.round(v * 1000) / 10) + '%';
+function showLvl(it) {
+  const { m, b, a } = it, row = (l, o, n, g) => `<div class="gt-lv-row"><span>${l}</span><span><span class="o">${o}</span> ➔ <b class="n">${n}</b> <i class="g">(${g})</i></span></div>`, d = (x, y) => y - x;
+  const nextElem = LQ[0] && LQ[0].t === 'elem' && LQ[0].m === m;
+  $('gt-lv-box').innerHTML = `<h2 class="gt-lv-t">⭐ LEVEL UP! ⭐</h2><div class="gt-lv-who"><img src="${spriteURL('c', m.classId)}" alt=""><div><div class="cinzel" style="font-size:22px;color:#f0dcb4">${m.name}</div><div style="color:#9a8f82">${a.level >= gtAbsCap() ? 'Nível máximo atingido' : a.level >= MAX_PLAYER_LEVEL_FLOOR_1 ? 'Limite deste andar atingido — desça a escada' : 'A fome do Abismo os fortalece'}</div></div></div>` +
+    row('Nível', 'Nv. ' + b.level, 'Nv. ' + a.level, '+' + d(b.level, a.level)) + row('HP Máximo', b.maxHp, a.maxHp, '+' + d(b.maxHp, a.maxHp) + ' HP') + row('Mente Máxima', b.maxMind, a.maxMind, '+' + d(b.maxMind, a.maxMind) + ' Mente') +
+    row('Força / Ataque', b.atk, a.atk, '+' + d(b.atk, a.atk) + ' ATQ') + row('Defesa / Def. Mágica', `${b.def} / ${b.mdef}`, `${a.def} / ${a.mdef}`, `+${d(b.def, a.def)} DEF / +${d(b.mdef, a.mdef)} M.DEF`) +
+    row('Agilidade / Velocidade', b.spd, a.spd, '+' + d(b.spd, a.spd) + ' VEL') + row('Precisão / Crítico', `${pct(b.acc)} / ${pct(b.crit)}`, `${pct(a.acc)} / ${pct(a.crit)}`, `+${pct(d(b.acc, a.acc))} / +${pct(d(b.crit, a.crit))}`) +
+    `<button class="grim-btn gold" style="margin-top:12px;font-size:22px;padding:6px 22px" onclick="gtLvNext()">${nextElem ? '✦ Despertar Elemento ➔' : 'Continuar'}</button>`;
+  try { playSfx('coin'); } catch (e) { }
+}
+window.gtLvNext = closeOv;
+function showElem(it) {
+  const { m, el } = it, cursed = m.boonId === 'cursed', segs = cursed ? ['fisico'] : POOL6, per = 360 / segs.length, E = ELEMS[el], w = segs.indexOf(el), rot = 2160 - (w * per + per / 2);
+  const grad = segs.map((e, i) => `${ELEMS[e].c} ${i * per}deg ${(i + 1) * per}deg`).join(','), lab = segs.map((e, i) => `<span class="gt-wl" style="transform:translate(-50%,-50%) rotate(${i * per + per / 2}deg) translateY(${cursed ? 0 : -78}px)">${ELEMS[e].ic}</span>`).join('');
+  $('gt-lv-box').innerHTML = `<h2 class="gt-lv-t" style="font-size:28px">🔮 SORTEIO ELEMENTAL 🔮</h2><div style="color:#cfc5b8;font-size:20px">${m.name} desperta o poder do Abismo…</div>` +
+    `<div class="gt-wwrap"><div class="gt-ptr">▼</div><div class="gt-wheel" id="gt-wheel" style="background:conic-gradient(${grad})">${lab}</div></div><div id="gt-el-res" style="min-height:120px"></div><button id="gt-el-ok" class="grim-btn gold" disabled style="font-size:22px;padding:6px 22px">Girando…</button>`;
+  try { playSfx('heartbeat'); } catch (e) { }
+  setTimeout(() => { const wh = $('gt-wheel'); if (wh) wh.style.transform = `rotate(${rot}deg)`; }, 350);
+  setTimeout(() => {
+    const res = $('gt-el-res'), ok = $('gt-el-ok'); if (!res || !ok) return; elemSfx(el);
+    res.innerHTML = `<div style="font-family:Cinzel,serif;font-size:30px;color:${E.c};text-shadow:0 0 14px ${E.c};margin-top:8px">${E.ic} ${E.n.toUpperCase()}</div><div style="font-size:19px;color:#cfc5b8">${E.st}</div>` +
+      (cursed ? `<div style="font-size:18px;color:#c9a0ff;margin-top:6px">☠ Sua maldição selou os elementos arcanos e despertou o poder Físico bruto.</div>` : '') +
+      `<div style="font-size:16px;color:#9a8f82;margin-top:6px">${gtElemSkills(el).map(s => s.name).join(' · ')}</div>`;
+    ok.disabled = false; ok.textContent = 'Aceitar o Destino'; ok.onclick = closeOv; addLog(`${E.ic} ${m.shortName} despertou o elemento ${E.n.toUpperCase()}!`, 'gold');
+  }, 4900);
+}
+window.addEventListener('keydown', e => { if (!open) return; e.stopImmediatePropagation(); if (e.key === 'Enter' || e.key === ' ') { const b = document.querySelector('#gt-lv-ov button:not([disabled])'); if (b) { e.preventDefault(); b.click(); } } else e.preventDefault(); }, true);
+
+/* ---------- 4. HUD / INVENTÁRIO ---------- */
+const _oi = window.openInventoryModal;
+window.openInventoryModal = function () {
+  const r = _oi.apply(this, arguments);
+  try {
+    const body = $('modal-body'), m = gameState.party[selectedInventoryMemberIdx]; if (!body || !m || body.querySelector('.gt-el')) return r; const E = ELEMS[m.awakenedElement];
+    const html = E ? `<div class="gt-el" style="border-color:${E.c}"><b style="color:${E.c}">${E.ic} Elemento Desperto: ${E.n}</b> <span>${E.st}</span><div>${gtElemSkills(m.awakenedElement).map(s => `${s.name} <i>(${s.cost}M)</i>`).join(' · ')}</div></div>` : `<div class="gt-el"><b>🔒 Elemento adormecido</b> <span>Desperta ao subir para o Nível 2.</span></div>`;
+    const f = body.querySelector('.gt-form'), lay = body.querySelector('.inv-layout'); if (f) f.insertAdjacentHTML('afterend', html); else if (lay) lay.insertAdjacentHTML('beforebegin', html);
+  } catch (e) { console.error('v16', e); }
+  return r;
+};
+const _uh = window.updateHUD;
+window.updateHUD = function () {
+  const r = _uh.apply(this, arguments);
+  try {
+    const lock = inCombat();
+    document.querySelectorAll('#hud-party-roster .pc').forEach((el, i) => {
+      const m = gameState.party[i], nm = el.querySelector('.pc-name'); if (!m || !nm || nm.querySelector('.gt-mv')) return; const E = ELEMS[m.awakenedElement];
+      const sp = nm.querySelector('span'); if (E && sp) sp.insertAdjacentHTML('beforeend', ` <b title="Elemento: ${E.n}" style="color:${E.c}">${E.ic}</b>`);
+      nm.insertAdjacentHTML('beforeend', `<span class="gt-mv"><button ${lock || i === 0 ? 'disabled' : ''} title="Subir na ordem" onclick="event.stopPropagation();gtMove(${i},-1)">▲</button><button ${lock || i === gameState.party.length - 1 ? 'disabled' : ''} title="Descer na ordem" onclick="event.stopPropagation();gtMove(${i},1)">▼</button></span>`);
+    });
+  } catch (e) { }
+  return r;
+};
+
+/* ---------- 5. INIMIGOS DO MODO INFINITO: ESCALA SEM TETO ---------- */
+const _bce = window.buildCombatEnemyInstance;
+window.buildCombatEnemyInstance = function () {
+  const e = _bce.apply(this, arguments); if (!gameState.gtInf || gameState.floor < 2) return e;
+  const f = gameState.floor - 1, boss = e.isBoss ? 1 + .10 * f : e.isMiniBoss ? 1 + .06 * f : 1, k = (1 + .02 * f + .003 * f * f) * boss, a = (1 + .015 * f) * (e.isBoss ? 1 + .05 * f : e.isMiniBoss ? 1 + .03 * f : 1), df = 1 + .02 * f;
+  e.hp = e.maxHp = Math.round(e.maxHp * k); Object.values(e.limbs).forEach(l => { l.hp = l.maxHp = Math.round(l.maxHp * k); });
+  e.atk = Math.round(e.atk * a); e.def = Math.round(e.def * df); e.magDef = Math.round(e.magDef * df); e.spd += Math.floor(f / 3);
+  e.abilities.forEach(b => { if (b.dmg) b.dmg = Math.round(b.dmg * a); }); if (e.specialAttack) e.specialAttack.dmg = Math.round(e.specialAttack.dmg * a); e.xpReward = Math.round(e.xpReward * k);
+  return e;
+};
+
+const css = document.createElement('style');
+css.textContent = '#gt-lv-ov{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at center,rgba(48,10,16,.93),rgba(4,2,4,.98));display:flex;align-items:center;justify-content:center;padding:10px;animation:gtlvf .35s}@keyframes gtlvf{from{opacity:0}to{opacity:1}}' +
+  '.gt-lv-box{max-width:560px;width:100%;max-height:96vh;overflow:auto;background:linear-gradient(#1a1410,#0d0a08);border:3px double #b8903c;box-shadow:0 0 40px #b8903c55,inset 0 0 30px #000;padding:14px 18px;text-align:center;color:#e8dcc4;font-family:VT323,monospace}' +
+  '.gt-lv-t{font-family:Cinzel,serif;font-size:34px;color:#f5d27a;text-shadow:0 0 14px #d4a64a,0 2px 0 #5a1a1a;letter-spacing:3px;margin:0 0 6px}.gt-lv-who{display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:8px;text-align:left}.gt-lv-who img{width:64px;height:64px;image-rendering:pixelated;border:2px solid #6a5a3a;background:#100d0a}' +
+  '.gt-lv-row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #2e2418;padding:4px 2px;font-size:20px;text-align:left;flex-wrap:wrap}.gt-lv-row .o{color:#9a8f82}.gt-lv-row .n{color:#f0dcb4;font-weight:normal}.gt-lv-row .g{color:#8fd68f;font-style:normal}' +
+  '.gt-wwrap{position:relative;width:220px;margin:16px auto 10px}.gt-ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:#f5d27a;font-size:30px;z-index:2;text-shadow:0 0 8px #000}' +
+  '.gt-wheel{position:relative;width:220px;height:220px;border-radius:50%;border:4px solid #b8903c;box-shadow:0 0 24px #000,inset 0 0 22px #000;transition:transform 4.3s cubic-bezier(.12,.7,.1,1)}.gt-wl{position:absolute;left:50%;top:50%;font-size:28px;text-shadow:0 0 4px #000}' +
+  '.gt-mv{display:inline-flex;gap:2px;margin-left:4px}.gt-mv button{font-size:10px;line-height:1;padding:1px 4px;background:#1a1410;color:#d4a64a;border:1px solid #6a5a3a;cursor:pointer}.gt-mv button:disabled{opacity:.3;cursor:default}' +
+  '.gt-fc.pos{border-left:3px solid #d4a64a}.gt-el{border:1px solid #6a5a3a;background:#100d0a;padding:4px 7px;margin-bottom:6px;font-size:14px;color:#cfc5b8;flex:none}.gt-el span{color:#9a8f82;font-size:12px}.gt-el i{color:#79a7cf;font-style:normal}';
 document.head.appendChild(css);
 })();
 
