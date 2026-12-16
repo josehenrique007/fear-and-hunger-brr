@@ -6608,7 +6608,7 @@ function bagItemHtml(idx, id, m, mi) {
       : `<button class="grim-btn gold" onclick="equipFromBag(${idx},${mi});openInventoryModal();">Equipar</button>`;
     extra = `<div class="st">${itemStatsText(it)}</div><div class="cl">Classes: ${classNamesFor(it)}</div>${why ? `<div class="warn">⚠ ${why}</div>` : ''}`;
   } else {
-    const lbl = it.type === 'consumable' ? `Usar em ${m.shortName}`
+    const lbl = it.type === 'consumable' ? (it.gtRestore && it.gtRestore.party ? 'Usar (grupo todo)' : `Usar em ${m.shortName}`)
       : it.type === 'recipe_book' ? 'Ler Receita'
       : it.type === 'soul_item' ? 'Absorver Alma'
       : (it.type === 'ingredient' || it.type === 'tool') ? 'Inspecionar'
@@ -7276,7 +7276,7 @@ function drawExplorationScene(t) {
   gameState.npcs.filter(n => n.roomId === room.id).forEach(n => {
     const nx = n.px - 12;
     const ny = n.py - 12;
-    drawTopDownCharacter(nx, ny, getClassCloakColor(n.character.classId), '#d4c3b0', false, 0, n.character.arms, false);
+    gtDrawMapChar(n.character.classId, nx, ny, 'idle', gtFaceDir(n, p), n.character.arms);
     const bob = Math.round(Math.sin(t * 5) * 1);
     drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a');
   });
@@ -7312,7 +7312,7 @@ function drawExplorationScene(t) {
 
   const px = p.px - 12;
   const py = p.py - 12;
-  drawTopDownCharacter(px, py, getClassCloakColor(p.classId), '#d4c3b0', false, p.walkFrame, p.arms, false);
+  gtDrawMapChar(p.classId, px, py, p.walkFrame, p.dir, p.arms);
 
   const partyHasAbyssalEyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
   const lightCanvas = createOffscreen(480, 360);
@@ -8173,7 +8173,7 @@ function drawExplorationScene(t) {
   gameState.npcs.filter(n => n.roomId === room.id).forEach(n => {
     const nx = n.px - 12;
     const ny = n.py - 12;
-    drawTopDownCharacter(nx, ny, getClassCloakColor(n.character.classId), '#d4c3b0', false, 0, n.character.arms, false);
+    gtDrawMapChar(n.character.classId, nx, ny, 'idle', gtFaceDir(n, p), n.character.arms);
     const bob = Math.round(Math.sin(t * 5) * 1);
     drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a');
   });
@@ -8209,7 +8209,7 @@ function drawExplorationScene(t) {
 
   const px = p.px - 12;
   const py = p.py - 12;
-  drawTopDownCharacter(px, py, getClassCloakColor(p.classId), '#d4c3b0', false, p.walkFrame, p.arms, false);
+  gtDrawMapChar(p.classId, px, py, p.walkFrame, p.dir, p.arms);
 
   const partyHasAbyssalEyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
   const lightCanvas = createOffscreen(480, 360);
@@ -8779,14 +8779,14 @@ function drawScene(t) {
   L.forEach(o => { if (!o.fire && !o.stairs && o.k !== 'tree') drawObj(o, t, room); });
   L.forEach(o => { if (o.k === 'tree') drawObj(o, t, room); });
   L.forEach(o => { if (o.fire || o.stairs) drawObj(o, t, room); });
-  gameState.npcs.filter(n => n.roomId === room.id).forEach(n => { const nx = n.px - 12, ny = n.py - 12; drawTopDownCharacter(nx, ny, getClassCloakColor(n.character.classId), '#d4c3b0', false, 0, n.character.arms, false); const bob = Math.round(Math.sin(t * 5)); drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a'); });
+  gameState.npcs.filter(n => n.roomId === room.id).forEach(n => { const nx = n.px - 12, ny = n.py - 12; gtDrawMapChar(n.character.classId, nx, ny, 'idle', gtFaceDir(n, p), n.character.arms); const bob = Math.round(Math.sin(t * 5)); drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a'); });
   (room.enemyStates || []).forEach(es => {
     if (!es.alive) return; const ex = es.px - 12, ey = es.py - 12;
     ctx.save(); ctx.fillStyle = es.alerted ? 'rgba(215,45,45,.16)' : 'rgba(220,175,65,.09)'; ctx.beginPath(); ctx.moveTo(es.px, es.py); ctx.arc(es.px, es.py, 135, es.facingAngle - .96, es.facingAngle + .96); ctx.closePath(); ctx.fill(); ctx.restore();
     drawTopDownEnemy(ex, ey, es.type, Math.floor(t * 4) % 2);
     if (es.alerted) { const ab = Math.round(Math.sin(t * 14) * 2); drawCelBlock(ctx, es.px - 5, ey - 13 + ab, 10, 11, '#ff4d4d', '#b81d1d', '#4f0808', '#08070a'); ctx.fillStyle = '#fff5f5'; ctx.font = 'bold 11px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText('!', es.px, ey - 4 + ab); }
   });
-  drawTopDownCharacter(p.px - 12, p.py - 12, getClassCloakColor(p.classId), '#d4c3b0', false, p.walkFrame, p.arms, false);
+  gtDrawMapChar(p.classId, p.px - 12, p.py - 12, p.walkFrame, p.dir, p.arms);
   // máscara de escuridão com iluminação local nos interagíveis
   const eyes = gameState.party.some(m => m.hp > 0 && m.boonId === 'abyssal_eyes');
   const lc = createOffscreen(480, 360), lx = lc.getContext('2d'); lx.fillStyle = 'rgba(4,3,6,.87)'; lx.fillRect(0, 0, 480, 360); lx.globalCompositeOperation = 'destination-out';
@@ -10382,7 +10382,7 @@ const IDX = {
   'Buffs & Posturas': [['🛡 Postura de Escudo', '+50% DEF, postura defensiva (dano recebido −50%) e +8 Mente.'], ['🩸 Frenesi Sangrento', '+45% ATQ e +20% de Crítico neste combate.'], ['📣 Urro de Guerra', '+35% ATQ e dissipa Pânico.'], ['💨 Bomba de Fumaça', '+6 VEL e postura evasiva.'], ['🖤 Véu de Luto', '+40% DEF e +4 VEL.'], ['🛡 Bênção Protetora', 'Aliado entra em postura defensiva.'], ['⚡ Aceleração', 'Aliado ganha +5 VEL e +25% ATQ.'], ['✚ Regeneração', 'Equipamentos/dádivas com regeneração restauram +2 Mente a cada 8s.']],
   'Elementos & Dano': [['⚔ Físico', 'Cortes, impactos e disparos. Reduzido pela DEF.'], ['🕯 Oculto/Profano', 'Armas e golpes ocultos canalizam magia; reduzido pela M.DEF.'], ['✝ Sagrado', 'Poder consagrado, eficaz contra aberrações; reduzido pela M.DEF.'], ['🔥 Fogo / Ácido', 'Bombas incendiárias e frascos corrosivos causam Queimadura e derretem armadura; inimigos de fogo podem ativar fobias.'], ['🧠 Psíquico', 'Ataca a Mente: pânico, fobias, drenagem. Zere a Mente e o grupo enlouquece.'], ['🎯 Pontos Fracos', 'Cada inimigo tem um ponto fraco; acertá-lo o deixa VULNERÁVEL. Decepe membros para desarmá-lo.']],
   'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']],
-  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal: máx. Nv. 25 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']]
+  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal: máx. Nv. 25 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']], 'Personagens no Mapa': [['Sprites únicos', 'Cada um dos 13 personagens tem sprite próprio no mapa (frente, costas e lado, com animação de caminhada). Recrutáveis aguardam respirando e olham na sua direção.']], 'Recuperação Rara': [['🩸 Itens de HP', 'Unguento Carmesim (+45 HP) · Tônico Sanguíneo (+35% HP máx) · Essência Vital (+70% HP máx e estanca Sangramento) · Cálice da Regeneração (+30% HP máx em todo o grupo).'], ['🔮 Itens de Mente', 'Essência Lúcida (+35 Mente) · Tintura da Serenidade (+40% Mente máx e dissipa Pânico) · Lágrima do Oráculo (+75% Mente máx) · Incenso da Comunhão (+30% Mente máx em todo o grupo).'], ['Onde caem', 'Baús (~10% cada linha), cadáveres comuns (~5%), mini-chefes (~18%) e chefes (~40%). Mini-chefes e chefes soltam versões melhores.']]
 };
 window.gtIdxTab = n => { const keys = Object.keys(IDX); $('gt-idx-body').innerHTML = IDX[keys[n]].map(([a, b]) => `<div class="idx-row"><b>${a}</b><div>${b}</div></div>`).join(''); document.querySelectorAll('.idx-tab').forEach((e, i) => e.classList.toggle('active', i === n)); };
 window.gtOpenIndex = function () { const keys = Object.keys(IDX); openModal('📜 Index / Mecânicas', `<div class="idx-tabs">${keys.map((k, i) => `<button class="grim-btn idx-tab" onclick="gtIdxTab(${i})">${k}</button>`).join('')}</div><div id="gt-idx-body"></div>`, 'gt-idx-modal'); gtIdxTab(0); };
@@ -10507,7 +10507,17 @@ window.gtMove = function (i, d) {
 /* sequência exata de turnos do grupo: 1º → 2º → 3º → 4º (inimigos continuam pela VEL) */
 window.gtOrderedPartyActor = function (best) {
   const c = gameState.combat, P = gameState.party, n = P.length, cur = Number.isInteger(c.gtCursor) ? c.gtCursor : -1;
-  for (let k = 1; k <= n; k++) { const i = (cur + k) % n; if (P[i].hp > 0) { c.gtCursor = i; P[i].gauge = Math.max(P[i].gauge, 100); return { type: 'party', idx: i, gauge: P[i].gauge }; } }
+  for (let k = 1; k <= n; k++) {
+    const i = (cur + k) % n;
+    if (P[i].hp > 0) {
+      c.gtCursor = i;
+      /* o gauge que disparou o turno é gasto uma única vez (o chamador ainda subtrai 100 de quem age):
+         se quem age não é quem disparou, devolvemos 100 a ele e cobramos 100 de quem disparou */
+      if (i !== best.idx) { P[best.idx].gauge -= 100; P[i].gauge += 100; }
+      P[i]._gtActed = false;
+      return { type: 'party', idx: i, gauge: P[i].gauge };
+    }
+  }
   return best;
 };
 const _lb = window.loadFromBedSave; window.loadFromBedSave = function () { const r = _lb.apply(this, arguments); try { syncMain(); } catch (e) { } return r; };
@@ -10562,7 +10572,8 @@ function elemStatus(m, t, el, k) {
 }
 function runElem(m, ai, limbKey) {
   const c = gameState.combat, sk = gtAllElemSkills(m)[ai], el = sk && sk.el, E = ELEMS[el]; if (!c || !sk) return;
-  const k = sk.kind, cost = window.gtCost(m, k.cost); if (m.mind < cost) return;
+  const k = sk.kind, cost = window.gtCost(m, k.cost); if (m.mind < cost || m._gtActed) return;
+  m._gtActed = true; /* trava: 1 ação por turno (evita duplo clique encerrar o turno 2x) */
   changeMemberMind(m, -cost); combatMenuView = 'main'; pendingCombatAction = null;
   const enemy = getActiveCombatEnemy(), aIdx = c.activePartyIdx, selIdx = c.selectedEnemyIdx;
   const animLimb = limbKey || (enemy.limbs.torso && !enemy.limbs.torso.severed ? 'torso' : liveLimbs(enemy)[0]);
@@ -10773,6 +10784,200 @@ css.textContent = '#gt-lv-ov{position:fixed;inset:0;z-index:100000;background:ra
   '.gt-fc.pos{border-left:3px solid #d4a64a}.gt-el{border:1px solid #6a5a3a;background:#100d0a;padding:4px 7px;margin-bottom:6px;font-size:14px;color:#cfc5b8;flex:none}.gt-el span{color:#9a8f82;font-size:12px}.gt-el i{color:#79a7cf;font-style:normal}' +
   '.gt-gr{border:1px solid #6a5a3a;background:#100d0a;padding:4px 7px;margin-bottom:6px;font-size:14px;color:#cfc5b8;flex:none}.gt-gs{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #3a2f24;padding:2px 5px;margin-top:3px}.gt-gs.empty{color:#857b70;justify-content:center}.gt-gs i{color:#9a8f82;font-style:normal;font-size:12px}.gt-gs button{font-size:12px;padding:1px 6px;flex:none}';
 document.head.appendChild(css);
+})();
+
+
+/* ============================================================================
+   V18 — ITENS DE RECUPERAÇÃO RAROS (HP e MENTE)
+   ============================================================================ */
+(function () {
+'use strict';
+const rnd = n => Math.floor(Math.random() * n);
+/* gtRestore: hp/mind = valor fixo · hpPct/mindPct = fração do máximo · party = todos os vivos · cure = status removidos */
+const HP_IDS = ['unguento_carmesim', 'tonico_sanguineo', 'essencia_vital', 'calice_regeneracao'];
+const MIND_IDS = ['essencia_lucida', 'tintura_serenidade', 'lagrima_oraculo', 'incenso_comunhao'];
+Object.assign(ITEMS_DB, {
+  unguento_carmesim:  { name: 'Unguento Carmesim', type: 'consumable', rarity: 'rare', gtRestore: { hp: 45 }, desc: 'Pasta de ervas e sangue seco. Restaura 45 HP.' },
+  tonico_sanguineo:   { name: 'Tônico Sanguíneo', type: 'consumable', rarity: 'rare', gtRestore: { hpPct: 0.35 }, desc: 'Líquido espesso e quente. Restaura 35% do HP máximo.' },
+  essencia_vital:     { name: 'Essência Vital', type: 'consumable', rarity: 'epic', gtRestore: { hpPct: 0.70, cure: ['bleed'] }, desc: 'Vida destilada. Restaura 70% do HP máximo e estanca Sangramento.' },
+  calice_regeneracao: { name: 'Cálice da Regeneração', type: 'consumable', rarity: 'epic', gtRestore: { hpPct: 0.30, party: true }, desc: 'Banha o grupo em luz rubra: restaura 30% do HP máximo de cada membro vivo.' },
+  essencia_lucida:    { name: 'Essência Lúcida', type: 'consumable', rarity: 'rare', gtRestore: { mind: 35 }, desc: 'Gotas de clareza em frasco de vidro. Restaura 35 Mente.' },
+  tintura_serenidade: { name: 'Tintura da Serenidade', type: 'consumable', rarity: 'rare', gtRestore: { mindPct: 0.40, cure: ['panic'] }, desc: 'Silencia os sussurros. Restaura 40% da Mente máxima e dissipa Pânico.' },
+  lagrima_oraculo:    { name: 'Lágrima do Oráculo', type: 'consumable', rarity: 'epic', gtRestore: { mindPct: 0.75 }, desc: 'Visão cristalizada. Restaura 75% da Mente máxima.' },
+  incenso_comunhao:   { name: 'Incenso da Comunhão', type: 'consumable', rarity: 'epic', gtRestore: { mindPct: 0.30, party: true }, desc: 'A fumaça acalma as vozes de todos: restaura 30% da Mente máxima de cada membro vivo.' }
+});
+
+/* ---------- uso ---------- */
+const _uii = window.useInventoryItem;
+window.useInventoryItem = function (idx, tm) {
+  const p = gameState.player, id = p.inventory[idx], it = ITEMS_DB[id];
+  if (!it || !it.gtRestore) return _uii.apply(this, arguments);
+  const R = it.gtRestore, rec = tm || gameState.party[selectedInventoryMemberIdx] || p;
+  if (!R.party && (!rec || rec.hp <= 0)) { addLog(`${rec ? rec.shortName : 'O alvo'} está inconsciente e não pode usar ${it.name}.`, 'system'); return; }
+  const targets = R.party ? gameState.party.filter(m => m.hp > 0) : [rec];
+  const needs = m => ((R.hp || R.hpPct) && m.hp < m.maxHp) || ((R.mind || R.mindPct) && m.mind < m.maxMind) || (R.cure || []).some(s => m.statuses && m.statuses[s] > 0);
+  if (!targets.some(needs)) { addLog(`${R.party ? 'O grupo' : rec.shortName} não precisa de ${it.name} agora.`, 'system'); return; }
+  p.inventory.splice(idx, 1);
+  const alch = !R.party && rec.classId === 'alchemist' ? 2 : 1, parts = [];
+  targets.forEach(m => {
+    const hp0 = m.hp, mind0 = m.mind, hm = (m.boonId === 'ironmind' ? 0.7 : 1) * alch;
+    const h = Math.floor(((R.hp || 0) + (R.hpPct ? m.maxHp * R.hpPct : 0)) * hm);
+    if (h > 0) m.hp = Math.min(m.maxHp, m.hp + h);
+    const mn = Math.floor(((R.mind || 0) + (R.mindPct ? m.maxMind * R.mindPct : 0)) * alch);
+    if (mn > 0) changeMemberMind(m, mn);
+    (R.cure || []).forEach(s => { if (m.statuses && m.statuses[s] > 0) m.statuses[s] = 0; });
+    const dh = m.hp - hp0, dm = Math.round(m.mind - mind0);
+    parts.push(`${m.shortName}${dh > 0 ? ` +${dh} HP` : ''}${dm > 0 ? ` +${dm} Mente` : ''}`);
+  });
+  try { playSfx('craft'); } catch (e) { }
+  addLog(`${R.hp || R.hpPct ? '🩸' : '🔮'} ${it.name}: ${parts.join(' · ')}.`, R.hp || R.hpPct ? 'gold' : 'mind');
+  updateHUD();
+};
+
+/* ---------- drops (taxas baixas; chefes soltam versões melhores) ---------- */
+const CHANCE = { chest: 0.10, common: 0.05, mini: 0.18, boss: 0.40 };      /* por linha: HP e Mente rolam separado */
+const W = { chest: [45, 30, 15, 10], common: [55, 30, 10, 5], mini: [30, 35, 22, 13], boss: [10, 30, 35, 25] }; /* peso dos 4 tiers */
+function pickTier(ids, src) { const w = W[src]; let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0; for (; i < ids.length - 1; i++) { r -= w[i]; if (r < 0) break; } return ids[i]; }
+function rollRecovery(src, label) {
+  [HP_IDS, MIND_IDS].forEach(ids => {
+    if (Math.random() >= CHANCE[src]) return;
+    const id = pickTier(ids, src); gameState.player.inventory.push(id);
+    addLog(`§H${label}: +1 ${window.gtTag(id)}!`, 'gold');
+  });
+}
+window.gtRollRecovery = rollRecovery;
+const _foc = window.finalizeOpenChest;
+window.finalizeOpenChest = function (chest) {
+  const r = _foc.apply(this, arguments);
+  try { rollRecovery('chest', 'Baú saqueado'); updateHUD(); } catch (e) { console.error('v18', e); }
+  return r;
+};
+const _lc = window.lootCorpse;
+window.lootCorpse = function (es) {
+  const was = es && es.looted, r = _lc.apply(this, arguments);
+  try {
+    if (!was) {
+      const t = ENEMY_TEMPLATES[es.type], src = ((t && t.isBoss) || es.isBoss) ? 'boss' : ((t && t.isMiniBoss) || es.isMiniBoss || es.elite) ? 'mini' : 'common';
+      rollRecovery(src, 'Cadáver saqueado'); updateHUD();
+    }
+  } catch (e) { console.error('v18', e); }
+  return r;
+};
+})();
+
+/* ============================================================================
+   V20 — SPRITES ÚNICOS DE EXPLORAÇÃO (13 personagens · frente/costas/lado · 4 frames de caminhada)
+   ============================================================================ */
+(function () {
+'use strict';
+const OX = 4, OY = 6, CW = 32, CH = 34, cache = {};
+const mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
+const bob = v => (v.f % 2 === 1 || v.f === 4) ? -1 : 0;
+const str = v => v.f === 1 ? -2 : v.f === 3 ? 2 : 0;
+const legs = (R, v, a, b) => { const s = str(v); if (v.v === 'E') { R(8 + s, 14, 4, 7, a); R(12 - s, 14, 4, 7, b); } else { R(6, 14 + s, 5, 7, a); R(13, 14 - s, 5, 7, b); } };
+const torso = (R, v, c, sh) => { const b = bob(v); if (v.v === 'E') { R(7, 7 + b, 10, 10, c); R(7, 14 + b, 10, 3, sh); } else { R(5, 7 + b, 14, 10, c); R(5, 14 + b, 14, 3, sh); } };
+const arms = (R, v, sl, hand) => { const b = bob(v); if (v.v === 'E') { R(10, 8 + b, 4, 7, sl); R(10, 14 + b, 4, 2, hand); } else { R(2, 8 + b, 4, 7, sl); R(2, 14 + b, 4, 2, hand); if (v.a >= 2) { R(18, 8 + b, 4, 7, sl); R(18, 14 + b, 4, 2, hand); } } };
+const head = (R, v, sk) => { const b = bob(v); if (v.v === 'E') { R(8, b, 9, 8, sk); R(17, 3 + b, 1, 3, sk); } else R(7, b, 10, 8, sk); };
+const eyes = (R, v, c) => { const b = bob(v); if (v.v === 'S') { R(9, 3 + b, 2, 2, c); R(13, 3 + b, 2, 2, c); } else if (v.v === 'E') R(14, 3 + b, 2, 2, c); };
+const X = v => v.v === 'E' ? 7 : 5, W = v => v.v === 'E' ? 10 : 14;   /* x/largura do corpo conforme a vista */
+
+const DEF = {
+  knight(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    if (S) R(4, 9 + b, 16, 12, '#5e1a20');
+    legs(R, v, '#5b6371', '#454c58'); torso(R, v, '#8d96a6', '#626b7b');
+    if (N) { R(5, 8 + b, 14, 12, '#7a1f26'); R(9, 8 + b, 6, 2, '#5e1a20'); } else if (S) { R(11, 9 + b, 2, 6, '#b03030'); R(9, 11 + b, 6, 2, '#b03030'); }
+    arms(R, v, '#8d96a6', '#a9b0bd'); if (!E) { R(2, 6 + b, 6, 4, '#aeb6c4'); R(16, 6 + b, 6, 4, '#aeb6c4'); }
+    head(R, v, '#d4b79c'); R(E ? 7 : 6, -1 + b, E ? 11 : 12, 7, '#9aa3b2');
+    if (S) R(8, 3 + b, 8, 2, '#0d0d12'); if (E) R(12, 3 + b, 5, 2, '#0d0d12'); R(11, -4 + b, 3, 4, '#b83232');
+    if (S) { R(20, 12 + b, 2, 9, '#d5d9e0'); R(18, 12 + b, 6, 1, '#c9a24a'); } if (E) R(15, 14 + b, 2, 9, '#d5d9e0'); },
+  occultist(R, v) { const b = bob(v), s = str(v) ? 1 : 0, S = v.v === 'S', N = v.v === 'N', E = v.v === 'E', hair = '#2a1636';
+    R(X(v), 7 + b, W(v), 13, '#59233f'); R(X(v) - 1, 18 + s, W(v) + 2, 3, '#3b1428'); R(X(v) + 1, 21, 3, 1, '#17101a'); R(X(v) + W(v) - 4, 21, 3, 1, '#17101a');
+    if (S) R(11, 8 + b, 2, 12, '#c9a24a'); arms(R, v, '#59233f', '#d9c0aa'); head(R, v, '#d9c0aa');
+    if (S) { R(6, -1 + b, 12, 4, hair); R(5, 2 + b, 3, 10, hair); R(16, 2 + b, 3, 10, hair); } else if (N) R(5, -1 + b, 14, 15, hair); else { R(8, -1 + b, 9, 4, hair); R(6, 2 + b, 4, 11, hair); }
+    eyes(R, v, '#d6a8ff'); if (!E) { R(7, 1 + b, 10, 1, '#d9b84a'); R(11, -2 + b, 3, 2, '#d9b84a'); }
+    const sx = E ? 16 : 21; R(sx, 3 + b, 2, 19, '#6b4b2a'); R(sx - 1, 0 + b, 4, 4, '#a35cff'); },
+  flagellant(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    legs(R, v, '#5b2a2a', '#4a2020'); torso(R, v, '#b98a76', '#8e6657'); R(X(v), 9 + b, W(v), 2, '#d8cdb4'); R(X(v), 13 + b, W(v), 2, '#d8cdb4');
+    if (S) { R(8, 10 + b, 2, 2, '#8e1b1b'); R(14, 14 + b, 3, 1, '#8e1b1b'); } if (N) { R(8, 9 + b, 1, 7, '#8e1b1b'); R(12, 9 + b, 1, 7, '#8e1b1b'); R(15, 9 + b, 1, 6, '#8e1b1b'); }
+    arms(R, v, '#b98a76', '#b98a76'); head(R, v, '#c49a86'); R(7, -2 + b, 10, 2, '#3a2a1a'); R(8, -3 + b, 1, 1, '#3a2a1a'); R(11, -4 + b, 1, 2, '#3a2a1a'); R(15, -3 + b, 1, 1, '#3a2a1a');
+    if (S) { R(9, 4 + b, 2, 1, '#2a1a1a'); R(13, 4 + b, 2, 1, '#2a1a1a'); R(9, 5 + b, 1, 3, '#a01515'); } if (E) R(14, 4 + b, 2, 1, '#2a1a1a');
+    const cx = E ? 16 : 21; R(cx, 9 + b, 1, 9, '#8a8d94'); R(cx - 1, 18 + b, 4, 4, '#6a6d74'); R(cx - 2, 19 + b, 1, 2, '#a0a4ab'); R(cx + 3, 19 + b, 1, 2, '#a0a4ab'); },
+  witchhunter(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    legs(R, v, '#2a2630', '#1c1920'); R(X(v), 7 + b, W(v), 12, '#38343d'); R(X(v) - 1, 17 + b, W(v) + 2, 3, '#2a2630');
+    if (S) { R(8, 8 + b, 3, 9, '#55505e'); R(13, 8 + b, 3, 9, '#55505e'); R(11, 8 + b, 2, 9, '#cfc2a8'); R(11, 10 + b, 2, 4, '#d9b84a'); R(5, 15 + b, 14, 1, '#7a5a2a'); } if (N) R(11, 8 + b, 2, 11, '#2a2630');
+    arms(R, v, '#38343d', '#c9a58a'); head(R, v, '#cdb297'); eyes(R, v, '#e8e0d0'); if (S) R(9, 6 + b, 6, 1, '#8a7060');
+    R(E ? 5 : 3, 0 + b, E ? 14 : 18, 2, '#17141b'); R(E ? 8 : 7, -4 + b, E ? 9 : 10, 5, '#1f1b24'); R(E ? 8 : 7, -1 + b, E ? 9 : 10, 1, '#b8903c');
+    if (S) { R(19, 13 + b, 5, 2, '#8a8d94'); R(19, 13 + b, 2, 4, '#5a3a1a'); } if (E) { R(16, 13 + b, 6, 2, '#8a8d94'); R(16, 13 + b, 2, 4, '#5a3a1a'); } },
+  plaguedoctor(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    R(X(v), 7 + b, W(v), 13, '#30473a'); R(X(v) - 1, 18, W(v) + 2, 3, '#223329'); if (S) R(11, 8 + b, 2, 12, '#223329');
+    arms(R, v, '#30473a', '#2a2a2a'); head(R, v, '#9c8f78'); R(E ? 6 : 5, 0 + b, E ? 13 : 14, 2, '#1c2620'); R(E ? 8 : 8, -3 + b, 8, 4, '#1c2620');
+    if (S) { R(8, 2 + b, 3, 3, '#e8c34a'); R(13, 2 + b, 3, 3, '#e8c34a'); R(9, 3 + b, 1, 1, '#101010'); R(14, 3 + b, 1, 1, '#101010'); R(10, 5 + b, 4, 5, '#c8b99a'); R(11, 9 + b, 2, 2, '#a89878'); }
+    if (E) { R(14, 2 + b, 3, 3, '#e8c34a'); R(15, 3 + b, 1, 1, '#101010'); R(16, 4 + b, 5, 3, '#c8b99a'); R(19, 6 + b, 2, 2, '#a89878'); }
+    if (N) R(8, 1 + b, 8, 6, '#2a3a30'); R(E ? 14 : 18, 13 + b, 5, 5, '#5a4630'); R(E ? 15 : 19, 12 + b, 3, 1, '#7a6040'); },
+  mutilated(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    legs(R, v, '#4a3a2a', '#3a2c20'); torso(R, v, '#6a5036', '#4a3826'); if (S) { R(8, 9 + b, 8, 2, '#3a2a1c'); R(5, 15 + b, 14, 1, '#2a1c14'); }
+    arms(R, v, '#5c4632', '#c09a80'); if (v.a < 2 && !E) { R(18, 8 + b, 4, 4, '#cfc2a8'); R(18, 11 + b, 4, 1, '#a01515'); } if (!E) R(3, 6 + b, 5, 4, '#7a6a52');
+    head(R, v, '#c09a80'); R(7, -1 + b, 10, N ? 8 : 3, '#3a2a1c'); R(9, -3 + b, 2, 2, '#3a2a1c'); R(13, -3 + b, 2, 2, '#3a2a1c');
+    if (S) { R(13, 3 + b, 2, 2, '#e8e0d0'); R(8, 3 + b, 4, 3, '#0d0d12'); R(7, 2 + b, 10, 1, '#0d0d12'); R(15, 2 + b, 1, 5, '#8e5a50'); } if (E) { R(14, 3 + b, 2, 2, '#e8e0d0'); R(8, 2 + b, 9, 1, '#0d0d12'); }
+    if (S && v.a >= 2) R(20, 12 + b, 2, 8, '#8a8d94'); const bx = E ? 15 : 0; R(bx, 13 + b, 3, 8, '#8a8d94'); R(bx, 12 + b, 3, 1, '#5a3a1a'); },
+  nun(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    R(X(v), 7 + b, W(v), 13, '#736f69'); R(X(v) - 1, 18, W(v) + 2, 3, '#4a4750'); if (S) { R(9, 8 + b, 6, 9, '#e6e2d8'); R(11, 10 + b, 2, 5, '#d9b84a'); R(10, 11 + b, 4, 1, '#d9b84a'); R(8, 15 + b, 1, 4, '#3a2a1a'); }
+    arms(R, v, '#736f69', '#e0d2c0'); head(R, v, '#e0d2c0'); R(E ? 7 : 6, -1 + b, E ? 11 : 12, 9, '#e6e2d8');
+    if (S) { R(8, 2 + b, 8, 5, '#e0d2c0'); R(9, 3 + b, 2, 2, '#1a1a20'); R(13, 3 + b, 2, 2, '#1a1a20'); R(9, 5 + b, 1, 3, '#a01515'); R(14, 5 + b, 1, 3, '#a01515'); }
+    if (E) { R(13, 2 + b, 4, 5, '#e0d2c0'); R(14, 3 + b, 2, 2, '#1a1a20'); R(14, 5 + b, 1, 3, '#a01515'); }
+    R(E ? 6 : 5, -2 + b, E ? 12 : 14, 3, '#17151a'); R(E ? 6 : 4, 1 + b, 3, 13, '#17151a'); if (!E) R(17, 1 + b, 3, 13, '#17151a'); },
+  graverobber(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    legs(R, v, '#3a3a40', '#2a2a30'); R(6, 19, 5, 2, '#4a3a2a'); R(13, 19, 5, 2, '#4a3a2a'); torso(R, v, '#3b424f', '#2a303b');
+    if (S) { R(4, 8 + b, 3, 8, '#2a303b'); R(17, 8 + b, 3, 8, '#2a303b'); } arms(R, v, '#3b424f', '#6a5a48'); if (N) { R(10, -2 + b, 3, 18, '#6b4b2a'); R(8, 15 + b, 7, 6, '#8a8d94'); }
+    head(R, v, '#2a303b'); R(E ? 7 : 6, -1 + b, E ? 11 : 12, 9, '#3b424f'); if (S) { R(8, 2 + b, 8, 5, '#0f1218'); R(9, 3 + b, 2, 1, '#e8d27a'); R(13, 3 + b, 2, 1, '#e8d27a'); } if (E) { R(13, 2 + b, 4, 5, '#0f1218'); R(14, 3 + b, 2, 1, '#e8d27a'); }
+    if (S) { R(20, -2 + b, 2, 14, '#6b4b2a'); R(18, -5 + b, 5, 4, '#8a8d94'); R(19, 14 + b, 4, 5, '#e8b84a'); R(20, 15 + b, 2, 3, '#fff2a8'); } if (E) { R(15, -2 + b, 2, 15, '#6b4b2a'); R(14, -5 + b, 5, 4, '#8a8d94'); } },
+  blind_inquisitor(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    R(X(v), 7 + b, W(v), 13, '#2e1418'); R(X(v) - 1, 18, W(v) + 2, 3, '#1c0a0e'); if (S) R(11, 8 + b, 2, 12, '#7a1d24'); R(X(v), 7 + b, W(v), 2, '#e8e2d4');
+    arms(R, v, '#2e1418', '#cdb8a4'); head(R, v, '#cdb8a4'); if (S) { R(7, 2 + b, 10, 3, '#e8e2d4'); R(10, 3 + b, 2, 2, '#a01515'); } if (E) { R(8, 2 + b, 9, 3, '#e8e2d4'); R(14, 3 + b, 2, 2, '#a01515'); } if (N) R(7, 0 + b, 10, 8, '#2e1418');
+    R(E ? 8 : 7, -5 + b, E ? 9 : 10, 6, '#1a1418'); R(E ? 11 : 11, -4 + b, 2, 3, '#c9a24a'); R(E ? 10 : 10, -3 + b, 4, 1, '#c9a24a');
+    const sx = E ? 16 : 21; R(sx, 3 + b, 2, 19, '#6b4b2a'); R(sx - 2, 2 + b, 6, 2, '#c9a24a'); },
+  blood_widow(R, v) { const b = bob(v), s = str(v) ? 1 : 0, S = v.v === 'S', N = v.v === 'N', E = v.v === 'E', hair = '#140c10';
+    R(E ? 5 : 3, 16 + s, E ? 14 : 18, 5, '#1c1418'); R(E ? 5 : 3, 20 + s, E ? 14 : 18, 1, '#8e1b24'); R(X(v), 7 + b, W(v), 10, '#1c1418');
+    if (S) { R(7, 10 + b, 10, 5, '#8e1b24'); R(11, 10 + b, 1, 5, '#1c1418'); R(8, 9 + b, 3, 3, '#c01a2a'); } arms(R, v, '#1c1418', '#d8c8c0'); head(R, v, '#d8c8c0');
+    if (S) { R(6, -1 + b, 12, 4, hair); R(5, 2 + b, 3, 12, hair); R(16, 2 + b, 3, 12, hair); R(6, 0 + b, 12, 3, '#3a1a24'); R(11, 6 + b, 2, 1, '#b0202a'); } else if (N) R(5, -1 + b, 14, 16, hair); else { R(8, -1 + b, 9, 4, hair); R(6, 2 + b, 4, 12, hair); R(14, 6 + b, 2, 1, '#b0202a'); }
+    eyes(R, v, '#c0202a'); R(E ? 15 : 19, 14 + b, 2, 6, '#cfd3da'); },
+  executioner(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E';
+    legs(R, v, '#1c1a20', '#141217'); torso(R, v, '#8c6a58', '#6a4c3c'); R(X(v) - 2, 7 + b, W(v) + 4, 3, '#8c6a58');
+    if (S) { R(5, 8 + b, 3, 10, '#2a1c14'); R(16, 8 + b, 3, 10, '#2a1c14'); R(7, 14 + b, 10, 7, '#2a1c14'); R(5, 15 + b, 14, 1, '#3a2a1a'); } if (N) { R(6, 8 + b, 12, 2, '#2a1c14'); R(5, 15 + b, 14, 1, '#2a1c14'); }
+    arms(R, v, '#8c6a58', '#8c6a58'); R(1, 8 + b, 5, 4, '#7a5a48'); head(R, v, '#15131a'); R(E ? 7 : 6, -1 + b, E ? 11 : 12, 10, '#15131a');
+    if (S) { R(9, 3 + b, 2, 1, '#d43030'); R(13, 3 + b, 2, 1, '#d43030'); } if (E) R(14, 3 + b, 2, 1, '#d43030');
+    const ax = E ? 15 : 20; R(ax, 1 + b, 2, 21, '#6b4b2a'); R(ax + 1, 2 + b, 5, 8, '#aab0b9'); R(ax + 4, 3 + b, 2, 6, '#d5dae2'); },
+  mad_bard(R, v) { const b = bob(v), s = str(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E', A = '#c0392b', B2 = '#2a6fb0';
+    legs(R, v, A, B2); if (E) { R(7, 7 + b, 10, 10, A); R(12, 7 + b, 5, 10, B2); } else { R(5, 7 + b, 7, 10, A); R(12, 7 + b, 7, 10, B2); } R(X(v), 14 + b, W(v), 3, '#2a2a30');
+    if (S) { R(7, 11 + b, 3, 3, '#e8c34a'); R(14, 9 + b, 3, 3, '#e8c34a'); } arms(R, v, A, '#e0c4a8'); if (v.v !== 'E') R(18, 8 + b, 4, 7, B2);
+    head(R, v, '#e8d8c8'); if (N) R(7, 0 + b, 10, 8, '#5a3a22'); R(E ? 7 : 6, 1 + b, E ? 11 : 12, 2, '#e8c34a'); R(E ? 7 : 5, -3 + b, 5, 4, A); R(E ? 13 : 14, -3 + b, 5, 4, B2); R(E ? 6 : 4, -2 + b, 2, 2, '#e8c34a'); R(E ? 18 : 18, -2 + b, 2, 2, '#e8c34a');
+    if (S) { R(8, 5 + b, 2, 2, A); R(9, 6 + b, 6, 1, '#7a1010'); R(9, 3 + b, 2, 2, B2); R(13, 3 + b, 2, 2, '#101010'); } if (E) { R(14, 3 + b, 2, 2, B2); R(13, 6 + b, 4, 1, '#7a1010'); }
+    const lx = E ? 14 : 18; R(lx, 12 + b, 6, 8, '#8a5a2b'); R(lx + 3, 5 + b, 2, 8, '#5a3a1a'); R(lx + 2, 15 + b, 2, 2, '#2a1a10'); },
+  alchemist(R, v) { const b = bob(v), S = v.v === 'S', N = v.v === 'N', E = v.v === 'E', G = '#7fae6a';
+    legs(R, v, '#3a3a40', '#2a2a30'); torso(R, v, '#3a5a6a', '#2a424e'); R(X(v) + 2, 9 + b, W(v) - 4, 11, '#6a4a2a');
+    if (S) { R(5, 10 + b, 14, 2, '#2a1c14'); R(7, 11 + b, 2, 4, '#6fe08a'); R(11, 11 + b, 2, 4, '#e06f6f'); R(15, 11 + b, 2, 4, '#6fa0e0'); } if (N) { R(7, 8 + b, 10, 10, '#6a6a72'); R(9, 9 + b, 2, 8, '#6fe08a'); R(13, 9 + b, 2, 8, '#e06f6f'); }
+    R(2, 8 + b, 4, 7, '#3a5a6a'); R(2, 14 + b, 4, 2, G); if (!E) { R(18, 8 + b, 5, 9, G); R(22, 9 + b, 1, 2, '#5a8a4a'); R(19, 16 + b, 4, 2, '#5a8a4a'); } else { R(10, 8 + b, 4, 7, '#3a5a6a'); R(10, 14 + b, 4, 2, G); }
+    head(R, v, G); if (N) R(7, 0 + b, 10, 8, '#d4a64a'); R(7, -1 + b, 10, 2, '#d4a64a'); R(8, -2 + b, 2, 2, '#d4a64a'); R(13, -2 + b, 3, 2, '#d4a64a'); R(E ? 8 : 7, 1 + b, E ? 9 : 10, 3, '#2a2a2e');
+    if (S) { R(8, 2 + b, 3, 2, '#6fe08a'); R(13, 2 + b, 3, 2, '#6fe08a'); R(9, 5 + b, 1, 1, '#101010'); R(14, 5 + b, 1, 1, '#101010'); } if (E) { R(13, 2 + b, 3, 2, '#6fe08a'); R(14, 5 + b, 1, 1, '#101010'); }
+    if (S) { R(21, 14 + b, 3, 5, '#6fe08a'); R(21, 13 + b, 3, 1, '#cfd3da'); } }
+};
+
+function sprite(id, view, frame, arms) {
+  const key = id + view + frame + arms; if (cache[key]) return cache[key];
+  const t = mk(), tg = t.getContext('2d'), R = (x, y, w, h, col) => { tg.fillStyle = col; tg.fillRect(x + OX, y + OY, w, h); };
+  (DEF[id] || DEF.knight)(R, { v: view, f: frame, a: arms });
+  const s = mk(), sg = s.getContext('2d'); sg.drawImage(t, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#08070a'; sg.fillRect(0, 0, CW, CH);
+  const c = mk(), g = c.getContext('2d'); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => g.drawImage(s, d[0], d[1])); g.drawImage(t, 0, 0);
+  return (cache[key] = c);
+}
+window.gtMapSprite = sprite;
+window.gtFaceDir = (n, p) => { const dx = p.px - n.px, dy = p.py - n.py; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'W' : 'E') : (dy < 0 ? 'N' : 'S'); };
+window.gtDrawMapChar = function (id, x, y, frame, dir, arms) {
+  if (frame === 'idle') frame = Math.floor(performance.now() / 600) % 2 ? 4 : 0;
+  const view = dir === 'N' ? 'N' : (dir === 'E' || dir === 'W') ? 'E' : 'S', c = sprite(id, view, frame | 0, arms == null ? 2 : arms);
+  ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x + 4, y + 19, 16, 4);
+  if (dir === 'W') { ctx.save(); ctx.translate(x + 12, 0); ctx.scale(-1, 1); ctx.drawImage(c, -(12 + OX), y - OY); ctx.restore(); } else ctx.drawImage(c, x - OX, y - OY);
+};
 })();
 
 window.addEventListener('load', () => {
