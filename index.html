@@ -8786,7 +8786,7 @@ function drawScene(t) {
   const W = v10LogicalWidth(), H = 360, sc = Math.min(W / CW, H / CH), ox = Math.floor((W - CW * sc) / 2), oy = Math.floor((H - CH * sc) / 2), F = FL();
   ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc);
   const RW = RWo(room), RH = RHo(room); let cmx = 0, cmy = 0;
-  if (RW > CW || RH > CH) { ctx.beginPath(); ctx.rect(0, 0, CW, CH); ctx.clip(); const tx = Math.max(0, Math.min(RW - CW, p.px - CW / 2)), ty = Math.max(0, Math.min(RH - CH, p.py - CH / 2)); if (!V.cam || V.cam.id !== room.id) V.cam = { id: room.id, x: tx, y: ty }; V.cam.x += (tx - V.cam.x) * Math.min(1, dt * 7 + .02); V.cam.y += (ty - V.cam.y) * Math.min(1, dt * 7 + .02); cmx = Math.round(V.cam.x); cmy = Math.round(V.cam.y); ctx.translate(-cmx, -cmy); } else V.cam = null;
+  if (RW > CW || RH > CH) { ctx.beginPath(); ctx.rect(0, 0, CW, CH); ctx.clip(); const tx = Math.max(0, Math.min(RW - CW, p.px - CW / 2)), ty = Math.max(0, Math.min(RH - CH, p.py - CH * (room.eclipseWalk ? .74 : .5))); if (!V.cam || V.cam.id !== room.id) V.cam = { id: room.id, x: tx, y: ty }; V.cam.x += (tx - V.cam.x) * Math.min(1, dt * 7 + .02); V.cam.y += (ty - V.cam.y) * Math.min(1, dt * 7 + .02); cmx = Math.round(V.cam.x); cmy = Math.round(V.cam.y); ctx.translate(-cmx, -cmy); } else V.cam = null;
   window.gtCam = { x: cmx, y: cmy };
   ctx.drawImage((window.gtSummitBgImg && window.gtSummitBgImg(room)) || bg(room), 0, 0);
   if (F === 1) { ctx.fillStyle = rg(ctx, 240 + Math.sin(t * .3) * 90, cmy + 200, 10, 150, ['rgba(160,185,215,.07)', 'rgba(160,185,215,0)']); ctx.fillRect(0, 0, RW, RH); ctx.fillStyle = rg(ctx, 240 - Math.cos(t * .25) * 110, cmy + 120, 10, 130, ['rgba(160,185,215,.05)', 'rgba(160,185,215,0)']); ctx.fillRect(0, 0, RW, RH); }
@@ -10137,7 +10137,7 @@ function showSummary() {
   o.innerHTML = `<h2>⚰ O Coração do Abismo Silenciou</h2><div style="color:#b5aa9d;margin-bottom:8px">Resumo da Descida</div><div class="g">` +
     row('Andares Alcançados', `${Math.min(6, g.maxFloor)} / 6`) + row('Salas Descobertas', g.rooms.size) + row('Inimigos Comuns Abatidos', g.common) + row('Mini-Chefes Derrotados', g.mini) +
     row('Chefes de Andar Silenciados', g.boss) + row('Membros Inimigos Decepados', g.limbs) + row('Mutilações Sofridas pelo Grupo', g.mut) + row('Almas Coletadas', g.souls) +
-    row('Cara ou Coroa Jogados', g.coins) + ((g.devoured && g.devoured.length) ? row('Devorados (morte permanente)', g.devoured.join(', ') + ' — DEVORADO') : '') + row('Nível Final do Líder', lead ? `${lead.shortName} Nv.${lead.level}` : '-') +
+    row('Cara ou Coroa Jogados', g.coins) + ((g.threadScarredNames && g.threadScarredNames.length) ? row('Cicatrizes da Vigília', g.threadScarredNames.join(', ')) : '') + ((g.devoured && g.devoured.length) ? row('Devorados (morte permanente)', g.devoured.join(', ') + ' — DEVORADO') : '') + row('Nível Final do Líder', lead ? `${lead.shortName} Nv.${lead.level}` : '-') +
     `</div><div class="g" style="display:block"><div>Sobreviventes: <b>${alive.length ? alive.map(m => `${m.shortName} Nv.${m.level}`).join(', ') : 'nenhum'}</b></div>` +
     `<div style="margin-top:6px">Itens Amaldiçoados Equipados: <b>${cl.length || 'nenhum'}</b></div>${cl.map(id => `<div style="margin-left:10px">${SPAN(id)}<br><span class="curse-txt">☠ ${CUR[ITEMS_DB[id].curse].t}</span></div>`).join('')}</div>` +
     `<button class="grim-btn gold" style="margin:10px 0" onclick="gtEpilogue()">Continuar para o Epílogo ➔</button>`;
@@ -10152,10 +10152,11 @@ window.gtEpilogue = function () {
   closeRun(); const g = gtRun, party = gameState.party, lead = gameState.player || party[0], alive = party.filter(m => m.hp > 0), dead = party.length - alive.length, cur = g.cursed.size;
   const arch = ARCH[lead.classId], cn = (CLASSES.find(c => c.id === lead.classId) || {}).name || lead.shortName;
   const ps = [
-    `O Serafim Esfolado do Eclipse desabou sobre o altar e a lua de sangue rachou sobre o Topo da Torre. ${cn} desceu a escadaria final como quem deixa a garganta de um gigante que enfim parou de respirar, e a escuridão que sempre pareceu viva recuou, devagar, como maré cansada.`,
+    `O Testemunho do Eclipse se desfez em cinza dourada sobre a passarela, e o sol que devorava a lua apagou-se no horizonte do Topo da Torre. ${cn} desceu a escadaria final como quem deixa a garganta de um gigante que enfim parou de respirar, e a escuridão que sempre pareceu viva recuou, devagar, como maré cansada.`,
     FLV[arch] || FLV.martial,
     alive.length > 1 ? `Os que sobreviveram (${alive.slice(1).map(m => m.shortName).join(', ')}) caminham em silêncio, carregando o que restou de si mesmos${g.mut ? ` e ${g.mut} mutilaç${g.mut > 1 ? 'ões' : 'ão'} que nenhuma oração devolverá` : ''}.` : (dead ? 'Ao final, só restou você, e os nomes dos que ficaram para trás pesam mais do que qualquer armadura.' : 'Você emerge só, e talvez sempre tenha estado.'),
     cur ? `Nas mãos e na carne, os objetos amaldiçoados ainda sussurram: ${[...g.cursed].map(id => ITEMS_DB[id].name).join(', ')}. O Abismo não perdoa quem tomou emprestado o seu poder, apenas adia a cobrança.` : 'Nenhum pacto profano manchou sua saída. Talvez essa seja a única vitória que o Abismo não consegue contestar.',
+    ...((g.threadScarredNames && g.threadScarredNames.length) ? [`As cicatrizes de cera e cinza ainda cruzam os pulsos de ${g.threadScarredNames.length > 1 ? g.threadScarredNames.slice(0, -1).join(', ') + ' e ' + g.threadScarredNames[g.threadScarredNames.length - 1] : g.threadScarredNames[0]}, lembrança eterna de quem enfrentou a Vigília e atravessou o fogo ainda amarrado aos seus fios.`] : []),
     'Lá fora, o céu cinzento de uma manhã vitoriana aguarda. O Abismo, porém, aprendeu seu nome, e sempre há alguém disposto a descer outra vez.'
   ];
   const o = document.createElement('div'); o.id = 'gt-run';
@@ -10411,8 +10412,8 @@ const IDX = {
   'Debuffs': [['🩸 Sangramento', 'Perde 8% do HP máximo (mín. 3) por turno enquanto durar. Cura: Bandagem Limpa/Estéril, Elixir.'], ['☣ Infecção', 'A cada 2 turnos reduz o HP MÁXIMO (10%, mín. 4). Cura: Ervas Verdes, Antídoto, Bandagem Estéril, Elixir Purificador.'], ['🔥 Queimadura', '−6 HP por turno e −20% DEF/M.DEF. Cura: Água Benta, Elixir Purificador.'], ['☠ Amaldiçoado', 'Marca profana temporária. Água Benta ou Elixir Purificador dissipam. Itens Amaldiçoados equipados aplicam maldições contínuas (veja Raridades).'], ['🦴 Fratura', '−35% ATQ e VEL pela metade. Bandagens estabilizam.'], ['👁 Pânico', '−4 Mente por turno e 45% de chance de perder o turno. Dissipado por Vinho Antigo, Ópio, Tônico de Vigor ou Urro de Guerra.'], ['💫 Atordoado', 'Perde o próximo turno. Aplicado por golpes pesados e Maça/Martelo.'], ['🍖 Inanição', 'Fome em 0%: −30% ATQ/DEF e −3 HP por turno. Alimente-se (fogueira, carnes, ensopados).'], ['🌑 Escuridão', 'Tocha apagada: −1 Mente a cada 6s (fobias pioram). Use Óleo de Tocha ou Tocha de Resina.'], ['🚫 Mutilação Permanente', 'Braço perdido: −20% ATQ (armas de 2 mãos −45%). Perna perdida: −4 VEL. Próteses mecânicas compensam.']],
   'Buffs & Posturas': [['🛡 Postura de Escudo', '+50% DEF, postura defensiva (dano recebido −50%) e +8 Mente.'], ['🩸 Frenesi Sangrento', '+45% ATQ e +20% de Crítico neste combate.'], ['📣 Urro de Guerra', '+35% ATQ e dissipa Pânico.'], ['💨 Bomba de Fumaça', '+6 VEL e postura evasiva.'], ['🖤 Véu de Luto', '+40% DEF e +4 VEL.'], ['🛡 Bênção Protetora', 'Aliado entra em postura defensiva.'], ['⚡ Aceleração', 'Aliado ganha +5 VEL e +25% ATQ.'], ['✚ Regeneração', 'Equipamentos/dádivas com regeneração restauram +2 Mente a cada 8s.']],
   'Elementos & Dano': [['⚔ Físico', 'Cortes, impactos e disparos. Reduzido pela DEF.'], ['🕯 Oculto/Profano', 'Armas e golpes ocultos canalizam magia; reduzido pela M.DEF.'], ['✝ Sagrado', 'Poder consagrado, eficaz contra aberrações; reduzido pela M.DEF.'], ['🔥 Fogo / Ácido', 'Bombas incendiárias e frascos corrosivos causam Queimadura e derretem armadura; inimigos de fogo podem ativar fobias.'], ['🧠 Psíquico', 'Ataca a Mente: pânico, fobias, drenagem. Zere a Mente e o grupo enlouquece.'], ['🎯 Pontos Fracos', 'Cada inimigo tem um ponto fraco; acertá-lo o deixa VULNERÁVEL. Decepe membros para desarmá-lo.']],
-  'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']],
-  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal (6 andares): máx. Nv. 30 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']], 'Personagens no Mapa': [['Sprites únicos', 'Cada um dos 13 personagens tem sprite próprio no mapa (frente, costas e lado, com animação de caminhada). Recrutáveis aguardam respirando e olham na sua direção.']], 'Os Cinco Biomas': [['Andar 1 — Cemitério da Floresta Cinzenta', 'Chefe: O Oráculo Sepulcral. Acólitos acumulam bênçãos de 5 rodadas; com 3+ o Selo do Ventre acende. Quebre o Peito e Selo Dourado para purgar tudo.'], ['Andar 2 — As Câmaras de Esquartejamento', 'Chefe: O Mártir dos Oito Braços. Imortal enquanto o Arco Dourado existir; age 3/2/1 vezes conforme os braços; suturadores regeneram até 4 braços.'], ['Andar 3 — O Breu dos Sorrisos', 'Chefe: A Aparição do Sorriso. A tocha ilumina menos. A cada 3 turnos ela se esconde na fumaça entre silhuetas idênticas: ache a verdadeira pelos detalhes.'], ['Andar 4 — As Entranhas Viscerais', 'Chefe: O Devorador Enxertado. Engole quem sangra; o engolido age por dentro e o grupo tem 3 turnos para causar dano no Braço-Fera, ou ele é DEVORADO para sempre.'], ['Andar 5 — A Catedral do Véu Lacrado', 'Chefe: A Santa do Véu Lacrado. O Rosário de Olhos conta os pecados da descida; um Interdito por turno (Silêncio, Misericórdia, Abstinência); a Auréola de Dedos é munição.'], ['Corredor Monumental', 'Cada chefe aguarda imóvel no fim de um corredor 20×34 com câmera própria. Ao vencê-lo, a escadaria surge ao lado do corpo.']], 'Topo da Torre': [['Andar 6 — Câmara Final', 'Após o guardião do Andar 5, uma escadaria ascendente leva ao Topo da Torre: Escadaria do Cume (cama e fogueira) e o Altar do Eclipse, passarela ritual sob um céu de tempestade e lua de sangue.'], ['Serafim Esfolado do Eclipse', 'Fase 1 (100%–51%): Forma Selada, resistente enquanto braços e asas estão intactos. Fase 2 (50%–0%): Horror Desperto, regenera membros, ganha novos apêndices, mais VEL/ATQ e ataques em área. Derrotá-lo encerra a campanha.']], 'Recuperação Rara': [['🩸 Itens de HP', 'Unguento Carmesim (+45 HP) · Tônico Sanguíneo (+35% HP máx) · Essência Vital (+70% HP máx e estanca Sangramento) · Cálice da Regeneração (+30% HP máx em todo o grupo).'], ['🔮 Itens de Mente', 'Essência Lúcida (+35 Mente) · Tintura da Serenidade (+40% Mente máx e dissipa Pânico) · Lágrima do Oráculo (+75% Mente máx) · Incenso da Comunhão (+30% Mente máx em todo o grupo).'], ['Onde caem', 'Baús (~10% cada linha), cadáveres comuns (~5%), mini-chefes (~18%) e chefes (~40%). Mini-chefes e chefes soltam versões melhores.']]
+  'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes. A cada 6 andares (6, 12, 18…) surge o Topo da Torre com O Testemunho do Eclipse, mais forte a cada Ciclo e com recompensas extras.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']],
+  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal (6 andares): máx. Nv. 30 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']], 'Personagens no Mapa': [['Sprites únicos', 'Cada um dos 13 personagens tem sprite próprio no mapa (frente, costas e lado, com animação de caminhada). Recrutáveis aguardam respirando e olham na sua direção.']], 'Os Cinco Biomas': [['Andar 1 — Cemitério da Floresta Cinzenta', 'Chefe: O Oráculo Sepulcral. Acólitos acumulam bênçãos de 5 rodadas; com 3+ o Selo do Ventre acende. Quebre o Peito e Selo Dourado para purgar tudo.'], ['Andar 2 — As Câmaras de Esquartejamento', 'Chefe: O Mártir dos Oito Braços. Imortal enquanto o Arco Dourado existir; age 3/2/1 vezes conforme os braços; suturadores regeneram até 4 braços.'], ['Andar 3 — O Breu dos Sorrisos', 'Chefe: A Aparição do Sorriso. A tocha ilumina menos. A cada 3 turnos ela se esconde na fumaça entre silhuetas idênticas: ache a verdadeira pelos detalhes.'], ['Andar 4 — As Entranhas Viscerais', 'Chefe: O Devorador Enxertado. Engole quem sangra; o engolido age por dentro e o grupo tem 3 turnos para causar dano no Braço-Fera, ou ele é DEVORADO para sempre.'], ['Andar 5 — A Catedral do Véu Lacrado', 'Chefe: A Santa do Véu Lacrado. O Rosário de Olhos conta os pecados da descida; um Interdito por turno (Silêncio, Misericórdia, Abstinência); a Auréola de Dedos é munição.'], ['Corredor Monumental', 'Cada chefe aguarda imóvel no fim de um corredor 20×34 com câmera própria. Ao vencê-lo, a escadaria surge ao lado do corpo.']], 'Topo da Torre': [['Andar 6 — Câmara Final', 'Após o guardião do Andar 5, uma escadaria ascendente leva ao Topo da Torre: Escadaria do Cume (cama e fogueira) e a Passarela do Eclipse, longa e exposta ao céu negro, onde o Testemunho aguarda de frente diante de um eclipse colossal.'], ['O Testemunho do Eclipse — Fase 1: Vigília', 'Braços cruzados em X tecem Fios Pálidos (1 fio: −20% VEL · 2 fios: ATADO, sem Atacar/Especial/golpes físicos de classe). Fogo queima os fios; acertar o braço afrouxa; cortá-lo arrebenta todos daquele lado. O Tronco recebe −40%/−20%/0% de dano físico conforme os braços. O Fosso de Órbitas enche (0/6) quando alguém perde Mente, usa magia ou age atado: em 6/6 vem o Olhar do Abismo Total. As órbitas piscam com as cores do chefe que mais feriu você nos Andares 1–5.'], ['Virada em 0 HP', 'A luta não acaba: O VÉU ARDE e o Testemunho renasce com 100% da vida. Quem ainda estiver amarrado ganha Queimadura leve e uma cicatriz citada no Epílogo.'], ['O Testemunho do Eclipse — Fase 2: Fusão Sol-Lua', 'Alterna SOL (fraco a Gelo/Escuridão/Vento) e LUA (fraco a Luz/Fogo/Veneno) a cada 2 turnos. Meteoros são marcados 1 turno antes (Defender reduz muito o impacto; cortar braços enfraquece). Quebrar o Fecho Dourado anula a regeneração e deixa o chefe Vulnerável. Em 20% vem o Colapso Sol-Lua (Cara ou Coroa). Cinza do Eclipse: 1 por luta, ao queimar fios com Fogo ou romper o Fecho.']], 'Recuperação Rara': [['🩸 Itens de HP', 'Unguento Carmesim (+45 HP) · Tônico Sanguíneo (+35% HP máx) · Essência Vital (+70% HP máx e estanca Sangramento) · Cálice da Regeneração (+30% HP máx em todo o grupo).'], ['🔮 Itens de Mente', 'Essência Lúcida (+35 Mente) · Tintura da Serenidade (+40% Mente máx e dissipa Pânico) · Lágrima do Oráculo (+75% Mente máx) · Incenso da Comunhão (+30% Mente máx em todo o grupo).'], ['Onde caem', 'Baús (~10% cada linha), cadáveres comuns (~5%), mini-chefes (~18%) e chefes (~40%). Mini-chefes e chefes soltam versões melhores.']]
 };
 window.gtIdxTab = n => { const keys = Object.keys(IDX); $('gt-idx-body').innerHTML = IDX[keys[n]].map(([a, b]) => `<div class="idx-row"><b>${a}</b><div>${b}</div></div>`).join(''); document.querySelectorAll('.idx-tab').forEach((e, i) => e.classList.toggle('active', i === n)); };
 window.gtOpenIndex = function () { const keys = Object.keys(IDX); openModal('📜 Index / Mecânicas', `<div class="idx-tabs">${keys.map((k, i) => `<button class="grim-btn idx-tab" onclick="gtIdxTab(${i})">${k}</button>`).join('')}</div><div id="gt-idx-body"></div>`, 'gt-idx-modal'); gtIdxTab(0); };
@@ -11781,8 +11782,24 @@ function retheme(rooms, f, th, inf) {
   const d2 = new Map([[hid, 0]]), q2 = [hid]; by.set(hid, hall);
   while (q2.length) { const k = q2.shift(), r = by.get(k); Object.values(r.exits || {}).forEach(n => { if (!d2.has(n) && by.has(n)) { d2.set(n, d2.get(k) + 1); q2.push(n); } }); }
   rooms.forEach(r => { r.gtDist = d2.has(r.id) ? d2.get(r.id) : 9; });
+  rooms.forEach(gtFixSpawns);
   return rooms;
 }
+/* inimigos, baús e objetos nunca nascem dentro de parede, abismo ou em cima de outro interagível */
+function gtBadTile(G, tx, ty) { const t = (G[ty] || [])[tx]; return !t || t === 'wall' || t === 'cracked_wall' || t === 'abyss'; }
+function gtFixSpawns(r) {
+  try {
+    if (!r || r.bossHall) return; const G = buildRoomTiles(r), rows = G.length, cols = G[0].length, used = new Set();
+    const key = (x, y) => Math.round(x) + ',' + Math.round(y);
+    const blocked = new Set(); if (r.bed) { const b = getBedRect(r); for (let y = Math.floor(b.y / 24) - 1; y <= Math.floor((b.y + b.h) / 24); y++) for (let x = Math.floor(b.x / 24) - 1; x <= Math.floor((b.x + b.w) / 24); x++) blocked.add(x + ',' + y); }
+    if (r.campfire) blocked.add(r.campfire.x + ',' + r.campfire.y); if (r.altar) { blocked.add('9,4'); blocked.add('10,4'); }
+    const okAt = (x, y) => { const tx = Math.floor(x), ty = Math.floor(y); for (const [dx, dy] of [[0, 0], [-.35, 0], [.35, 0], [0, .45]]) if (gtBadTile(G, Math.floor(x + dx), Math.floor(y + dy))) return false; return tx >= 1 && ty >= 1 && tx < cols - 1 && ty < rows - 1 && !blocked.has(tx + ',' + ty) && !used.has(tx + ',' + ty); };
+    const fix = o => { if (okAt(o.x, o.y)) { used.add(Math.floor(o.x) + ',' + Math.floor(o.y)); return; }
+      for (let d = 1; d < 12; d++) for (let a = 0; a < 8 * d; a++) { const ang = a / (8 * d) * Math.PI * 2, nx = Math.round(o.x + Math.cos(ang) * d), ny = Math.round(o.y + Math.sin(ang) * d); if (okAt(nx, ny)) { o.x = nx; o.y = ny; used.add(nx + ',' + ny); return; } } };
+    (r.chests || []).forEach(fix); (r.props || []).forEach(fix); (r.traps || []).forEach(fix); (r.enemies || []).forEach(fix);
+  } catch (e) { console.error('v22 spawn', e); }
+}
+window.gtFixSpawns = gtFixSpawns;
 window.gtRethemeRooms = retheme;
 const _sf = window.v3SetFloor;
 window.v3SetFloor = function (f, seed) {
@@ -11812,6 +11829,7 @@ window.enterRoom = function (id, px, py) {
   const tr = gameState.rooms.find(r => r.id === id);
   if (tr && tr.bossHall) { px = (tr.cols || 20) * 12; py = (tr.rows || 34) * T - 40; }
   const r = _er.call(this, id, px, py);
+  try { const cr = getCurrentRoom(); if (cr && cr.tileGrid) (cr.enemyStates || []).forEach(e => { if (e.alive && !e.stationary) resolveUnstuckPosition(cr, e); }); } catch (e) { }
   try { if (tr && tr.bossHall && !tr.gtAnnounced) { tr.gtAnnounced = true; addLog(`🕯 ${TH[tr.gtTheme].boss} aguarda no extremo do corredor. Avance com cuidado.`, 'blood'); } } catch (e) { }
   return r;
 };
@@ -11869,10 +11887,13 @@ const RW = r => (r.cols || 20) * T, RH = r => (r.rows || 15) * T, MY = r => (Mat
 
 /* ---------- utilidades de desenho ---------- */
 function stoneSlab(g, x, y, w, h, c1, c2, R, mt) { g.fillStyle = lg(g, x, y, x + w * .4, y + h, [c1, c2]); g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = mt; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x + 1, y + 1, w - 2, 1); for (let i = 0; i < w * h / 26; i++) { g.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.14)'; g.fillRect(x + R() * w, y + R() * h, 1, 1); } }
-function tombstone(g, x, y, R, s, gold) { s = s || 1; el(g, x, y + 7 * s, 9 * s, 3 * s, 'rgba(0,0,0,.5)'); g.fillStyle = lg(g, x - 7 * s, 0, x + 7 * s, 0, ['#2e3038', '#6a6e7a', '#3a3c44']); g.beginPath(); g.moveTo(x - 7 * s, y + 6 * s); g.lineTo(x - 7 * s, y - 6 * s); g.arc(x, y - 6 * s, 7 * s, Math.PI, 0); g.lineTo(x + 7 * s, y + 6 * s); g.closePath(); g.fill(); g.strokeStyle = '#0b0c10'; g.lineWidth = 1; g.stroke(); g.strokeStyle = gold ? '#c9a24a' : 'rgba(10,10,14,.8)'; g.beginPath(); g.moveTo(x, y - 9 * s); g.lineTo(x, y + 1 * s); g.moveTo(x - 3 * s, y - 6 * s); g.lineTo(x + 3 * s, y - 6 * s); g.stroke(); if (R() < .5) crack(g, x - 3 * s, y - 2 * s, R, 3, 'rgba(0,0,0,.8)', 1); if (R() < .4) blob(g, x - 4 * s, y + 4 * s, 3 * s, 'rgba(60,80,52,.7)', R); }
+function tombstone(g, x, y, R, s, gold) { s = (s || 1) * .85; el(g, x, y + 8 * s, 11 * s, 4 * s, 'rgba(0,0,0,.55)'); el(g, x, y + 6 * s, 10 * s, 3.2 * s, '#2a261f'); g.fillStyle = lg(g, x - 7 * s, 0, x + 7 * s, 0, ['#26282e', '#4e525c', '#2e3036']); g.beginPath(); g.moveTo(x - 7 * s, y + 6 * s); g.lineTo(x - 7 * s, y - 6 * s); g.arc(x, y - 6 * s, 7 * s, Math.PI, 0); g.lineTo(x + 7 * s, y + 6 * s); g.closePath(); g.fill(); g.strokeStyle = '#0b0c10'; g.lineWidth = 1; g.stroke(); g.strokeStyle = gold ? '#c9a24a' : 'rgba(10,10,14,.8)'; g.beginPath(); g.moveTo(x, y - 9 * s); g.lineTo(x, y + 1 * s); g.moveTo(x - 3 * s, y - 6 * s); g.lineTo(x + 3 * s, y - 6 * s); g.stroke(); if (R() < .5) crack(g, x - 3 * s, y - 2 * s, R, 3, 'rgba(0,0,0,.8)', 1); if (R() < .4) blob(g, x - 4 * s, y + 4 * s, 3 * s, 'rgba(60,80,52,.7)', R); }
 function deadTree(g, x, y, R, s) { s = s || 1; g.strokeStyle = '#17140f'; g.lineCap = 'round'; const br = (x0, y0, a, l, w, d) => { if (d > 4 || l < 3) return; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); br(x1, y1, a - .4 - R() * .4, l * .7, w * .65, d + 1); if (R() < .8) br(x1, y1, a + .35 + R() * .4, l * .66, w * .6, d + 1); }; el(g, x, y, 10 * s, 5 * s, 'rgba(0,0,0,.45)'); br(x, y, -Math.PI / 2 + (R() - .5) * .3, 14 * s, 4.5 * s, 0); g.lineCap = 'butt'; }
 function candle(g, x, y, R) { g.fillStyle = '#d9cfb2'; g.fillRect(x - 1.5, y - 7, 3, 7); g.fillStyle = '#c9a24a'; g.fillRect(x - 2.5, y, 5, 1.5); g.fillStyle = 'rgba(255,210,110,.9)'; g.beginPath(); g.ellipse(x, y - 9, 1.4, 2.6, 0, 0, 7); g.fill(); }
-function owlStatue(g, x, y) { el(g, x, y + 8, 9, 3, 'rgba(0,0,0,.5)'); g.fillStyle = lg(g, x - 7, 0, x + 7, 0, ['#2a2d36', '#666b78', '#2e3139']); g.fillRect(x - 6, y - 2, 12, 10); g.beginPath(); g.ellipse(x, y - 6, 7, 8, 0, 0, 7); g.fill(); g.fillStyle = '#060608'; g.beginPath(); g.arc(x - 3, y - 7, 2, 0, 7); g.arc(x + 3, y - 7, 2, 0, 7); g.fill(); g.fillStyle = '#c9a24a'; g.fillRect(x - .5, y - 4, 1, 2); }
+function owlStatue(g, x, y) { /* relevo de coruja num pedestal baixo — pedra escura, sem silhueta humana */
+  el(g, x, y + 7, 10, 3, 'rgba(0,0,0,.55)'); g.fillStyle = '#23252b'; g.fillRect(x - 8, y + 1, 16, 6); g.fillStyle = '#3a3d45'; g.fillRect(x - 8, y + 1, 16, 1.5); g.strokeStyle = '#0b0c10'; g.lineWidth = 1; g.strokeRect(x - 8.5, y + .5, 17, 7);
+  g.fillStyle = lg(g, x - 6, 0, x + 6, 0, ['#24262c', '#4a4d56', '#26282e']); g.beginPath(); g.moveTo(x - 6, y + 1); g.quadraticCurveTo(x - 7, y - 6, x - 4, y - 9); g.lineTo(x - 2, y - 7); g.lineTo(x + 2, y - 7); g.lineTo(x + 4, y - 9); g.quadraticCurveTo(x + 7, y - 6, x + 6, y + 1); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(10,10,14,.7)'; g.beginPath(); g.moveTo(x - 3, y - 1); g.lineTo(x, y + 1); g.lineTo(x + 3, y - 1); g.stroke(); g.fillStyle = '#c9a24a'; g.fillRect(x - 3.5, y - 5, 1.6, 1.6); g.fillRect(x + 2, y - 5, 1.6, 1.6); }
 function hookLimb(g, x, y, R, len, kind) {
   g.strokeStyle = '#3a3634'; g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i < len; i += 3) { g.moveTo(x - .8, y - len + i); g.lineTo(x + .8, y - len + i + 2); } g.stroke();
   g.strokeStyle = '#6a625a'; g.lineWidth = 1.6; g.beginPath(); g.arc(x + 2, y, 3, Math.PI * .9, Math.PI * 2.2); g.stroke();
@@ -12829,6 +12850,1397 @@ const _ss = window.swapPartyMember; if (_ss) window.swapPartyMember = function (
 const _sum = window.showSummary;
 if (_sum) window.showSummary = function () { const r = _sum.apply(this, arguments); try { const d = window.gtRun.devoured || []; const g = document.querySelector('#gt-run .g'); if (g && d.length) g.insertAdjacentHTML('beforeend', `<div>Devorados</div><div><b style="color:#ff8a8a">${d.join(', ')} (DEVORADO)</b></div>`); } catch (e) { } return r; };
 })();
+
+/* ===== V23 · GEOMETRIA DO TESTEMUNHO DO ECLIPSE (espaço de projeto 340 × 300 · partes separadas por ID de membro) ===== */
+const GTECL = (function () {
+'use strict';
+const { E, L, P, X, poly, chain, bez, bez3, mirX, fl } = GTB2;
+
+/* ---------------- FASE 1 · A FORMA DA VIGÍLIA ---------------- */
+const V1 = (function () {
+  const SK = 0, WR = 1, PIT = 2, ORB = 3, IC = 4, FB = 5;
+  const torso = [
+    poly(SK, [[120, 112], [220, 112], [236, 150], [240, 206], [250, 258], [262, 300], [78, 300], [90, 258], [100, 206], [104, 150]], 8, 1),
+    E(SK, 124, 122, 22, 16, 7, 0, 2), E(SK, 216, 122, 22, 16, 7, 0, 2), L(SK, 170, 88, 170, 120, 15, 21, 6, 2),
+    [102, 114, 128, 141, 155, 185, 199, 212, 226, 238].map((x, i) => chain(WR, bez3([x, 150 + (i * 7) % 20], [x + ((i * 13) % 11) - 5, 196], [x - ((i * 7) % 9) + 4, 244], [x + (x < 170 ? -10 : 10) + ((i * 5) % 7) - 3, 298], 9), .7, 1.9, 2, 3)),
+    [[108, 168, 132, 160], [210, 172, 232, 166], [118, 214, 104, 232], [222, 218, 238, 236], [150, 252, 140, 276], [194, 248, 204, 272]].map(([a, b, c, d]) => L(WR, a, b, c, d, 1.4, .8, 2, 4)),
+    chain(WR, bez([86, 280], [170, 296], [254, 280], 8), 2.6, 2.6, 2, 4),
+    poly(WR, [[96, 292], [104, 300], [92, 300]], 2, 5), poly(WR, [[236, 290], [248, 300], [232, 300]], 2, 5),
+    chain(IC, [[160, 120], [158, 150], [161, 182]], 2.6, 1.4, 2, 6), chain(IC, [[176, 118], [179, 160], [176, 204]], 2.4, 1.2, 2, 6), E(IC, 161, 184, 2.4, 3.2, 2, 0, 7), E(IC, 176, 206, 2, 3, 2, 0, 7)
+  ];
+  const ring = (cx, cy, rx, ry, n) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  const head = [
+    E(SK, 170, 58, 31, 41, 8, 0, 3), poly(SK, [[148, 34], [170, 8], [192, 34]], 5, 3),
+    [0, 1, 2, 3, 4, 5].map(k => chain(WR, bez([140, 28 + k * 11], [170, 20 + k * 11], [200, 28 + k * 11], 7), 1.1, 1.1, 2, 5)),
+    chain(WR, bez([152, 14], [146, 46], [150, 96], 6), 1.2, 1.6, 2, 5), chain(WR, bez([188, 14], [194, 46], [190, 96], 6), 1.2, 1.6, 2, 5),
+    E(PIT, 170, 62, 19, 22, 2, 0, 8), chain(WR, ring(170, 62, 21, 24, 18), 2, 2, 2, 7),
+    L(IC, 160, 80, 157, 116, 2.6, 1.4, 2, 9), L(IC, 170, 83, 171, 126, 3.2, 1.8, 2, 9), L(IC, 179, 80, 183, 110, 2.4, 1.2, 2, 9), L(IC, 154, 74, 146, 100, 1.8, 1, 2, 9), L(IC, 186, 74, 193, 98, 1.8, 1, 2, 9),
+    E(IC, 157, 118, 2.4, 3, 2, 0, 9), E(IC, 171, 128, 3, 3.6, 2, 0, 9), E(IC, 183, 112, 2.2, 3, 2, 0, 9)
+  ];
+  const orbs = []; for (let y = 46; y <= 79; y += 5.2) for (let x = 154; x <= 186; x += 5.4) { const dx = (x - 170) / 16, dy = (y - 62) / 19; if (dx * dx + dy * dy <= 1) orbs.push(E(ORB, x + ((Math.round(y) % 2) ? 1.4 : -1.2), y, 2.6, 2.6, 2.6, 0, 10)); }
+  const eyePit = [E(PIT, 170, 62, 17, 20, 1, 0, 9), orbs, E(ORB, 168, 60, 3.8, 3.8, 3.4, 0, 11), E(ORB, 176, 68, 3.2, 3.2, 3, 0, 11), E(ORB, 162, 70, 3, 3, 3, 0, 11)];
+  const FING = [[84, 86], [78, 102], [78, 118], [84, 134], [98, 146]];
+  const leftArm = [
+    chain(FB, [[218, 120], [236, 150], [234, 186]], 13, 11, 8, 4), E(FB, 234, 186, 12, 12, 7, 0, 5),
+    chain(FB, bez([232, 186], [190, 170], [134, 126], 7), 11, 7.5, 8, 6), E(FB, 124, 122, 11, 12, 6, -30, 7),
+    FING.map(([x, y]) => chain(FB, bez([122, 120], [(122 + x) / 2 + 2, (120 + y) / 2 - 3], [x, y], 4), 3.2, 1.4, 3, 8)),
+    [0, 1, 2].map(k => L(WR, 214 - k * 26, 176 - k * 15, 210 - k * 26, 186 - k * 15, 2.4, 2.4, 2, 9))
+  ];
+  const rightArm = mirX(leftArm).map(p => { p[p.length - 1] += 6; return p; });
+  return {
+    W: 340, H: 300,
+    opts: { ramps: [['#141210', '#46403a', '#8a8278', '#c8c0b2', '#f0ebe0'], ['#120f0c', '#3e362e', '#7c7062', '#b8ac98', '#e2d8c4'], ['#000000', '#020103', '#060408', '#0c0810', '#140e18'], ['#000000', '#08070b', '#16131b', '#2e2836', '#7a7088'], ['#000000', '#040205', '#0a060b', '#140c15', '#22152a'], ['#18130f', '#4e4238', '#8e7e6c', '#c6b6a0', '#ece2d0']], tex: { 0: 'skin', 1: 'cloth', 5: 'fiber' }, outline: '#060408' },
+    parts: { torso, head, eyePit, leftArm, rightArm },
+    order: ['torso', 'head', 'eyePit', 'leftArm', 'rightArm'],
+    fingers: FING,
+    coords: { eclipseHalo: [170, 20], eyePit: [170, 62], torso: [170, 230], leftArm: [214, 168], rightArm: [126, 168] },
+    stumps: { leftArm: [218, 122, 11], rightArm: [122, 122, 11] }
+  };
+})();
+
+/* ---------------- FASE 2 · A FUSÃO SOL-LUA ---------------- */
+const V2 = (function () {
+  const CH = 0, BN = 1, GD = 2, MT = 3, EM = 4, DK = 5;
+  const ribs = [0, 1, 2, 3, 4, 5].map(i => { const y = 112 + i * 10, w = 26 - Math.abs(i - 1.5) * 2.6; return [chain(BN, bez([170, y], [170 - w, y + 2], [170 - w * .7, y + 12], 5), 2.2, 1.3, 3, 4), chain(BN, bez([170, y], [170 + w, y + 2], [170 + w * .7, y + 12], 5), 2.2, 1.3, 3, 4)]; });
+  const torso = [
+    L(CH, 170, 84, 170, 104, 5, 6, 3, 2), E(CH, 170, 140, 30, 42, 6, 0, 1), ribs, L(BN, 170, 100, 170, 196, 3.6, 3.6, 4, 5),
+    L(BN, 132, 106, 208, 106, 3.6, 3.6, 4, 5), E(CH, 170, 192, 16, 12, 5, 0, 2), E(BN, 170, 198, 22, 9, 5, 0, 3),
+    chain(CH, [[160, 202], [154, 244], [158, 296]], 7, 1, 5, 2), chain(CH, [[180, 202], [186, 244], [182, 296]], 7, 1, 5, 2),
+    E(BN, 155, 244, 4.6, 5, 3, 0, 3), E(BN, 185, 244, 4.6, 5, 3, 0, 3),
+    [[146, 128, 156, 150], [192, 132, 184, 156], [164, 170, 158, 184], [158, 222, 155, 238], [184, 226, 186, 240], [166, 118, 174, 134]].map(([a, b, c, d]) => L(EM, a, b, c, d, .9, .6, 1, 8)),
+    chain(CH, bez([136, 116], [150, 150], [142, 186], 6), 2.4, 1.2, 2, 6), chain(CH, bez([204, 116], [190, 150], [198, 186], 6), 2.4, 1.2, 2, 6),
+    E(DK, 170, 72, 13, 12, 2, 0, 3)
+  ];
+  const FING = [[62, 6], [72, 2], [84, 4], [94, 12], [100, 22]];
+  const leftArm = [
+    chain(CH, [[136, 108], [104, 76], [88, 40]], 6.5, 4.6, 5, 3), E(BN, 104, 76, 6, 6, 4, 0, 4), E(BN, 136, 108, 9, 8, 5, 0, 4), E(BN, 86, 36, 6, 7, 4, -20, 4),
+    FING.map(([x, y]) => chain(BN, bez([86, 34], [(86 + x) / 2, (34 + y) / 2 + 4], [x, y], 4), 1.9, .8, 2, 5)),
+    L(EM, 118, 92, 110, 84, .8, .5, 1, 7), L(EM, 96, 60, 92, 50, .8, .5, 1, 7), chain(CH, bez([128, 100], [112, 86], [100, 62], 5), 1.6, 1, 2, 6)
+  ];
+  const rightArm = mirX(leftArm);
+  const waistClasp = [E(GD, 170, 186, 15, 13, 7, 0, 8), Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return L(GD, 170 + Math.cos(a) * 13, 186 + Math.sin(a) * 11, 170 + Math.cos(a) * 22, 186 + Math.sin(a) * 18, 2.2, .6, 2, 9); }), E(DK, 170, 186, 8, 7, 3, 0, 10), E(EM, 170, 186, 4.6, 4.2, 4, 0, 11), L(GD, 138, 186, 202, 186, 2.6, 2.6, 2, 7)];
+  const wing = [
+    poly(MT, [[138, 100], [104, 94], [64, 106], [32, 136], [14, 186], [18, 244], [32, 226], [38, 266], [54, 240], [62, 284], [78, 252], [94, 290], [106, 248], [126, 268], [138, 222], [152, 190]], 4, 1),
+    [0, 1, 2, 3, 4, 5, 6].map(k => chain(MT, bez([138, 104], [100 - k * 9, 136 + k * 4], [24 + k * 14, 236 + (k % 2) * 22], 8), 1.4, 2.8, 3, 2)),
+    [[44, 206, 52, 236], [82, 214, 88, 250], [118, 224, 122, 246], [60, 160, 64, 180]].map(([a, b, c, d]) => GTB2.XL(a, b, c, d, 1.6, .6))
+  ];
+  const mantle = [wing, mirX(wing)];
+  return {
+    W: 340, H: 300,
+    opts: { ramps: [['#060303', '#1e120d', '#422a1e', '#704a34', '#a6785a'], ['#0e0806', '#3c2c20', '#7a624c', '#b89c7c', '#e6d4b2'], ['#1a0e00', '#5a3a06', '#a87018', '#e8b440', '#fff0a8'], ['#260800', '#702606', '#c4560e', '#f09a2a', '#ffd878'], ['#3a0800', '#a02000', '#ff6010', '#ffb040', '#fff2c0'], ['#000000', '#040203', '#0a0507', '#12080c', '#1c0c12']], emit: { 4: 1 }, tex: { 0: 'fiber', 2: 'metal' }, outline: '#060203' },
+    parts: { mantle, torso, leftArm, rightArm, waistClasp },
+    order: ['mantle', 'torso', 'leftArm', 'rightArm', 'waistClasp'],
+    fingers: FING,
+    coords: { eclipseHead: [170, 66], leftArm: [100, 72], rightArm: [240, 72], waistClasp: [170, 186], torso: [170, 150] },
+    stumps: { leftArm: [136, 108, 8], rightArm: [204, 108, 8] }
+  };
+})();
+
+const DEFS = { 1: V1, 2: V2 };
+const cache = {};
+function get(ph, K, mk) {
+  const d = DEFS[ph]; K = Math.round(K * 20) / 20; const key = ph + '@' + K; if (cache[key]) return cache[key];
+  const o = { K, def: d, parts: {} }; Object.keys(d.parts).forEach(k => { o.parts[k] = GTB2.bake(d.parts[k], K, mk, Object.assign({ W: d.W, H: d.H }, d.opts)); });
+  return (cache[key] = o);
+}
+return { get, DEFS };
+})();
+
+/* ============================================================================
+   V23 — ANDAR 6 · O TOPO DA TORRE · "O TESTEMUNHO DO ECLIPSE" (2 FASES: VIGÍLIA → FUSÃO SOL-LUA)
+   ============================================================================ */
+(function () {
+'use strict';
+const BID = 'testemunho_eclipse', OLD = 'serafim_eclipse';
+const $ = id => document.getElementById(id), hs = GTB2.hash, rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), nowS = () => performance.now() / 1000;
+const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const LW = () => Number(canvas.dataset.logicalWidth) || 480;
+const CYC_TITLES = ['', 'Ciclo I', 'Ciclo II — Coroa de Brasas', 'Ciclo III — Soberano da Cinza', 'Ciclo IV — Imperador do Eclipse Eterno', 'Ciclo V — O Sol que Devora Luas'];
+const cycleTitle = n => n < CYC_TITLES.length ? CYC_TITLES[n] : `Ciclo ${n} — Coroa da ${n}ª Conjunção`;
+const isSummitFloor = () => gameState.gtInf ? ((gameState.floor || 1) % 6 === 0) : (gameState.floor || 1) >= 6;
+const cycleOf = () => gameState.gtInf ? Math.max(1, Math.floor((gameState.floor || 6) / 6)) : 1;
+
+/* ---------- 1. TEMPLATE, ITENS E ESPÓLIOS ---------- */
+const lim = (name, hp, hit) => ({ name, hp, maxHp: hp, hit, severed: false });
+const P1_LIMBS = () => ({ eyePit: lim('Fosso de Órbitas', 300, .5), leftArm: lim('Braço Cruzado Esquerdo', 380, .72), rightArm: lim('Braço Cruzado Direito', 380, .72), eclipseHalo: lim('Coroa do Eclipse Negro', 420, .58), torso: lim('Tronco Enfaixado', 900, .9) });
+const P2_LIMBS = () => ({ eclipseHead: lim('Núcleo Sol-Lua', 340, .5), leftArm: lim('Braço Solar Esquerdo', 380, .7), rightArm: lim('Braço Lunar Direito', 380, .7), waistClasp: lim('Fecho Dourado da Cintura', 300, .6), torso: lim('Carcaça Calcinada', 1000, .88) });
+const AB1 = [{ id: 'tecelagem', name: 'Tecelagem Silenciosa', dmg: 0 }, { id: 'lagrima', name: 'Lágrima de Icor Negro', dmg: 0 }, { id: 'raios', name: 'Raios da Coroa Negra', requires: 'eclipseHalo', dmg: 0 }];
+const AB2 = [{ id: 'labareda', name: 'Labareda da Fusão', dmg: 0 }, { id: 'meteoro', name: 'Convocar Meteoro', dmg: 0 }, { id: 'chicote', name: 'Chicote de Cinza Dourada', dmg: 0 }, { id: 'devorador', name: 'Eclipse Devorador', dmg: 0 }];
+ENEMY_TEMPLATES[BID] = {
+  spriteId: BID, displayName: 'O Testemunho do Eclipse', levelRange: 'Andar 6 · Chefe Supremo (2 Fases)', gtNew: true, isBoss: true,
+  lore: 'FASE 1 — A Forma da Vigília: humanoide colossal envolto em pele enrugada, com um fosso de órbitas negras no lugar do rosto, braços cruzados em X que tecem Fios Pálidos e uma coroa de eclipse negro atrás da nuca. FASE 2 — A Fusão Sol-Lua: ao chegar a 0 de vida, o véu arde e a carcaça renasce calcinada, com 100% da vida, braços erguidos que puxam meteoros, um núcleo onde o sol devora a lua e um manto de chamas preso por um fecho dourado.',
+  soulDrop: 30, hp: 2200, atk: 78, def: 12, magDef: 12, spd: 15, category: 'abyssal', xpBase: 1500, weakPoint: 'eyePit', limbs: P1_LIMBS(),
+  abilities: AB1, specialAttack: { name: 'Olhar do Abismo Total', dmg: 0, coinToss: true },
+  dialogues: [{ text: 'Sustentar o olhar das órbitas.', outcome: 'hesitate', msg: 'A Vigília inclina a cabeça, como quem reconhece um igual.' }, { text: 'Cuspir no eclipse.', outcome: 'enrage', msg: 'Os fios pálidos se retesam em fúria.' }],
+  loot: ['elixir_sangue', 'banquete_sagrado']
+};
+UNIQUE_DROPS[BID] = [];
+if (ENEMY_TEMPLATES[OLD]) ENEMY_TEMPLATES[OLD].gtRetired = true;
+const ALL = ['martial', 'hybrid', 'caster'], MH = ['martial', 'hybrid'];
+Object.assign(ITEMS_DB, {
+  cinza_eclipse: { name: 'Cinza do Eclipse', type: 'consumable', rarity: 'mythic', noDrop: true, desc: 'Restaura 35% do HP Máx. e 35% da Mente Máx. de 1 aliado e dissipa Queimadura leve. Só 1 cai por luta contra o Testemunho do Eclipse.' },
+  manto_fios_palidos: { name: 'Manto dos Fios Pálidos', type: 'armor', rarity: 'cursed', curse: 'c_mind', arch: ALL, noDrop: true, unique: true, def: 18, magDef: 18, hpBonus: 70, desc: 'Tecido feito dos fios que amarravam o grupo. Quase nada atravessa — nem os seus próprios pensamentos.' },
+  coroa_fusao_sol_lua: { name: 'Coroa da Fusão Sol-Lua', type: 'helm', rarity: 'mythic', arch: ALL, noDrop: true, unique: true, atk: 10, magAtk: 16, def: 10, magDef: 14, mindBonus: 35, immuneCurse: true, desc: 'O núcleo apagado do Testemunho, frio como lua e quente como sol. Imune a maldições.' },
+  lamina_vigilia_cega: { name: 'Lâmina da Vigília Cega', type: 'weapon', hands: 1, rarity: 'legendary', arch: MH, noDrop: true, unique: true, atk: 32, critBonus: .1, bleedChance: .25, element: 'phys', desc: 'Um dedo da Vigília afiado como navalha. Corta sem olhar — e nunca erra o fio.' }
+});
+ARCH_MAP.manto_fios_palidos = ALL; ARCH_MAP.coroa_fusao_sol_lua = ALL; ARCH_MAP.lamina_vigilia_cega = MH;
+const LOOT = { legendary: 'lamina_vigilia_cega', cursed: 'manto_fios_palidos', mythic: 'coroa_fusao_sol_lua' };
+const rollLoot = () => { const r = Math.random(); return r < .7 ? LOOT.legendary : r < .85 ? LOOT.cursed : LOOT.mythic; };
+if (!Object.getOwnPropertyDescriptor(window, 'runStats')) Object.defineProperty(window, 'runStats', { configurable: true, get: () => window.gtRun });
+
+/* ---------- 2. AS SALAS DO CUME (Modo Normal: 115/116 · Modo Infinito: 1/2) ---------- */
+const COLS = 20, ROWS = 30, BRZ = [[5, 7], [14, 7], [6, 11], [13, 11]];
+function walkCells() {
+  const s = new Set();
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const u = (x + .5 - 10) / 7.6, v = (y + .5 - 8.5) / 5.4; if (u * u + v * v <= 1 && y >= 3) s.add(x + ',' + y); }
+  for (let y = 13; y < ROWS; y++) for (let x = 8; x <= 11; x++) s.add(x + ',' + y);
+  BRZ.forEach(b => s.delete(b[0] + ',' + b[1])); return s;
+}
+const CELLS = walkCells();
+function summitRooms(inf, f) {
+  const a = inf ? 1 : 115, b = inf ? 2 : 116, cyc = inf ? Math.max(1, Math.floor(f / 6)) : 1, lvl = inf ? Math.round(5 + f * 8) : 30;
+  const nm = inf ? `O Testemunho do Eclipse · ${cycleTitle(cyc)}` : 'O Testemunho do Eclipse';
+  return [
+    { id: a, gx: 1, gy: 1, name: `${a}. Escadaria do Cume`, tag: 'Cama / Fogueira', floor: 'throne', exits: { N: b }, gtSummitFloor: true, desc: 'Topo da Torre — os últimos degraus antes da passarela. Pelas seteiras, o eclipse tinge a pedra de vermelho.', bed: true, campfire: { x: 13, y: 3 }, enemies: [], chests: [{ x: 4, y: 4, opened: false, loot: ['bandagem', 'elixir_sangue', 'banquete_sagrado'] }], props: [{ type: 'rug', x: 9, y: 5 }], traps: [] },
+    { id: b, gx: 1, gy: 0, name: `${b}. Passarela do Eclipse`, tag: 'Guardião', floor: 'summit_walk', eclipseWalk: true, gtSummitFloor: true, noKidnap: true, cols: COLS, rows: ROWS, gtCycle: cyc, exits: { S: a },
+      desc: 'Topo da Torre — uma passarela exposta ao céu negro. No extremo, diante do eclipse, a Vigília aguarda imóvel, de frente para você.', bed: false,
+      enemies: [{ type: BID, name: nm, level: lvl, x: 9.5, y: 6, isBoss: true, stationary: true, alerted: true, engageR: 118, gtCycle: cyc }], chests: [], props: [], traps: [] }
+  ];
+}
+window.gtSummitRooms = () => summitRooms(false, 6);
+window.gtEclipseSummitRooms = summitRooms;
+const _sf = window.v3SetFloor;
+window.v3SetFloor = function (f, seed) {
+  const r = _sf.apply(this, arguments);
+  try {
+    if (gameState.gtInf && (Number(f) || 1) % 6 === 0) {
+      ROOMS_DATA.splice(0, ROOMS_DATA.length, ...summitRooms(true, Number(f))); V3.floor = Number(f); V3.seed = seed; V3.spawnId = 1;
+      $('game-screen').dataset.floor = '6';
+    }
+  } catch (e) { console.error('v23 andar', e); }
+  return r;
+};
+const _brt = window.buildRoomTiles;
+window.buildRoomTiles = function (room) {
+  if (!room || !room.eclipseWalk) return _brt.apply(this, arguments);
+  const g = Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) => CELLS.has(x + ',' + y) ? 'floor' : ((x === 0 || x === COLS - 1 || y === 0 || y === ROWS - 1) ? 'wall' : 'abyss')));
+  BRZ.forEach(([x, y]) => { g[y][x] = 'wall'; }); g[ROWS - 1][9] = 'floor'; g[ROWS - 1][10] = 'floor'; return g;
+};
+const _gth = window.gtTheme; window.gtTheme = function () { if (isSummitFloor()) return 5; return _gth.apply(this, arguments); };
+const _gtb = window.gtThemeBg; if (_gtb) window.gtThemeBg = function (room) { if (room && room.gtSummitFloor) return null; return _gtb.apply(this, arguments); };
+const _gfx = window.gtThemeFx; if (_gfx) window.gtThemeFx = function (t, room) { if (room && room.gtSummitFloor) return; return _gfx.apply(this, arguments); };
+const _v7a = window.v7AfterDoor; if (_v7a) window.v7AfterDoor = function () { const r = getCurrentRoom(); if (r && (r.eclipseWalk || r.noKidnap)) return; return _v7a.apply(this, arguments); };
+
+window.GT23 = { BID, OLD, isSummitFloor, cycleOf, cycleTitle, CELLS, BRZ, COLS, ROWS, P1_LIMBS, P2_LIMBS, AB1, AB2, rollLoot, LOOT, mkc, LW, nowS, clamp, hs, rnd, pick };
+})();
+
+/* ===== V23 · DESENHO DO TESTEMUNHO (coroa do eclipse, fios pálidos, núcleo Sol-Lua, manto) E ARENA DO TOPO DA TORRE ===== */
+(function () {
+'use strict';
+const G = window.GT23, { BID, mkc, LW, nowS, clamp, hs } = G;
+const flashC = new WeakMap();
+const flashOf = cv => { let f = flashC.get(cv); if (!f) { f = mkc(cv.width, cv.height); const g = f.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,244,230,.82)'; g.fillRect(0, 0, f.width, f.height); flashC.set(cv, f); } return f; };
+function glow(g, x, y, r, col, a) { if (r <= 0 || a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+function stump(g, x, y, r, t, s) { g.fillStyle = '#070508'; g.beginPath(); g.ellipse(x, y, r + 1.5, r * .8 + 1.5, 0, 0, 7); g.fill(); g.fillStyle = '#3a0c10'; g.beginPath(); g.ellipse(x, y, r, r * .8, 0, 0, 7); g.fill(); g.fillStyle = '#d8ccb6'; g.beginPath(); g.arc(x, y, r * .26, 0, 7); g.fill(); g.fillStyle = '#120608'; for (let i = 0; i < 3; i++) g.fillRect(Math.round(x + (i - 1) * r * .5), Math.round(y + r * .5), 2, Math.round(5 + hs(i, s) * 9 + ((t * 14 + i * 7) % 6))); }
+
+/* --- coroa do eclipse negro com raios flamejantes ondulados brancos e negros (renderizada em meia resolução = pixel art) --- */
+const hb = { c: null, g: null };
+function lowres(w, h) { if (!hb.c || hb.c.width < w || hb.c.height < h) { hb.c = mkc(Math.max(w, 64), Math.max(h, 64)); hb.g = hb.c.getContext('2d'); } hb.g.setTransform(1, 0, 0, 1, 0, 0); hb.g.clearRect(0, 0, hb.c.width, hb.c.height); hb.g.imageSmoothingEnabled = false; return hb.g; }
+function blit(g, x, y, w, h) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(hb.c, 0, 0, w, h, Math.round(x), Math.round(y), w * 2, h * 2); g.restore(); }
+function drawHalo(g, cx, cy, R, t, broken, cyc, hit) {
+  const S = Math.ceil(R + 40), w = S, h = S, q = lowres(w, h), c = S / 2, r = R / 2;
+  const n = 34; q.lineJoin = 'round';
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
+    if ((i % 2) !== pass) continue; if (broken && hs(i, 5) < .55) continue;
+    const a = i / n * Math.PI * 2 + Math.sin(t * .25) * .04, len = (10 + 7 * Math.sin(t * 2.1 + i * 1.7) + hs(i, 3) * 6) * (broken ? .45 : 1) * Math.min(1, R / 50), wv = Math.sin(t * 3.2 + i) * 2.2;
+    const bx = c + Math.cos(a) * r, by = c + Math.sin(a) * r, tx = c + Math.cos(a) * (r + len), ty = c + Math.sin(a) * (r + len), nx = -Math.sin(a), ny = Math.cos(a), wb = 3.4;
+    q.fillStyle = pass ? '#050305' : '#efe9dd'; q.strokeStyle = '#060408'; q.lineWidth = 1;
+    q.beginPath(); q.moveTo(bx + nx * wb, by + ny * wb); q.quadraticCurveTo(c + Math.cos(a) * (r + len * .5) + nx * (wv + 2), c + Math.sin(a) * (r + len * .5) + ny * (wv + 2), tx + nx * wv * .6, ty + ny * wv * .6); q.quadraticCurveTo(c + Math.cos(a) * (r + len * .5) + nx * (wv - 2), c + Math.sin(a) * (r + len * .5) + ny * (wv - 2), bx - nx * wb, by - ny * wb); q.closePath(); q.fill(); q.stroke();
+  }
+  q.fillStyle = '#000000'; q.beginPath(); q.arc(c, c, r, 0, 7); q.fill();
+  q.strokeStyle = broken ? '#3a2a2a' : `rgba(${cyc >= 3 ? '255,120,40' : '190,26,36'},${.7 + Math.sin(t * 2.6) * .25})`; q.lineWidth = 1; q.beginPath(); q.arc(c, c, r + .5, 0, 7); q.stroke();
+  if (broken) { q.strokeStyle = '#1e1416'; q.lineWidth = 1; [[.3, 1.1], [2.2, 3], [4.1, 5.3]].forEach(([a0, a1]) => { q.beginPath(); q.moveTo(c + Math.cos(a0) * r * .2, c + Math.sin(a0) * r * .2); q.lineTo(c + Math.cos(a1) * r, c + Math.sin(a1) * r); q.stroke(); }); }
+  if (hit) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,240,230,.7)'; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'source-over'; }
+  blit(g, cx - S, cy - S, w, h);
+}
+/* --- núcleo Sol-Lua: disco lunar escuro, coroa de chamas e auréola de fumaça girando --- */
+function drawCore(g, cx, cy, R, t, aspect, broken, expose) {
+  const S = Math.ceil(R * 3.2 + 30), q = lowres(S, S), c = S / 2, r = R / 2, sol = aspect !== 'lua';
+  const smoke = sol ? ['255,140,40', '220,60,20', '150,20,30'] : ['140,10,30', '60,0,16', '200,40,40'];
+  for (let i = 0; i < 14; i++) { const a = t * (.6 + (i % 3) * .15) + i * .9, rr = r * (1.5 + (i % 4) * .22) + Math.sin(t * 1.7 + i) * 2; q.fillStyle = `rgba(${smoke[i % 3]},${broken ? .12 : .32})`; q.beginPath(); q.arc(c + Math.cos(a) * rr * .55, c + Math.sin(a) * rr * .55, r * (.55 + (i % 3) * .14), 0, 7); q.fill(); }
+  const n = 26; for (let i = 0; i < n; i++) {
+    if (broken && hs(i, 8) < .6) continue; const a = i / n * Math.PI * 2 - t * .5, len = r * (.45 + .35 * Math.abs(Math.sin(t * 4 + i * 2.3))) + hs(i, 2) * 3, nx = -Math.sin(a), ny = Math.cos(a), wv = Math.sin(t * 6 + i) * 1.6;
+    q.fillStyle = sol ? (i % 3 ? '#fff6c8' : '#ffc040') : (i % 3 ? '#2a0008' : '#c0182a');
+    q.beginPath(); q.moveTo(c + Math.cos(a) * r + nx * 2.4, c + Math.sin(a) * r + ny * 2.4); q.quadraticCurveTo(c + Math.cos(a) * (r + len * .6) + nx * wv, c + Math.sin(a) * (r + len * .6) + ny * wv, c + Math.cos(a) * (r + len), c + Math.sin(a) * (r + len)); q.quadraticCurveTo(c + Math.cos(a) * (r + len * .6) - nx * wv, c + Math.sin(a) * (r + len * .6) - ny * wv, c + Math.cos(a) * r - nx * 2.4, c + Math.sin(a) * r - ny * 2.4); q.fill();
+  }
+  q.fillStyle = broken ? '#140a0c' : '#040203'; q.beginPath(); q.arc(c, c, r, 0, 7); q.fill();
+  q.strokeStyle = sol ? '#fff2b0' : '#e02a3a'; q.lineWidth = 1; q.beginPath(); q.arc(c, c, r, sol ? -.6 : 2.4, sol ? 2.2 : 5.4); q.stroke();
+  if (!sol && !broken) { q.fillStyle = '#e8e2d6'; q.beginPath(); q.arc(c + r * .45, c - r * .2, r * .32, 0, 7); q.fill(); q.fillStyle = '#040203'; q.beginPath(); q.arc(c + r * .58, c - r * .26, r * .3, 0, 7); q.fill(); }
+  if (broken) { q.strokeStyle = '#ff6a20'; [[0, .3], [1.9, 2.5], [3.7, 4.4]].forEach(([a0, a1]) => { q.beginPath(); q.moveTo(c, c); q.lineTo(c + Math.cos(a0) * r, c + Math.sin(a0) * r); q.lineTo(c + Math.cos(a1) * r * .8, c + Math.sin(a1) * r * .8); q.stroke(); }); }
+  blit(g, cx - S, cy - S, S, S);
+  glow(g, cx, cy, R * (sol ? 3.4 : 2.6), sol ? '255,190,80' : '200,20,40', broken ? .12 : (sol ? .42 : .3) + Math.sin(t * 5) * .06);
+  if (expose) glow(g, cx, cy, R * 2.2, '255,255,255', .35 + Math.sin(t * 10) * .15);
+}
+/* --- fios pálidos: escorrem dos dedos e antebraços até o chão, oscilando ao vento --- */
+function threadsFrom(g, pts, ground, t, K, burning, a) {
+  pts.forEach(([x, y], i) => {
+    const sw = Math.sin(t * 1.3 + i * 1.7) * 5 * K, len = ground - y; if (len <= 4) return;
+    g.strokeStyle = burning ? `rgba(255,${120 + (i * 37) % 100},40,${a})` : `rgba(232,226,210,${a * (.55 + (i % 3) * .15)})`; g.lineWidth = Math.max(1, Math.round(K * 1.2));
+    g.beginPath(); g.moveTo(Math.round(x), Math.round(y)); for (let s = 1; s <= 6; s++) { const u = s / 6; g.lineTo(Math.round(x + Math.sin(u * 3 + t + i) * sw * u), Math.round(y + len * u)); } g.stroke();
+    const bead = ((t * .25 + i * .37) % 1), by = y + len * bead; g.fillStyle = burning ? 'rgba(255,200,90,.9)' : 'rgba(245,240,228,.8)'; g.fillRect(Math.round(x + Math.sin(bead * 3 + t + i) * sw * bead), Math.round(by), Math.max(1, Math.round(K * 2)), Math.max(2, Math.round(K * 3)));
+  });
+}
+const PAL = { oraculo_sepulcral: ['212,177,95', '160,160,170'], martir_oito_bracos: ['200,30,40', '120,122,132'], aparicao_sorriso: ['240,240,244', '150,150,150'], devorador_enxertado: ['230,24,30', '255,214,40'], santa_veu_lacrado: ['240,232,210', '176,144,72'] };
+G.PAL = PAL;
+
+/* ---------- O TESTEMUNHO: desenho por camadas ligadas aos IDs dos membros ---------- */
+function drawWitness(g, en, cx, ground, K, t, opts) {
+  opts = opts || {}; const S = en.gtEc || { ph: 1, eyes: 0 }, now = nowS(), tr = S.tT0 ? now - S.tT0 : 99;
+  const dph = S.ph >= 2 && tr > 1.05 ? 2 : 1, art = GTECL.get(dph, K, mkc), def = art.def, P = art.parts;
+  const hit = !opts.explore && (en.flashTimer || 0) > 0; if (hit) en.flashTimer--;
+  const bob = Math.round(Math.sin(t * (dph === 2 ? 2.2 : 1.1)) * (dph === 2 ? 5 : 2) * K), ox = Math.round(cx - 170 * K), oy = Math.round(ground - 298 * K) + bob - (dph === 2 ? Math.round(10 * K) : 0);
+  const sx = x => ox + x * K, sy = y => oy + y * K, sev = k => en.limbs && en.limbs[k] && en.limbs[k].severed, cyc = en.gtCycle || 1;
+  const shake = tr < 1.05 ? Math.round((hs(Math.floor(tr * 40), 1) - .5) * 10) : 0;
+  const put = (cv, dx, dy, a) => { if (!cv) return; if (a != null) g.globalAlpha = a; g.drawImage(hit ? flashOf(cv) : cv, ox + (dx || 0) + shake, oy + (dy || 0)); g.globalAlpha = 1; };
+  g.save(); g.imageSmoothingEnabled = false;
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(cx, ground + 2, 120 * K, 13 * K, 0, 0, 7); g.fill();
+  const C = {};
+  if (dph === 1) {
+    const burning = S.ph >= 1.5 && tr < 1.05;
+    glow(g, sx(170), sy(150), 190 * K, burning ? '255,120,40' : '150,20,30', burning ? .5 * (tr / 1.05) : .16 + Math.sin(t * 1.4) * .04);
+    drawHalo(g, sx(170) + shake, sy(52), 62 * K, t, sev('eclipseHalo'), cyc, hit);
+    if (cyc >= 2) for (let i = 0; i < 6 * cyc; i++) { const a = i / (6 * cyc) * 6.283 + t * .3, rr = (78 + Math.sin(t * 2 + i) * 6) * K; g.fillStyle = `rgba(255,${120 + (i * 29) % 100},40,${.5 + Math.sin(t * 5 + i) * .3})`; g.fillRect(Math.round(sx(170) + Math.cos(a) * rr), Math.round(sy(52) + Math.sin(a) * rr), 2, 2); }
+    put(P.torso); put(P.head);
+    if (!sev('eyePit')) {
+      put(P.eyePit); const orbs = [[168, 60], [176, 68], [162, 70], [158, 52], [182, 54], [170, 76]], pulse = (t % 3.4) < .9, pal = S.trauma && PAL[S.trauma] ? PAL[S.trauma] : null;
+      for (let i = 0; i < Math.min(6, S.eyes || 0); i++) { const [x, y] = orbs[i], col = pal && pulse ? pal[i % 2] : '200,24,36'; glow(g, sx(x), sy(y), (pal && pulse ? 11 : 7) * K + 2, col, .55 + Math.sin(t * 6 + i) * .2); g.fillStyle = pal && pulse ? `rgb(${col})` : '#ff3040'; g.fillRect(Math.round(sx(x)), Math.round(sy(y) - 1), Math.max(1, Math.round(K * 1.6)), Math.max(1, Math.round(K * 1.6))); }
+      if ((S.eyes || 0) >= 6) glow(g, sx(170), sy(62), 46 * K, '220,20,30', .45 + Math.abs(Math.sin(t * 7)) * .3);
+    } else { g.fillStyle = '#020102'; g.beginPath(); g.ellipse(sx(170), sy(62), 17 * K, 20 * K, 0, 0, 7); g.fill(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; g.fillStyle = '#0c060e'; g.fillRect(Math.round(sx(170 + Math.cos(a) * 22)), Math.round(sy(62 + Math.sin(a) * 25)), Math.round(4 * K + 1), Math.round(10 * K + 2)); } }
+    const arms = [['leftArm', def.fingers.map(([x, y]) => [x, y]), [[214, 176], [188, 162], [160, 146]]], ['rightArm', def.fingers.map(([x, y]) => [340 - x, y]), [[126, 176], [152, 162], [180, 146]]]];
+    arms.forEach(([k, fing, fore]) => {
+      if (sev(k)) { const s = def.stumps[k]; stump(g, sx(s[0]), sy(s[1]), s[2] * K + 2, t, k.length); return; }
+      put(P[k]);
+      if (!opts.noThreads) { g.save(); threadsFrom(g, fing.concat(fore).map(([x, y]) => [sx(x), sy(y)]), ground + 4, t, K, burning, burning ? .95 : .8); g.restore(); }
+    });
+    if (S.gazeCharge) glow(g, sx(170), sy(62), 70 * K, '255,30,40', .5 + Math.sin(t * 9) * .2);
+    C.eclipseHalo = { x: Math.round(sx(170)), y: Math.round(sy(8)) }; C.eyePit = { x: Math.round(sx(170)), y: Math.round(sy(62)) }; C.torso = { x: Math.round(sx(170)), y: Math.round(sy(236)) }; C.leftArm = { x: Math.round(sx(212)), y: Math.round(sy(168)) }; C.rightArm = { x: Math.round(sx(128)), y: Math.round(sy(168)) };
+    if (burning) { for (let i = 0; i < 60; i++) { const a = hs(i, 1) * 6.28, d = (tr * 120 + hs(i, 2) * 60) * K; g.fillStyle = i % 2 ? 'rgba(255,200,90,.9)' : 'rgba(255,80,20,.85)'; g.fillRect(Math.round(sx(170) + Math.cos(a) * d), Math.round(sy(150) + Math.sin(a) * d * .7), 2, 2); } }
+  } else {
+    const sol = S.aspect !== 'lua', fresh = tr < 2.2 ? 1 - (tr - 1.05) / 1.15 : 0;
+    glow(g, sx(170), sy(120), 210 * K, sol ? '255,150,50' : '170,16,40', .26 + Math.sin(t * 3) * .06);
+    if (!sev('waistClasp') && !S.claspGone) { const sway = Math.round(Math.sin(t * 3.1) * 3 * K); g.save(); g.globalAlpha = .84 + Math.sin(t * 7) * .06; g.drawImage(hit ? flashOf(P.mantle) : P.mantle, ox + sway, oy); g.restore(); glow(g, sx(70), sy(200), 60 * K, '255,140,40', .18 + Math.sin(t * 6) * .06); glow(g, sx(270), sy(200), 60 * K, '255,140,40', .18 + Math.cos(t * 6) * .06); }
+    else if (S.claspT0 && now - S.claspT0 < 2.2) { const u = (now - S.claspT0) / 2.2; g.save(); g.globalAlpha = (1 - u) * .8; g.drawImage(P.mantle, ox, oy + Math.round(u * u * 160 * K)); g.restore(); for (let i = 0; i < 50; i++) { g.fillStyle = 'rgba(255,170,60,.8)'; g.fillRect(Math.round(sx(40 + hs(i, 3) * 260)), Math.round(sy(120 + hs(i, 4) * 160) - u * 90 * K * hs(i, 5)), 2, 2); } }
+    put(P.torso);
+    ['leftArm', 'rightArm'].forEach((k, i) => { if (sev(k)) { const s = def.stumps[k]; stump(g, sx(s[0]), sy(s[1]), s[2] * K + 2, t, 4 + i); return; } put(P[k], 0, Math.round(Math.sin(t * 2.4 + i * 1.6) * 2 * K)); if (!sev(k)) glow(g, sx(i ? 254 : 86), sy(20), 26 * K, sol ? '255,200,90' : '220,30,40', (S.meteor ? .6 : .25) + Math.sin(t * 8 + i) * .1); });
+    if (!sev('waistClasp')) put(P.waistClasp); else { g.fillStyle = '#1a0c04'; g.beginPath(); g.ellipse(sx(170), sy(186), 12 * K, 9 * K, 0, 0, 7); g.fill(); glow(g, sx(170), sy(186), 20 * K, '255,120,40', .3); }
+    drawCore(g, sx(170) + shake, sy(66), 20 * K, t, S.aspect, sev('eclipseHead'), S.exposeT > 0);
+    if (S.vulnT > 0) { g.save(); g.strokeStyle = `rgba(255,240,200,${.4 + Math.sin(t * 9) * .3})`; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.ellipse(sx(170), sy(160), 90 * K, 140 * K, 0, 0, 7); g.stroke(); g.restore(); }
+    if (S.shield > 0) glow(g, sx(170), sy(150), 120 * K, sol ? '255,220,140' : '200,60,90', .18);
+    if (S.collapse === 1) glow(g, sx(170), sy(66), 160 * K, '255,255,220', .3 + Math.abs(Math.sin(t * 6)) * .35);
+    if (fresh > 0) { g.fillStyle = `rgba(255,236,200,${fresh * .7})`; g.fillRect(Math.round(sx(0)), Math.round(sy(0)), Math.round(340 * K), Math.round(300 * K)); }
+    C.eclipseHead = { x: Math.round(sx(170)), y: Math.round(sy(66)) }; C.leftArm = { x: Math.round(sx(98)), y: Math.round(sy(70)) }; C.rightArm = { x: Math.round(sx(242)), y: Math.round(sy(70)) }; C.waistClasp = { x: Math.round(sx(170)), y: Math.round(sy(186)) }; C.torso = { x: Math.round(sx(170)), y: Math.round(sy(140)) };
+  }
+  g.restore();
+  if (!opts.explore) en.limbCoords = C;
+  return C;
+}
+G.drawWitness = drawWitness; G.glow = glow; G.drawCore = drawCore;
+
+/* ---------- ARENA DO TOPO DA TORRE (Fase 1: eclipse preto/vermelho · Fase 2: inferno do eclipse) ---------- */
+const arenaC = {};
+function bakeArena(W, ph, cyc) {
+  const c = mkc(W, 360), g = c.getContext('2d'), R = hs, horizon = 250, ex = Math.round(W * .7), ey = 92;
+  const sky = g.createLinearGradient(0, 0, 0, horizon);
+  if (ph === 1) { sky.addColorStop(0, '#020104'); sky.addColorStop(.45, '#0c0611'); sky.addColorStop(1, '#22090f'); } else { sky.addColorStop(0, '#120302'); sky.addColorStop(.35, '#4a0e06'); sky.addColorStop(.75, '#b8400c'); sky.addColorStop(1, '#ffb040'); }
+  g.fillStyle = sky; g.fillRect(0, 0, W, horizon);
+  if (ph === 1) for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(230,220,230,${.12 + R(i, 4) * .4})`; g.fillRect(R(i, 1) * W | 0, R(i, 2) * 170 | 0, 1, 1); }
+  const gr = g.createRadialGradient(ex, ey, 60, ex, ey, ph === 1 ? 260 : 330); gr.addColorStop(0, ph === 1 ? 'rgba(200,24,34,.55)' : 'rgba(255,240,170,.9)'); gr.addColorStop(.3, ph === 1 ? 'rgba(130,10,24,.25)' : 'rgba(255,140,30,.5)'); gr.addColorStop(1, 'rgba(60,0,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, horizon);
+  g.fillStyle = '#000000'; g.beginPath(); g.arc(ex, ey, 92, 0, 7); g.fill();
+  g.strokeStyle = ph === 1 ? '#c0182a' : '#fff4c0'; g.lineWidth = ph === 1 ? 3 : 5; g.beginPath(); g.arc(ex, ey, 93, 0, 7); g.stroke(); g.lineWidth = 1; g.strokeStyle = ph === 1 ? 'rgba(255,90,70,.6)' : 'rgba(255,200,80,.8)'; g.beginPath(); g.arc(ex, ey, 99, 0, 7); g.stroke();
+  for (let L = 0; L < 3; L++) for (let i = 0; i < 18; i++) { const x = R(i, 10 + L) * W, y = 120 + L * 34 + R(i, 20 + L) * 26, rx = 60 + R(i, 30 + L) * 90, ry = 9 + R(i, 40) * 12; g.fillStyle = ph === 1 ? ['#140812', '#100610', '#0b040b'][L] : ['rgba(40,8,4,.75)', 'rgba(30,6,4,.8)', 'rgba(20,4,2,.85)'][L]; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = ph === 1 ? 'rgba(160,20,34,.18)' : 'rgba(255,140,40,.25)'; g.beginPath(); g.ellipse(x - 8, y - ry * .55, rx * .7, ry * .3, 0, 0, 7); g.fill(); }
+  for (let i = 0; i < 16; i++) { const x = (i + .5) / 16 * W + (R(i, 6) - .5) * 30, h = 26 + R(i, 7) * 70, wd = 8 + R(i, 8) * 12; g.fillStyle = ph === 1 ? '#07040a' : '#140604'; g.beginPath(); g.moveTo(x - wd, horizon); g.lineTo(x - wd * .6, horizon - h + 14); g.lineTo(x - 2, horizon - h - (R(i, 9) > .5 ? 14 : 0)); g.lineTo(x + wd * .5, horizon - h + 10); g.lineTo(x + wd, horizon); g.fill(); g.fillStyle = ph === 1 ? 'rgba(200,30,40,.35)' : 'rgba(255,170,60,.45)'; g.fillRect(x - 2, horizon - h - 2, 2, h * .6); }
+  /* correntes enormes descendo dos pináculos */
+  [[W * .02, -10, W * .24, 150], [W * .98, -10, W * .82, 140]].forEach(([x1, y1, x2, y2]) => { const n = 16; for (let i = 0; i <= n; i++) { const u = i / n, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u + Math.sin(u * Math.PI) * 26; g.save(); g.translate(x, y); g.rotate(Math.atan2(y2 - y1, x2 - x1) + (i % 2 ? 1.57 : 0)); g.fillStyle = '#060508'; g.beginPath(); g.ellipse(0, 0, 9, 5, 0, 0, 7); g.fill(); g.strokeStyle = ph === 1 ? '#4a4656' : '#7a4a30'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 8, 4, 0, 0, 7); g.stroke(); g.restore(); } });
+  /* piso: lajes rachadas em perspectiva + runas gastas */
+  const fl = g.createLinearGradient(0, horizon, 0, 360); fl.addColorStop(0, ph === 1 ? '#2a2530' : '#3a2018'); fl.addColorStop(1, ph === 1 ? '#110e15' : '#180a06'); g.fillStyle = fl; g.fillRect(0, horizon, W, 110);
+  for (let r = 0, y = horizon + 2; y < 360; r++, y += 11 + r * 2) { g.fillStyle = '#0a080c'; g.fillRect(0, y, W, 1); const step = 34 + r * 14; for (let x = (r % 2) * step / 2 - 20; x < W; x += step) { g.fillRect(x | 0, y, 1, 11 + r * 2); if (R(x | 0, y) > .78) { g.strokeStyle = '#08060a'; g.beginPath(); g.moveTo(x + 4, y + 2); g.lineTo(x + 12, y + 6); g.lineTo(x + 9, y + 10 + r); g.stroke(); } } }
+  g.save(); g.translate(ex, 304); g.scale(1, .2); g.strokeStyle = ph === 1 ? 'rgba(190,26,36,.6)' : 'rgba(255,150,50,.8)'; g.lineWidth = 3; [190, 150].forEach(rr => { g.beginPath(); g.arc(0, 0, rr, 0, 7); g.stroke(); }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.save(); g.rotate(a); g.fillStyle = g.strokeStyle; g.fillRect(160, -4, 10, 8); g.restore(); } g.restore();
+  g.fillStyle = ph === 1 ? '#5e586a' : '#9a6a40'; g.fillRect(0, horizon, W, 2);
+  /* parapeitos góticos quebrados e gárgulas */
+  for (let side = 0; side < 2; side++) { const x0 = side ? W - 90 : 0; g.fillStyle = '#0e0b12'; g.fillRect(x0, 222, 90, 30); g.fillStyle = ph === 1 ? '#4a4556' : '#7a5236'; g.fillRect(x0, 222, 90, 2); for (let k = 0; k < 4; k++) { const px = x0 + 8 + k * 22, h = k === (side ? 0 : 3) ? 18 : 40 + R(k, side) * 20; g.fillStyle = '#0c0910'; g.beginPath(); g.moveTo(px - 5, 224); g.lineTo(px - 4, 224 - h + 8); g.lineTo(px, 224 - h - 6); g.lineTo(px + 4, 224 - h + 8); g.lineTo(px + 5, 224); g.fill(); }
+    const gx = side ? W - 26 : 26; g.fillStyle = '#100c14'; g.beginPath(); g.moveTo(gx - 14, 224); g.lineTo(gx - 12, 204); g.lineTo(gx - 6, 196); g.lineTo(gx - 10, 186); g.lineTo(gx - 2, 192); g.lineTo(gx + 4, 184); g.lineTo(gx + 4, 194); g.lineTo(gx + 12, 200); g.lineTo(gx + 14, 224); g.fill(); g.fillStyle = ph === 1 ? '#c0182a' : '#ffb040'; g.fillRect(gx - 4, 196, 2, 2); g.fillRect(gx + 2, 196, 2, 2); }
+  [W * .1, W * .9].forEach(x => { g.fillStyle = '#120f16'; g.fillRect(x - 12, 262, 24, 22); g.fillStyle = '#2e2a36'; g.fillRect(x - 15, 256, 30, 7); g.fillStyle = '#060408'; g.fillRect(x - 12, 255, 24, 3); });
+  if (ph === 2) { const v = g.createLinearGradient(0, horizon, 0, 360); v.addColorStop(0, 'rgba(255,140,40,.28)'); v.addColorStop(1, 'rgba(120,20,0,.05)'); g.fillStyle = v; g.fillRect(0, horizon, W, 110); }
+  return c;
+}
+const embers = Array.from({ length: 140 }, (_, i) => ({ x: hs(i, 1), y: hs(i, 2), v: .02 + hs(i, 3) * .07, k: hs(i, 4) }));
+const smokes = Array.from({ length: 14 }, (_, i) => ({ x: hs(i, 11), y: hs(i, 12), s: hs(i, 13) }));
+let aLast = 0, mets = [], nextMet = 0, cols = [];
+function arenaFx(W, ph, t, dt, cyc, S) {
+  const ex = W * .7, ey = 92;
+  if (ph === 1) {
+    for (let L = 0; L < 2; L++) { const off = (t * (5 + L * 6)) % (W + 400); for (let i = 0; i < 6; i++) { const x = ((hs(i, 50 + L) * (W + 400) + off) % (W + 400)) - 200, y = 70 + L * 40 + hs(i, 60 + L) * 40; ctx.fillStyle = L ? 'rgba(10,4,10,.55)' : 'rgba(18,6,14,.5)'; ctx.beginPath(); ctx.ellipse(x, y, 110, 14, 0, 0, 7); ctx.fill(); } }
+    glow(ctx, ex, ey, 140, '220,30,40', .12 + Math.sin(t * 1.6) * .05);
+    ctx.strokeStyle = `rgba(255,60,50,${.35 + Math.sin(t * 2) * .2})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ex, ey, 95, -.6 + Math.sin(t * .3) * .2, 1.2 + Math.sin(t * .3) * .2); ctx.stroke();
+    [[W * .1, 252], [W * .9, 252]].forEach(([x, y], i) => { const dim = .35 + .65 * Math.max(0, Math.sin(t * .7 + i * 2) * .5 + .5) * (hs(Math.floor(t * 3) + i, 9) > .15 ? 1 : .2), lean = Math.sin(t * 1.1 + i) * 6 + 7; for (let k = 0; k < 6; k++) { const h = (16 + Math.sin(t * 13 + k * 2 + i) * 5) * dim; ctx.fillStyle = k % 2 ? `rgba(255,190,80,${.8 * dim})` : `rgba(255,90,30,${.8 * dim})`; ctx.beginPath(); ctx.moveTo(x - 9 + k * 3, y); ctx.quadraticCurveTo(x - 6 + k * 3 + lean * .5, y - h * .6, x - 6 + k * 3 + lean, y - h); ctx.quadraticCurveTo(x - 3 + k * 3 + lean * .3, y - h * .5, x - 3 + k * 3, y); ctx.fill(); } glow(ctx, x, y - 8, 60 * dim, '255,120,40', .35 * dim); });
+    const K2 = Math.floor(t / 7), p2 = t - K2 * 7; if (hs(K2, 77) > .45 && p2 < .4) { const f = p2 < .06 ? p2 / .06 : Math.max(0, 1 - (p2 - .06) / .34); ctx.fillStyle = `rgba(200,200,255,${f * .18})`; ctx.fillRect(0, 0, W, 250); ctx.strokeStyle = `rgba(235,235,255,${f})`; ctx.lineWidth = 2; ctx.beginPath(); let x = W * (.1 + hs(K2, 3) * .4), y = 0; ctx.moveTo(x, y); while (y < 200) { x += (hs(K2, y | 0) - .5) * 30; y += 18; ctx.lineTo(x, y); } ctx.stroke(); }
+    embers.forEach((a, i) => { if (i > 60) return; a.x -= a.v * dt * .5; a.y += (a.k - .4) * dt * .08; if (a.x < 0) a.x = 1; if (a.y < 0) a.y = 1; if (a.y > 1) a.y = 0; ctx.fillStyle = a.k > .75 ? 'rgba(255,110,60,.7)' : 'rgba(190,180,190,.35)'; ctx.fillRect(a.x * W | 0, a.y * 340 | 0, 1, 1); });
+    if (cyc >= 2) embers.forEach((a, i) => { if (i < 60 || i > 60 + cyc * 20) return; a.y -= a.v * dt * .8; if (a.y < 0) a.y = 1; ctx.fillStyle = 'rgba(255,140,40,.8)'; ctx.fillRect(a.x * W | 0, a.y * 250 | 0, 2, 2); });
+  } else {
+    const sol = !S || S.aspect !== 'lua';
+    const band = ctx.createLinearGradient(0, 120, 0, 250); band.addColorStop(0, 'rgba(255,90,20,0)'); band.addColorStop(.55, 'rgba(255,110,30,.28)'); band.addColorStop(1, 'rgba(255,200,90,.5)'); ctx.fillStyle = band; ctx.fillRect(0, 120, W, 130);
+    [[34, 'rgba(120,10,6,.62)', 1.25, 0], [44, 'rgba(230,80,16,.6)', .9, 17], [56, 'rgba(255,200,90,.55)', .55, 41]].forEach(([n, col, hk, sd]) => { ctx.fillStyle = col; for (let i = 0; i < n; i++) { const x = (hs(i, 90 + sd) * 1.08 - .04) * W, w2 = 6 + hs(i, 91 + sd) * 18, base = 238 + hs(i, 92 + sd) * 10, fl = Math.abs(Math.sin(t * (1.6 + hs(i, 93 + sd) * 2.2) + i * 2.1)), h = (40 + hs(i, 94 + sd) * 70) * hk * (.55 + fl * .6), sw = Math.sin(t * 2.4 + i * 1.7 + sd) * (6 + h * .12);
+      ctx.beginPath(); ctx.moveTo(x - w2, base); ctx.bezierCurveTo(x - w2 * .9 + sw * .3, base - h * .35, x - w2 * .2 + sw * .8, base - h * .6, x + sw, base - h); ctx.bezierCurveTo(x + w2 * .3 + sw * .6, base - h * .55, x + w2 * .8 + sw * .2, base - h * .3, x + w2, base); ctx.fill(); } });
+    smokes.forEach((s, i) => { s.y -= dt * (.03 + s.s * .04); if (s.y < -.2) { s.y = 1; s.x = Math.random(); } const x = s.x * W, y = 60 + s.y * 180, r = 40 + s.s * 50; const q = ctx.createRadialGradient(x, y, 4, x, y, r); q.addColorStop(0, 'rgba(20,8,6,.55)'); q.addColorStop(1, 'rgba(20,8,6,0)'); ctx.fillStyle = q; ctx.fillRect(x - r, y - r, r * 2, r * 2); });
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + t * .2, len = 110 + 40 * Math.abs(Math.sin(t * 3 + i)); ctx.strokeStyle = `rgba(255,${200 + (i % 3) * 20},120,${.25 + Math.sin(t * 5 + i) * .12})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex + Math.cos(a) * 96, ey + Math.sin(a) * 96); ctx.lineTo(ex + Math.cos(a + .05) * len + Math.cos(a) * 20, ey + Math.sin(a + .05) * len); ctx.stroke(); }
+    glow(ctx, ex, ey, 220, '255,200,90', .22 + Math.sin(t * 4) * .08 + (Math.sin(t * 11) > .96 ? .25 : 0));
+    if (t > nextMet) { nextMet = t + .9 + Math.random() * 1.4; const tx = W * (.04 + Math.random() * .92), ty = 196 + Math.random() * 44; mets.push({ x0: tx + 260 + Math.random() * 120, y0: -40, tx, ty, t0: t, d: .9 + Math.random() * .5, r: 4 + Math.random() * 5 }); }
+    mets = mets.filter(m => { const u = (t - m.t0) / m.d; if (u >= 1) { cols.push({ x: m.tx, y: m.ty, t0: t, r: m.r }); if (window.gt23Boom) window.gt23Boom(m.r / 9); if (Math.random() < .3) gameState.screenShake = Math.max(gameState.screenShake || 0, 5); return false; } const x = m.x0 + (m.tx - m.x0) * u, y = m.y0 + (m.ty - m.y0) * u; const tl = ctx.createLinearGradient(x, y, x + 70, y - 90); tl.addColorStop(0, 'rgba(255,240,180,.95)'); tl.addColorStop(.3, 'rgba(255,120,30,.6)'); tl.addColorStop(1, 'rgba(120,20,0,0)'); ctx.strokeStyle = tl; ctx.lineWidth = m.r * 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 70, y - 90); ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(x, y, m.r, 0, 7); ctx.fill(); return true; });
+    cols = cols.filter(c => { const a = t - c.t0; if (a > 3.2) return false; if (a < .35) glow(ctx, c.x, c.y, 70 * (1 - a / .35) + 20, '255,220,140', .8 * (1 - a / .35)); for (let k = 0; k < 6; k++) { const yy = c.y - a * (30 + k * 12), r = 10 + a * 10 + k * 3; ctx.fillStyle = `rgba(${30 + k * 6},${12 + k * 3},8,${.45 * (1 - a / 3.2)})`; ctx.beginPath(); ctx.arc(c.x + Math.sin(a * 2 + k) * 6, yy, r, 0, 7); ctx.fill(); } return true; });
+    embers.forEach(a => { a.x -= a.v * dt * 2.6; a.y -= (a.k * .5 + .2) * dt * .25; if (a.x < 0) { a.x = 1; a.y = Math.random(); } if (a.y < 0) a.y = 1; ctx.fillStyle = a.k > .6 ? 'rgba(255,220,120,.95)' : 'rgba(255,90,20,.85)'; ctx.fillRect(a.x * W | 0, a.y * 360 | 0, a.k > .8 ? 3 : 2, a.k > .8 ? 2 : 1); });
+    ctx.fillStyle = sol ? `rgba(255,170,60,${.08 + Math.sin(t * 3.4) * .04})` : `rgba(120,8,30,${.16 + Math.sin(t * 2.4) * .05})`; ctx.fillRect(0, 0, W, 360);
+    const v = ctx.createRadialGradient(W / 2, 180, 120, W / 2, 180, W * .75); v.addColorStop(0, 'rgba(40,0,0,0)'); v.addColorStop(1, sol ? 'rgba(90,20,0,.35)' : 'rgba(40,0,14,.5)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, 360);
+  }
+}
+G.drawArena = function (W, en) {
+  const S = en && en.gtEc, t = nowS(), dt = clamp(t - aLast, 0, .06); aLast = t; const tr = S && S.tT0 ? t - S.tT0 : 99, ph = S && S.ph >= 2 && tr > 1.05 ? 2 : 1, cyc = (en && en.gtCycle) || 1, key = W + ':' + ph;
+  ctx.drawImage(arenaC[key] || (arenaC[key] = bakeArena(W, ph, cyc)), 0, 0); ctx.save(); arenaFx(W, ph, t, dt, cyc, S); ctx.restore(); return true;
+};
+G.bakeArena = bakeArena;
+})();
+
+/* ===== V23 · EXPLORAÇÃO DO CUME: Escadaria do Cume e Passarela do Eclipse (câmera própria 20×30) ===== */
+(function () {
+'use strict';
+const G = window.GT23, { BID, mkc, hs, clamp, CELLS, BRZ, COLS, ROWS } = G;
+const T = 24, RW = COLS * T, RH = ROWS * T, EX = 240, EY = 46;
+const has = (x, y) => CELLS.has(x + ',' + y);
+const cache = {};
+function bakeWalk() {
+  const c = mkc(RW, RH), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const v = g.createLinearGradient(0, 0, 0, RH); v.addColorStop(0, '#040208'); v.addColorStop(.12, '#0d0612'); v.addColorStop(.5, '#08040c'); v.addColorStop(1, '#030206'); g.fillStyle = v; g.fillRect(0, 0, RW, RH);
+  for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(230,215,225,${.1 + hs(i, 4) * .4})`; g.fillRect(hs(i, 1) * RW | 0, hs(i, 2) * 90 | 0, 1, 1); }
+  for (let L = 0; L < 4; L++) for (let i = 0; i < 26; i++) { const x = hs(i, 10 + L) * (RW + 80) - 40, y = 110 + hs(i, 20 + L) * (RH - 120), rx = 40 + hs(i, 30 + L) * 70, ry = 8 + hs(i, 40 + L) * 12; g.fillStyle = ['#140912', '#10070f', '#0c050c', '#090409'][L]; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = `rgba(150,20,34,${.16 - L * .03})`; g.beginPath(); g.ellipse(x - 6, y - ry * .5, rx * .7, ry * .3, 0, 0, 7); g.fill(); }
+  const gr = g.createRadialGradient(EX, EY, 30, EX, EY, 190); gr.addColorStop(0, 'rgba(210,26,36,.7)'); gr.addColorStop(.3, 'rgba(140,12,26,.3)'); gr.addColorStop(1, 'rgba(60,0,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, RW, 260);
+  g.fillStyle = '#000'; g.beginPath(); g.arc(EX, EY, 62, 0, 7); g.fill(); g.strokeStyle = '#c0182a'; g.lineWidth = 3; g.beginPath(); g.arc(EX, EY, 63, 0, 7); g.stroke(); g.strokeStyle = 'rgba(255,90,70,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(EX, EY, 69, 0, 7); g.stroke();
+  for (let i = 0; i < 14; i++) { const x = (i + .5) / 14 * RW + (hs(i, 6) - .5) * 20, h = 20 + hs(i, 7) * 46; if (Math.abs(x - EX) < 70) continue; g.fillStyle = '#06030a'; g.beginPath(); g.moveTo(x - 9, 96); g.lineTo(x - 5, 96 - h + 10); g.lineTo(x, 96 - h - 10); g.lineTo(x + 5, 96 - h + 10); g.lineTo(x + 9, 96); g.fill(); g.fillStyle = 'rgba(200,30,40,.3)'; g.fillRect(x - 1, 96 - h, 1, h * .5); }
+  /* paredões da torre abaixo da plataforma e da passarela */
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (has(x, y) && !has(x, y + 1) && y < ROWS - 1) { for (let k = 0; k < 18; k++) { g.fillStyle = k % 6 === 5 ? '#08060a' : (hs(x, y + k) > .5 ? '#1a1620' : '#141118'); g.fillRect(x * T, y * T + T + k, T, 1); } }
+  for (let y = 13; y < ROWS; y++) [7, 12].forEach(x => { if (has(x, y)) return; for (let k = 0; k < 10; k++) { g.fillStyle = k % 4 === 3 ? '#08060a' : '#16121a'; g.fillRect(x === 7 ? x * T + T - 10 + k : x * T + k, y * T, 1, T); } });
+  /* lajes rachadas, runas gastas e reflexos do eclipse */
+  CELLS.forEach(k => { const [x, y] = k.split(',').map(Number), px = x * T, py = y * T, b = 50 + hs(x, y) * 16; g.fillStyle = `rgb(${b},${b - 5},${b + 7})`; g.fillRect(px, py, T, T); g.fillStyle = '#17141c'; g.fillRect(px, py, T, 1); g.fillRect(px, py, 1, T);
+    for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(0,0,0,${.1 + hs(x + i, y) * .14})`; g.fillRect(px + hs(x, y + i) * 18 | 0, py + hs(y, x + i) * 18 | 0, 3 + hs(i, x) * 7 | 0, 2); }
+    if (hs(x * 3, y * 7) > .7) { g.strokeStyle = '#09070c'; g.beginPath(); g.moveTo(px + 3, py + 5); g.lineTo(px + 12, py + 11); g.lineTo(px + 9, py + 19); g.lineTo(px + 21, py + 22); g.stroke(); }
+    if (hs(x * 5, y * 3) > .86) { g.strokeStyle = 'rgba(150,140,160,.35)'; g.beginPath(); g.arc(px + 12, py + 12, 5, 0, 7); g.moveTo(px + 12, py + 5); g.lineTo(px + 12, py + 19); g.moveTo(px + 6, py + 14); g.lineTo(px + 18, py + 10); g.stroke(); }
+    const red = clamp(1 - y / 16, 0, 1); if (red > 0) { g.fillStyle = `rgba(170,20,34,${.14 * red})`; g.fillRect(px, py, T, T); } });
+  /* círculo ritual sob a Vigília */
+  g.save(); g.translate(240, 176); g.scale(1, .8); g.strokeStyle = 'rgba(190,26,36,.7)'; g.lineWidth = 2; [84, 62].forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }); for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; g.save(); g.rotate(a); g.fillStyle = 'rgba(190,26,36,.6)'; g.fillRect(66, -2, 12, 4); g.restore(); } g.restore();
+  /* parapeitos, pináculos quebrados */
+  CELLS.forEach(k => { const [x, y] = k.split(',').map(Number), px = x * T, py = y * T; const edge = (dx, dy, rx, ry, w, h) => { if (!has(x + dx, y + dy) && y + dy < ROWS - 1) { g.fillStyle = '#231f2a'; g.fillRect(px + rx, py + ry, w, h); g.fillStyle = '#5a5366'; g.fillRect(px + rx, py + ry, w, 1); } };
+    edge(0, -1, 0, 0, 24, 4); edge(-1, 0, 0, 0, 4, 24); edge(1, 0, 20, 0, 4, 24); edge(0, 1, 0, 20, 24, 4);
+    if ((!has(x - 1, y) || !has(x + 1, y)) && (x + y) % 3 === 0) { const sx = !has(x - 1, y) ? px + 2 : px + 22, h = hs(x, y) > .4 ? 22 : 9; g.fillStyle = '#18141e'; g.beginPath(); g.moveTo(sx - 3, py + 8); g.lineTo(sx, py + 8 - h); g.lineTo(sx + 3, py + 8); g.fill(); } });
+  /* gárgulas e correntes enormes pendendo para o vazio */
+  [[70, 128], [410, 128], [72, 300], [408, 300], [180, 470], [300, 470], [180, 640], [300, 640]].forEach(([x, y]) => { g.fillStyle = '#16121b'; g.beginPath(); g.moveTo(x - 9, y + 10); g.lineTo(x - 8, y - 2); g.lineTo(x - 3, y - 9); g.lineTo(x - 6, y - 15); g.lineTo(x, y - 11); g.lineTo(x + 6, y - 15); g.lineTo(x + 3, y - 9); g.lineTo(x + 8, y - 2); g.lineTo(x + 9, y + 10); g.fill(); g.fillStyle = '#b8202c'; g.fillRect(x - 3, y - 8, 1, 1); g.fillRect(x + 2, y - 8, 1, 1); });
+  [[80, 330, 10, 470], [400, 330, 470, 480], [190, 560, 120, 700], [290, 560, 360, 712]].forEach(([x1, y1, x2, y2]) => { const n = 12; for (let i = 0; i <= n; i++) { const u = i / n, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u; g.save(); g.translate(x, y); g.rotate(Math.atan2(y2 - y1, x2 - x1) + (i % 2 ? 1.57 : 0)); g.fillStyle = '#08060c'; g.beginPath(); g.ellipse(0, 0, 8, 5, 0, 0, 7); g.fill(); g.strokeStyle = '#3e3a4a'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 7, 4, 0, 0, 7); g.stroke(); g.restore(); } });
+  BRZ.forEach(([x, y]) => { const px = x * T + 12, py = y * T + 12; g.fillStyle = '#120f16'; g.fillRect(px - 8, py, 16, 12); g.fillStyle = '#2c2834'; g.fillRect(px - 10, py - 4, 20, 6); g.fillStyle = '#050307'; g.fillRect(px - 8, py - 5, 16, 3); });
+  return c;
+}
+function bakeStairs(room) {
+  const W = 480, H = 360, c = mkc(W, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const grid = room.tileGrid || [];
+  g.fillStyle = '#0a080d'; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) { const t = (grid[y] || [])[x], px = x * T, py = y * T;
+    if (t === 'wall') { g.fillStyle = (x + y) % 2 ? '#17131b' : '#1b1720'; g.fillRect(px, py, T, T); g.fillStyle = '#0b090e'; g.fillRect(px, py + 11, T, 2); g.fillRect(px + ((y % 2) ? 12 : 0), py, 2, 11); g.fillRect(px + ((y % 2) ? 0 : 12), py + 13, 2, 11); continue; }
+    const b = 38 + hs(x, y) * 12; g.fillStyle = `rgb(${b},${b - 4},${b + 6})`; g.fillRect(px, py, T, T); g.fillStyle = '#121016'; g.fillRect(px, py, T, 1); g.fillRect(px, py, 1, T);
+    if (hs(x * 7, y * 3) > .75) { g.strokeStyle = '#0c0a10'; g.beginPath(); g.moveTo(px + 4, py + 6); g.lineTo(px + 13, py + 12); g.lineTo(px + 18, py + 20); g.stroke(); } }
+  [3, 9, 15].forEach((x, i) => { const px = x * T + 6; g.fillStyle = '#050307'; g.fillRect(px, 4, 12, 16); const q = g.createLinearGradient(px, 4, px, 20); q.addColorStop(0, '#c0182a'); q.addColorStop(1, '#2a0408'); g.fillStyle = q; g.fillRect(px + 4, 6, 4, 12); g.fillStyle = 'rgba(200,24,36,.12)'; g.beginPath(); g.moveTo(px + 2, 22); g.lineTo(px + 10, 22); g.lineTo(px + 30, 120); g.lineTo(px - 18, 120); g.fill(); });
+  for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#2a2632' : '#221e28'; g.fillRect(216, 24 + k * 4, 48, 4); }
+  return c;
+}
+window.gtSummitBgImg = function (room) {
+  if (!room || !room.gtSummitFloor) return null; const key = (room.eclipseWalk ? 'walk' : 'stairs:' + gameState.floor + ':' + room.id);
+  if (room.eclipseWalk) return cache.walk || (cache.walk = bakeWalk());
+  return cache[key] || (cache[key] = bakeStairs(room));
+};
+const ash = Array.from({ length: 90 }, (_, i) => ({ x: hs(i, 1) * RW, y: hs(i, 2) * RH, v: 10 + hs(i, 3) * 30, s: hs(i, 4), k: hs(i, 5) }));
+let lastT = 0;
+const _sfx = window.gtSummitFx;
+window.gtSummitFx = function (t, room, p) {
+  if (!room || !room.eclipseWalk) return _sfx ? _sfx.apply(this, arguments) : undefined;
+  const dt = clamp(t - lastT, 0, .06); lastT = t; const cyc = room.gtCycle || 1, bs = (room.enemyStates || []).find(e => e.type === G.BID && e.alive);
+  if (window.gt23Audio) window.gt23Audio(bs && gameState.mode === 'EXPLORACAO_TOP_DOWN' ? 1 : 0);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, RW, RH); ctx.clip();
+  for (let L = 0; L < 2; L++) { const off = (t * (6 + L * 8)) % (RW + 300); for (let i = 0; i < 5; i++) { const x = ((hs(i, 70 + L) * (RW + 300) + off) % (RW + 300)) - 150, y = 20 + L * 26 + hs(i, 80 + L) * 30; ctx.fillStyle = 'rgba(14,6,12,.45)'; ctx.beginPath(); ctx.ellipse(x, y, 90, 10, 0, 0, 7); ctx.fill(); } }
+  G.glow(ctx, EX, EY, 120, '220,30,40', .16 + Math.sin(t * 1.5) * .06);
+  ctx.strokeStyle = `rgba(255,60,50,${.4 + Math.sin(t * 2) * .2})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(EX, EY, 64, -.4 + Math.sin(t * .3) * .3, 1.4 + Math.sin(t * .3) * .3); ctx.stroke();
+  BRZ.forEach(([x, y], i) => { const px = x * T + 12, py = y * T + 8, dim = (.4 + .6 * (Math.sin(t * .8 + i * 1.7) * .5 + .5)) * (hs(Math.floor(t * 2.5) + i * 3, 9) > .12 ? 1 : .15), lean = Math.sin(t * 1.3 + i) * 4 + 5;
+    for (let k = 0; k < 4; k++) { const h = (12 + Math.sin(t * 12 + k * 2 + i) * 4) * dim; ctx.fillStyle = k % 2 ? `rgba(255,190,90,${.85 * dim})` : `rgba(255,90,30,${.85 * dim})`; ctx.beginPath(); ctx.moveTo(px - 6 + k * 3, py); ctx.quadraticCurveTo(px - 4 + k * 3 + lean * .5, py - h * .6, px - 4 + k * 3 + lean, py - h); ctx.quadraticCurveTo(px - 2 + k * 3, py - h * .5, px - 1 + k * 3, py); ctx.fill(); }
+    G.glow(ctx, px, py - 6, 40 * dim + 8, '255,120,40', .3 * dim); });
+  if (bs) { const K = .5, ground = bs.py + 34, fake = bs.gtFake || (bs.gtFake = { gtEc: { ph: 1, eyes: 0 }, limbs: G.P1_LIMBS(), gtCycle: cyc }); G.drawWitness(ctx, fake, bs.px, ground, K, t, { explore: true });
+    if (cyc >= 2) for (let i = 0; i < 10 * cyc; i++) { const a = hs(i, 3), u = ((t * .3 + a) % 1); ctx.fillStyle = `rgba(255,${110 + (i * 23) % 120},40,${1 - u})`; ctx.fillRect(Math.round(bs.px - 90 + hs(i, 5) * 180), Math.round(ground - u * 170), 2, 2); }
+    const d = p ? Math.hypot(p.px - bs.px, p.py - bs.py) : 999; if (d < 260) { ctx.fillStyle = `rgba(0,0,0,${clamp((260 - d) / 400, 0, .3)})`; ctx.fillRect(0, 0, RW, RH); } }
+  ash.forEach(a => { a.x -= a.v * dt * (1 + a.s); a.y += Math.sin(t * 1.2 + a.s * 9) * .3; if (a.x < -4) { a.x = RW + 4; a.y = Math.random() * RH; } ctx.fillStyle = a.k > .72 ? 'rgba(255,110,60,.75)' : 'rgba(190,180,195,.4)'; ctx.fillRect(a.x | 0, a.y | 0, 1, 1); });
+  const K2 = Math.floor(t / 6), ph = t - K2 * 6; if (hs(K2, 31) > .5 && ph < .4) { const f = ph < .06 ? ph / .06 : Math.max(0, 1 - (ph - .06) / .34); ctx.fillStyle = `rgba(200,205,255,${f * .16})`; ctx.fillRect(0, 0, RW, RH); ctx.strokeStyle = `rgba(235,235,255,${f})`; ctx.lineWidth = 2; ctx.beginPath(); let x = 40 + hs(K2, 2) * 400, y = 0; ctx.moveTo(x, y); while (y < 90) { x += (hs(K2, y | 0) - .5) * 26; y += 14; ctx.lineTo(x, y); } ctx.stroke(); }
+  ctx.restore();
+};
+const _gel = window.gtExtraLights;
+window.gtExtraLights = function (room, t) {
+  if (!room || !room.gtSummitFloor) return _gel ? _gel.apply(this, arguments) : [];
+  if (!room.eclipseWalk) return [3, 9, 15].map((x, i) => ({ x: x * T + 12, y: 60, r: 80, a: .45 + Math.sin(t * 2 + i) * .05 }));
+  const L = [{ x: EX, y: EY, r: 170, a: .85 }, { x: 240, y: 150, r: 150, a: .72 }];
+  BRZ.forEach(([x, y], i) => L.push({ x: x * T + 12, y: y * T + 6, r: 70, a: .5 + Math.sin(t * 9 + i) * .06 }));
+  for (let y = 60; y < RH; y += 110) for (let x = 40; x < RW; x += 130) L.push({ x, y, r: 150, a: .38 });
+  for (let y = 360; y < RH; y += 90) L.push({ x: 240, y, r: 90, a: .42 });
+  return L;
+};
+const _dte = window.drawTopDownEnemy;
+window.drawTopDownEnemy = function (x, y, type) { if (type === G.BID) return; return _dte.apply(this, arguments); };
+})();
+
+/* ===== V23 · DESIGN SONORO PROCEDURAL EM DUAS CAMADAS (Web Audio · respeita Som ON/OFF e volume) ===== */
+(function () {
+'use strict';
+const AU = { mode: 0, nodes: [], timers: [], last: 0, duck: null, noise: null };
+function ok() { return audioEnabled && audioCtx && masterGainNode; }
+function noiseBuf() { if (AU.noise) return AU.noise; const n = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (AU.noise = n); }
+function duck(v) {
+  try {
+    if (!AU.duck && audioCtx && droneFilter && masterGainNode) { droneFilter.disconnect(); AU.duck = audioCtx.createGain(); AU.duck.gain.value = .11; droneFilter.connect(AU.duck); AU.duck.connect(masterGainNode); }
+    if (AU.duck) AU.duck.gain.setTargetAtTime(v, audioCtx.currentTime, .6);
+  } catch (e) { }
+}
+const keep = n => { AU.nodes.push(n); return n; };
+function loopNoise(filterType, freq, q, gain) { const s = keep(audioCtx.createBufferSource()), f = keep(audioCtx.createBiquadFilter()), g = keep(audioCtx.createGain()); s.buffer = noiseBuf(); s.loop = true; f.type = filterType; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0; g.gain.setTargetAtTime(gain, audioCtx.currentTime, 1.2); s.connect(f); f.connect(g); g.connect(masterGainNode); s.start(); return { s, f, g }; }
+function lfo(freq, depth, target) { const o = keep(audioCtx.createOscillator()), g = keep(audioCtx.createGain()); o.frequency.value = freq; g.gain.value = depth; o.connect(g); g.connect(target); o.start(); return o; }
+function oneShot(build) { if (!ok()) return; try { build(audioCtx.currentTime); } catch (e) { } }
+function thump(gain, f0, f1, len) { oneShot(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0008, t + len + .05); o.connect(g); g.connect(masterGainNode); o.start(t); o.stop(t + len + .1); }); }
+function burst(gain, type, freq, len, sweepTo) { oneShot(t => { const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = noiseBuf(); f.type = type; f.frequency.setValueAtTime(freq, t); if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + len); g.gain.setValueAtTime(.0008, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(.06, len * .2)); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f); f.connect(g); g.connect(masterGainNode); s.start(t); s.stop(t + len + .05); }); }
+function sched(fn, min, max) { const run = () => { if (!AU.mode) return; fn(); AU.timers.push(setTimeout(run, min + Math.random() * (max - min))); }; AU.timers.push(setTimeout(run, min + Math.random() * (max - min))); }
+function start(mode) {
+  AU.mode = mode; if (!ok()) return;
+  if (mode === 1) {
+    duck(.012);
+    const w = loopNoise('bandpass', 420, .8, .085); lfo(.07, 230, w.f.frequency); lfo(.11, .035, w.g.gain);
+    const w2 = loopNoise('bandpass', 1300, 1.6, .02); lfo(.05, 500, w2.f.frequency);
+    sched(() => { thump(.22, 70, 28, .5); burst(.12, 'lowpass', 220, .35); }, 2400, 6500);
+    sched(() => { oneShot(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(980 + Math.random() * 300, t); o.frequency.exponentialRampToValueAtTime(260, t + .09); g.gain.setValueAtTime(.045, t); g.gain.exponentialRampToValueAtTime(.0005, t + .16); o.connect(g); g.connect(masterGainNode); o.start(t); o.stop(t + .2); }); }, 1100, 3600);
+  } else {
+    duck(.0);
+    const r = loopNoise('lowpass', 240, .9, .16); lfo(.7, .07, r.g.gain); lfo(.23, 80, r.f.frequency);
+    const cr = loopNoise('highpass', 2600, .7, .018); lfo(3.1, .012, cr.g.gain);
+    let beat = 0; const PAT = [1, 0, 0, 1, 0, 0, 1, 0];
+    const drum = () => { if (!AU.mode) return; const acc = beat % 8 === 0; if (PAT[beat % 8]) { thump(acc ? .55 : .38, acc ? 80 : 66, 36, .45); burst(acc ? .14 : .08, 'lowpass', 420, .18); } beat++; AU.timers.push(setTimeout(drum, 857 / 2)); };
+    AU.timers.push(setTimeout(drum, 200));
+  }
+}
+function stop() {
+  AU.timers.forEach(clearTimeout); AU.timers = [];
+  AU.nodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } }); AU.nodes = [];
+  if (AU.mode) duck(.11); AU.mode = 0;
+}
+window.gt23Audio = function (mode) {
+  AU.last = performance.now();
+  if (!ok()) { if (AU.mode) stop(); return; }
+  if (mode !== AU.mode) { stop(); if (mode) start(mode); }
+};
+window.gt23AudioStop = stop;
+window.gt23Boom = function (dist) { if (AU.mode !== 2) return; const d = Math.max(.25, Math.min(1, dist || .6)); thump(.4 * d, 52, 22, 1.2); burst(.22 * d, 'lowpass', 140, 1.4); };
+window.gt23Sfx = function (kind) {
+  if (!ok()) return;
+  if (kind === 'transition') {
+    [0.56, 0.92, 1.19, 1.71, 2, 2.74, 3, 3.76, 4.07].forEach((p, i) => oneShot(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = 108 * p * (1 + (Math.random() - .5) * .012); g.gain.setValueAtTime(.09 / (1 + i * .25), t); g.gain.exponentialRampToValueAtTime(.0006, t + 2.5 + (9 - i) * .3); o.connect(g); g.connect(masterGainNode); o.start(t); o.stop(t + 5.5); }));
+    burst(.5, 'lowpass', 300, 2.6); thump(.6, 60, 20, 2.4); oneShot(t => { const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = noiseBuf(); f.type = 'highpass'; f.frequency.setValueAtTime(260, t + .4); f.frequency.exponentialRampToValueAtTime(4200, t + 2.3); g.gain.setValueAtTime(.0008, t + .4); g.gain.exponentialRampToValueAtTime(.26, t + 1.9); g.gain.exponentialRampToValueAtTime(.0008, t + 2.9); s.connect(f); f.connect(g); g.connect(masterGainNode); s.start(t + .4); s.stop(t + 3); });
+  } else if (kind === 'meteor') { thump(.7, 70, 18, 1.4); burst(.45, 'lowpass', 500, 1.2, 90); }
+  else if (kind === 'thread') { oneShot(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(700, t + .3); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0006, t + .35); o.connect(g); g.connect(masterGainNode); o.start(t); o.stop(t + .4); }); }
+  else if (kind === 'burn') burst(.2, 'highpass', 900, .6, 3000);
+  else if (kind === 'eye') thump(.18, 220, 90, .3);
+};
+setInterval(() => { if (AU.mode && performance.now() - AU.last > 700) stop(); }, 300);
+['triggerVictory', 'triggerGameOver', 'gtNewDescent', 'returnToCreation', 'startNewDungeon'].forEach(n => { const o = window[n]; if (typeof o === 'function') window[n] = function () { stop(); return o.apply(this, arguments); }; });
+})();
+
+/* ===== V23 · MECÂNICAS DAS DUAS FASES: Fios Pálidos, Fosso de Órbitas, Eco da Torre, Transição, Sol/Lua, Meteoros, Fecho e Colapso ===== */
+(function () {
+'use strict';
+const G = window.GT23, { BID, OLD, rnd, pick, LW, nowS } = G;
+const $ = id => document.getElementById(id), esc = s => String(s || '').replace(/"/g, '&quot;');
+const bossOf = () => { const c = gameState.combat; return c && c.enemies.find(e => e.type === BID && e.gtEc); };
+const alive = () => gameState.party.map((m, i) => (m.hp > 0 && !m.gtSwallowed && !m.permanentlyDead) ? i : -1).filter(i => i >= 0);
+const finish = d => setTimeout(() => { if (gameState.combat) finishEnemyTurnAndAdvance(); }, d || 460);
+const solOf = b => b.gtEc.aspect !== 'lua';
+const dmgOf = (b, x) => Math.round(b.atk * x * (b.gtEc.ph >= 2 && solOf(b) ? 1.2 : 1));
+const armsAlive = b => ['leftArm', 'rightArm'].filter(k => b.limbs[k] && !b.limbs[k].severed).length;
+const thr = m => m.gtThr || (m.gtThr = []);
+const bound = m => thr(m).length >= 2;
+const sfx = k => { if (window.gt23Sfx) window.gt23Sfx(k); };
+function strike(b, idx, ti, dmg, status, style, color, extra, special) { triggerAttackAnimation('enemy', idx, null, ti, style || 'slash', color || '#d94848', () => { applyDamageToPartyMember(b, ti, dmg, status || null, !!special, 0); if (extra) extra(gameState.party[ti], ti); }); }
+function aoe(b, idx, dmg, status, chance, color, extra) { const T = alive(); if (!T.length) return; gameState.screenShake = Math.max(gameState.screenShake || 0, 12); triggerAttackAnimation('enemy', idx, null, T[0], 'magic', color || '#c0182a', () => { T.forEach(i => { applyDamageToPartyMember(b, i, dmg, (status && Math.random() < (chance == null ? 1 : chance)) ? status : null, false, 0); if (extra) extra(gameState.party[i], i); }); }); }
+const nameOf = (b, ph) => `O Testemunho do Eclipse · ${ph >= 2 ? 'Fusão Sol-Lua' : 'Vigília'}${(b.gtCycle > 1 || gameState.gtInf) ? ' · ' + G.cycleTitle(b.gtCycle || 1) : ''}`;
+
+/* ---------- 1. INSTÂNCIA (escala por ciclo no Modo Infinito) ---------- */
+const _bce = window.buildCombatEnemyInstance;
+window.buildCombatEnemyInstance = function (es) {
+  const e = _bce.apply(this, arguments);
+  if (e && e.type === BID) {
+    const cyc = (es && es.gtCycle) || G.cycleOf(); e.gtCycle = cyc;
+    if (gameState.gtInf) { e.hp = e.maxHp = Math.round(e.maxHp * .6); Object.values(e.limbs).forEach(l => { l.hp = l.maxHp = Math.round(l.maxHp * .6); }); e.atk = Math.round(e.atk * .75); }
+    if (cyc > 1) { const k = 1 + .25 * (cyc - 1); e.hp = e.maxHp = Math.round(e.maxHp * k); Object.values(e.limbs).forEach(l => { l.hp = l.maxHp = Math.round(l.maxHp * k); }); e.atk = Math.round(e.atk * (1 + .12 * (cyc - 1))); e.def += 2 * (cyc - 1); e.magDef += 2 * (cyc - 1); e.spd += cyc - 1; e.xpReward = Math.round((e.xpReward || 0) * k); }
+    e.name = nameOf(e, 1); e.gtLimbScale = e.limbs.torso.maxHp / 900; e.phase = 1; e.eclipseAshDropped = false;
+    e.gtEc = { ph: 1, eyes: 0, next: null, aspect: 'sol', aspTurns: 0, shield: 0, meteor: null, lastMet: -9, p2Turns: 0, collapse: 0, vulnT: 0, exposeT: 0, trauma: null, echoed: false, p1Max: e.maxHp };
+  }
+  return e;
+};
+
+/* ---------- 2. ECO MECÂNICO: o trauma de cada chefe dos Andares 1–5 ---------- */
+const TR = () => { const g = window.gtRun || (window.gtRun = {}); return g.bossTrauma || (g.bossTrauma = {}); };
+const v22Kind = () => { const c = gameState.combat, b = c && c.enemies.find(e => e.gtBossKind); return b ? b.gtBossKind : null; };
+const rec = k => TR()[k] || (TR()[k] = { dmg: 0, deaths: 0, mut: 0 });
+const _adp = window.applyDamageToPartyMember;
+window.applyDamageToPartyMember = function (enemy, ti) {
+  const m = gameState.party[ti], before = m ? m.hp : 0, k = v22Kind(); const r = _adp.apply(this, arguments);
+  try { if (k && m) { const t = rec(k); t.dmg += Math.max(0, before - m.hp); if (before > 0 && m.hp <= 0) t.deaths++; } } catch (e) { }
+  return r;
+};
+const _apm = window.applyPermanentMutilation;
+window.applyPermanentMutilation = function () { const k = v22Kind(); const r = _apm.apply(this, arguments); try { if (k) rec(k).mut++; } catch (e) { } return r; };
+function traumaBoss() {
+  const T = TR(), tot = gameState.party.reduce((a, m) => a + (m.maxHp || 0), 0) || 1, dev = ((window.gtRun && window.gtRun.devoured) || []).length; let best = null, bs = 0;
+  Object.keys(G.PAL).forEach(k => { const t = T[k] || { dmg: 0, deaths: 0, mut: 0 }, deaths = t.deaths + (k === 'devorador_enxertado' ? dev : 0); if (!(deaths + t.mut > 0 || t.dmg >= tot * .45)) return; const sc = t.dmg + deaths * tot * .2 + t.mut * tot * .15; if (sc > bs) { bs = sc; best = k; } });
+  return best;
+}
+
+/* ---------- 3. INÍCIO DA LUTA ---------- */
+const _sc = window.startCombat;
+window.startCombat = function () {
+  const r = _sc.apply(this, arguments);
+  try {
+    const b = bossOf(); if (b) {
+      const S = b.gtEc; S.trauma = traumaBoss(); S.next = planP1(b); gameState.party.forEach(m => { m.gtThr = []; });
+      addLog('👁 O TESTEMUNHO DO ECLIPSE — FORMA DA VIGÍLIA. Os braços cruzados tecem FIOS PÁLIDOS: 1 fio = −20% VEL · 2 fios = ATADO (sem Atacar, Especial ou golpes físicos de classe). Fogo queima os fios; acertar o braço afrouxa um fio; cortá-lo arrebenta todos daquele lado.', 'gold');
+      addLog('👁 O FOSSO DE ÓRBITAS desperta quando alguém perde Mente, usa magia ou age atado. Com 6/6 olhos vem o OLHAR DO ABISMO TOTAL. Golpes no Fosso estouram órbitas.', 'mind');
+      addLog('🛡 Com os dois braços cruzados, o Tronco Enfaixado recebe −40% de dano físico (−20% com um braço cortado). Em 0 de vida, a luta NÃO termina.', 'system');
+      if (S.trauma) addLog(`🕯 A torre guarda a memória do que você sofreu diante de ${ENEMY_TEMPLATES[S.trauma].displayName}…`, 'mind');
+      renderCombatControls(); updateHUD();
+    }
+  } catch (e) { console.error('v23 início', e); }
+  return r;
+};
+
+/* ---------- 4. FIOS PÁLIDOS ---------- */
+function addThread(b, side, ti) {
+  const m = gameState.party[ti]; if (!m || m.hp <= 0) return; const t = thr(m); if (t.length >= 3) return; t.push(side); sfx('thread');
+  addLog(t.length >= 2 ? `🧵 ${m.shortName} está ATADO(A) por ${t.length} Fios Pálidos! Sem Atacar, Especial ou golpes físicos de classe até se soltar.` : `🧵 Um Fio Pálido do ${side === 'L' ? 'Braço Cruzado Esquerdo' : 'Braço Cruzado Direito'} amarra ${m.shortName} (−20% VEL).`, 'mind');
+}
+function freeSide(side) { let n = 0; gameState.party.forEach(m => { const t = thr(m), l = t.length; m.gtThr = t.filter(s => s !== side); n += l - m.gtThr.length; }); return n; }
+function loosenOne(side) { const ms = gameState.party.filter(m => m.hp > 0 && thr(m).includes(side)).sort((a, b) => thr(b).length - thr(a).length); if (!ms.length) return; const m = ms[0]; m.gtThr.splice(m.gtThr.indexOf(side), 1); addLog(`✂ O golpe no braço afrouxa um Fio Pálido de ${m.shortName}.`, 'gold'); }
+function burnAll(b, why) {
+  let n = 0; gameState.party.forEach(m => { n += thr(m).length; m.gtThr = []; });
+  if (n) { addLog(`🔥 ${why}: ${n} Fio(s) Pálido(s) viram cinza!`, 'gold'); sfx('burn'); dropAsh(b, 'Os fios queimados pelo Fogo deixam uma cinza sagrada'); }
+  return n;
+}
+function dropAsh(b, why) {
+  if (!b || b.eclipseAshDropped) return; b.eclipseAshDropped = true; gameState.player.inventory.push('cinza_eclipse');
+  addLog(`§H🜂 ${why}: +1 ${window.gtTag ? window.gtTag('cinza_eclipse') : 'Cinza do Eclipse'} caiu na mochila! (+35% HP e Mente de 1 aliado · só 1 por luta)`, 'gold'); spawnFloatingText('🜂 CINZA DO ECLIPSE', 150, 120, '#ffcf70'); updateHUD();
+}
+window.gt23Tear = function () {
+  const c = gameState.combat; if (!c || c.activePartyIdx < 0 || gameState.AGUARDANDO_COIN_TOSS) return; const m = gameState.party[c.activePartyIdx]; if (!m || !thr(m).length) return;
+  const n = m.gtThr.length; m.gtThr = []; m._gtTore = true; combatMenuView = 'main'; addLog(`✂ ${m.shortName} gasta o turno rasgando ${n} Fio(s) Pálido(s) com as próprias mãos.`, 'gold'); updateHUD();
+  setTimeout(() => { if (gameState.combat) finishMemberTurnStatuses(m); }, 380);
+};
+const _gems = window.getEffectiveMemberStats;
+window.getEffectiveMemberStats = function (m) { const r = _gems.apply(this, arguments); try { if (m && m.gtThr && m.gtThr.length && bossOf()) r.spd = Math.max(1, Math.floor(r.spd * .8)); } catch (e) { } return r; };
+
+/* ---------- 5. FOSSO DE ÓRBITAS ---------- */
+function addEye(b, why) {
+  const S = b.gtEc; if (S.ph !== 1 || b.limbs.eyePit.severed || S.eyes >= 6) return; S.eyes++; sfx('eye');
+  addLog(`👁 Uma órbita negra desperta no Fosso (${why}) — ${S.eyes}/6.`, 'mind');
+  if (S.trauma && !S.echoed) { S.echoed = true; addLog(`👁 As órbitas da Vigília refletem o horror vivido diante de ${ENEMY_TEMPLATES[S.trauma].displayName}... A torre inteira se lembra.`, 'blood'); }
+  if (S.eyes >= 6) { S.next = 'gaze'; S.gazeCharge = true; addLog('👁 6/6 — O FOSSO ESTÁ CHEIO! No próximo turno: OLHAR DO ABISMO TOTAL (Cara ou Coroa). Estoure órbitas para impedir!', 'blood'); spawnFloatingText('6/6 ÓRBITAS', Math.round(LW() * .7), 70, '#ff3040'); }
+  updateHUD();
+}
+const _cmm = window.changeMemberMind;
+window.changeMemberMind = function (m, d) {
+  const r = _cmm.apply(this, arguments);
+  try { const c = gameState.combat, b = bossOf(); if (b && d < 0 && c.gtEnemyActing && c.gtEyeTok !== c.gtTurnTok && b.gtEc.ph === 1 && m && m.hp > 0) { c.gtEyeTok = c.gtTurnTok; addEye(b, `${m.shortName} perdeu Mente`); } } catch (e) { }
+  return r;
+};
+const markMagic = (m, b, why) => { if (!m || !b || b.gtEc.ph !== 1 || m._gtEyeAct) return; m._gtEyeAct = true; addEye(b, why); };
+function elemUse(m, sk) {
+  if (!m || !sk) return; m._gtCurEl = sk.el; const b = bossOf(); if (!b || b.gtEc.ph !== 1 || m.mind < window.gtCost(m, sk.cost)) return;
+  if (sk.el === 'fogo') burnAll(b, `${m.shortName} conjura Fogo`); if (sk.el !== 'fisico') markMagic(m, b, `${m.shortName} usou ${sk.name}`);
+}
+const _gpe = window.gtPickElem;
+if (_gpe) window.gtPickElem = function (i) {
+  const c = gameState.combat, m = c && gameState.party[c.activePartyIdx], sk = m && window.gtAllElemSkills ? gtAllElemSkills(m)[i] : null;
+  if (m && sk) { m._gtCurEl = sk.el; if (!(sk.kind.id === 'single' || sk.kind.id === 'massive')) elemUse(m, sk); }
+  return _gpe.apply(this, arguments);
+};
+const _eta = window.executeTargetedActionOnLimb;
+window.executeTargetedActionOnLimb = function (limbKey) {
+  try { const a = pendingCombatAction, c = gameState.combat, m = c && gameState.party[c.activePartyIdx]; if (a && a.kind === 'elem' && m && window.gtAllElemSkills) elemUse(m, gtAllElemSkills(m)[a.idx]); } catch (e) { }
+  return _eta.apply(this, arguments);
+};
+const _sca = window.selectCombatAction;
+window.selectCombatAction = function (kind) {
+  const c = gameState.combat, m = c && gameState.party[c.activePartyIdx], b = bossOf(); if (m) m._gtCurEl = null;
+  if (b && m && bound(m) && (kind === 'basic' || kind === 'ultimate')) { addLog(`🧵 ${m.shortName} está ATADO(A) pelos Fios Pálidos e não consegue ${kind === 'basic' ? 'Atacar' : 'usar o Especial'}. Rasgue os fios, use Fogo ou acerte o braço que os tece.`, 'mind'); return; }
+  return _sca.apply(this, arguments);
+};
+const _scs = window.selectCombatClassSkill;
+window.selectCombatClassSkill = function (i) {
+  const c = gameState.combat, m = c && gameState.party[c.activePartyIdx], sk = m && (CLASS_ABILITIES_4[m.classId] || [])[i], b = bossOf(); if (m) m._gtCurEl = null;
+  if (b && m && sk && bound(m) && sk.mult && ARCH[m.classId] !== 'caster') { addLog(`🧵 ${m.shortName} está ATADO(A): golpes físicos pesados de classe estão bloqueados até se soltar.`, 'mind'); return; }
+  return _scs.apply(this, arguments);
+};
+const _uic = window.useItemInCombat; window.useItemInCombat = function () { const c = gameState.combat, m = c && gameState.party[Math.max(0, c.activePartyIdx)]; if (m) m._gtCurEl = null; return _uic.apply(this, arguments); };
+const _eaa = window.executeTargetedActionOnAlly; window.executeTargetedActionOnAlly = function () { try { const c = gameState.combat, m = c && gameState.party[c.activePartyIdx]; markMagic(m, bossOf(), `${m ? m.shortName : 'alguém'} usou magia`); } catch (e) { } return _eaa.apply(this, arguments); };
+const _fms = window.finishMemberTurnStatuses;
+window.finishMemberTurnStatuses = function (m) {
+  try { const b = bossOf(); if (b && m && b.gtEc.ph === 1 && bound(m) && !m._gtTore && m.hp > 0) addEye(b, `${m.shortName} agiu atado`); if (m) { m._gtEyeAct = false; m._gtTore = false; } } catch (e) { }
+  return _fms.apply(this, arguments);
+};
+const _adv = window.advanceToNextCombatTurn;
+window.advanceToNextCombatTurn = function () { const c = gameState.combat; if (c && bossOf()) { c.gtEnemyActing = false; c.gtTurnTok = (c.gtTurnTok || 0) + 1; } return _adv.apply(this, arguments); };
+
+/* ---------- 6. TURNOS DO TESTEMUNHO ---------- */
+function prelude(en) {
+  const c = gameState.combat; en.turnCounter = (en.turnCounter || 0) + 1;
+  if (en.evasionBoost > 0) en.evasionBoost = Math.max(0, en.evasionBoost - .14); if (en.reflectGuard > 0) en.reflectGuard--; if (en.spdBuffTurns > 0 && --en.spdBuffTurns === 0) en.spdBuff = 0; if (c.partyAccDebuff > 0) c.partyAccDebuff--;
+  if (en.cursed > 0) { en.cursed--; en.hp = Math.max(1, en.hp - 4); if (en.cursed === 0 && en._baseAtk) en.atk = en._baseAtk; }
+  if (en.bleed > 0) { const d = Math.max(4, Math.floor(en.maxHp * .03)); en.hp = Math.max(0, en.hp - d); en.bleed--; addLog(`${en.name} perde ${d} HP por Sangramento.`, 'blood'); }
+  if (en.burn > 0) { const d = Math.max(8, Math.floor(en.maxHp * .015)); en.hp = Math.max(0, en.hp - d); en.burn--; addLog(`${en.name} queima por ${d} de dano.`, 'blood'); }
+  if (en.poison > 0) { const d = Math.max(5, Math.floor(en.maxHp * .03)); en.hp = Math.max(0, en.hp - d); en.poison--; addLog(`☣ ${en.name} sofre ${d} de dano por Infecção.`, 'blood'); }
+  if (en.hp <= 0) handleSingleEnemyDown(en);
+  if (en.hp <= 0 || en.gtEc.ph === 1.5) { finishEnemyTurnAndAdvance(); return false; }
+  if (en.stunned > 0) { en.stunned--; addLog(`${en.name} está atordoado e perde o turno!`, 'gold'); if (en.gtEc.ph >= 2) { en.gtEc.next = planP2(en); } finishEnemyTurnAndAdvance(); return false; }
+  return true;
+}
+const _et = window.enemyTurn;
+window.enemyTurn = function (en, idx) {
+  if (!en || en.type !== BID || !en.gtEc || gameState.AGUARDANDO_COIN_TOSS || !gameState.combat) return _et.apply(this, arguments);
+  try {
+    gameState.combat.gtEnemyActing = true; if (en.gtEc.ph === 1.5) { finish(200); return; }
+    if (!prelude(en)) return; if (!alive().length) { triggerGameOver('Todos os membros do grupo tombaram diante do Eclipse.'); return; }
+    return en.gtEc.ph === 1 ? p1Turn(en, idx) : p2Turn(en, idx);
+  } catch (e) { console.error('v23 turno', e); finishEnemyTurnAndAdvance(); }
+};
+function planP1(b) { const S = b.gtEc; if (S.eyes >= 6 && !b.limbs.eyePit.severed) return 'gaze'; const r = Math.random(); if (armsAlive(b) && r < .38) return 'tecelagem'; if (r < .7) return 'lagrima'; return 'raios'; }
+function p1Turn(b, idx) {
+  const S = b.gtEc, c = gameState.combat, arms = ['leftArm', 'rightArm'].filter(k => !b.limbs[k].severed);
+  arms.forEach(k => { const tt = alive(); if (tt.length) addThread(b, k === 'leftArm' ? 'L' : 'R', pick(tt)); });
+  let act = (S.eyes >= 6 && !b.limbs.eyePit.severed) ? 'gaze' : (S.next || planP1(b));
+  if (act === 'gaze' && (b.limbs.eyePit.severed || S.eyes < 6)) act = 'lagrima'; if (act === 'tecelagem' && !arms.length) act = 'lagrima';
+  const T = alive(), ti = pick(T), m = gameState.party[ti];
+  if (act === 'gaze') {
+    S.gazeCharge = false;
+    triggerCoinToss('👁 OLHAR DO ABISMO TOTAL! As seis órbitas se abrem sobre todo o grupo. Cara ou Coroa para desviar o olhar!', ok => {
+      c.gtEyeTok = c.gtTurnTok;
+      if (ok) { addLog('SUCESSO! O grupo desvia o olhar a tempo — só um arrepio de vazio (−12 Mente em todos).', 'gold'); alive().forEach(i => changeMemberMind(gameState.party[i], -12)); }
+      else { addLog('FALHA! O Abismo Total atravessa cada mente do grupo: dano severo de Mente, Pânico e Amaldiçoado!', 'blood'); gameState.screenShake = 22; aoe(b, idx, dmgOf(b, 1.5), 'cursed', 1, '#1a0008', x => { if (x.hp > 0) { changeMemberMind(x, -(34 + rnd(12))); inflictMemberStatus(x, b, 'panic'); } }); }
+      S.eyes = 0; endP1(b, 760);
+    }); return;
+  }
+  if (act === 'tecelagem') {
+    const tg = T.slice().sort(() => Math.random() - .5).slice(0, Math.min(T.length, 1 + rnd(2)));
+    addLog(`🧵 ${b.name} executa a Tecelagem Silenciosa: fios viscosos escorrem dos dedos abertos sobre ${tg.map(i => gameState.party[i].shortName).join(' e ')}.`, 'mind');
+    triggerAttackAnimation('enemy', idx, null, tg[0], 'magic', '#e8e2d2', () => { tg.forEach(i => { applyDamageToPartyMember(b, i, dmgOf(b, .8), null, false, 0); addThread(b, pick(arms) === 'leftArm' ? 'L' : 'R', i); }); });
+    endP1(b); return;
+  }
+  if (act === 'lagrima') { addLog(`💧 Uma Lágrima de Icor Negro escorre do Fosso sobre ${m.shortName}!`, 'blood'); strike(b, idx, ti, dmgOf(b, 1.6), null, 'magic', '#160a1a', x => { if (x.hp > 0) { changeMemberMind(x, -8); if (Math.random() < .45) inflictMemberStatus(x, b, 'infection'); } }); endP1(b); return; }
+  const halo = !b.limbs.eclipseHalo.severed; addLog(`✺ Raios da Coroa Negra varrem o grupo com um frio de túmulo${halo ? ' — a coroa intacta AMALDIÇOA quem é tocado' : ''}!`, 'blood'); aoe(b, idx, dmgOf(b, 1.05), halo ? 'cursed' : null, 1, '#efe9dd'); endP1(b);
+}
+function endP1(b, d) { b.gtEc.next = planP1(b); updateHUD(); renderCombatControls(); finish(d || 480); }
+function canMeteor(b) { const S = b.gtEc; return !S.meteor && (armsAlive(b) > 0 || S.p2Turns - S.lastMet >= 3); }
+function planP2(b) { const S = b.gtEc; if (S.refill) return 'labareda'; if (S.collapse === 1) return 'colapso'; if (S.collapse === 0 && b.hp <= b.maxHp * .2) return 'colapso_tele'; const r = Math.random(); if (canMeteor(b) && r < .32) return 'meteoro'; if (r < .6) return 'labareda'; if (r < .82) return 'chicote'; return 'devorador'; }
+function p2Turn(b, idx) { const S = b.gtEc; S.p2Turns++; const go = () => { if (gameState.combat) p2Act(b, idx); }; if (S.meteor) meteorImpact(b, () => setTimeout(go, 620)); else go(); }
+function meteorImpact(b, then) {
+  const S = b.gtEc, M = S.meteor, c = gameState.combat; S.meteor = null; S.lastMet = S.p2Turns; const tg = M.targets.filter(i => gameState.party[i] && gameState.party[i].hp > 0);
+  if (!tg.length) { addLog('☄ O meteoro despenca sobre pedra vazia.', 'system'); then(); return; }
+  addLog(`☄ O METEORO DESABA sobre ${tg.map(i => gameState.party[i].shortName).join(' e ')}!`, 'blood'); c.gtMetFx = { t0: nowS(), targets: tg.slice() };
+  setTimeout(() => {
+    if (gameState.combat !== c) return; sfx('meteor'); gameState.screenShake = Math.max(gameState.screenShake || 0, 22); gameState.hitFlash = 10;
+    tg.forEach(i => { const m = gameState.party[i]; if (!m || m.hp <= 0) return; let d = Math.round(b.atk * 2.1 * M.power * (solOf(b) ? 1.2 : 1)); if (m.defending) { d = Math.round(d * .4); addLog(`🛡 ${m.shortName} se protege (Defender) e o impacto perde muita força!`, 'gold'); } applyDamageToPartyMember(b, i, d, 'burn', true, 0); });
+    updateHUD(); then();
+  }, 520);
+}
+function p2Act(b, idx) {
+  const S = b.gtEc, T = alive(); if (!T.length) { finish(300); return; } const ti = pick(T), m = gameState.party[ti], sol = solOf(b);
+  if (S.refill) { b.hp = b.maxHp; S.refill = false; } let act = S.next || planP2(b); if (S.collapse === 1) act = 'colapso'; else if (S.collapse === 0 && b.hp <= b.maxHp * .2) act = 'colapso_tele'; if (act === 'meteoro' && !canMeteor(b)) act = 'labareda'; if (act === 'colapso' && S.collapse !== 1) act = 'labareda'; if (act === 'colapso_tele' && (S.collapse !== 0 || b.hp > b.maxHp * .2)) act = 'labareda';
+  if (act === 'colapso_tele') { S.collapse = 1; addLog('⚠ O NÚCLEO SOL-LUA COLAPSA PARA DENTRO! No próximo turno: COLAPSO SOL-LUA sobre todo o grupo (Cara ou Coroa para interromper).', 'blood'); spawnFloatingText('COLAPSO IMINENTE', Math.round(LW() * .7), 60, '#fff4c0'); gameState.screenShake = 12; endP2(b, 600); return; }
+  if (act === 'colapso') {
+    S.collapse = 2;
+    triggerCoinToss('💥 COLAPSO SOL-LUA! O sol devora a lua acima da torre. Cara ou Coroa para interromper o golpe final!', ok => {
+      if (ok) { addLog('SUCESSO! O colapso é interrompido: o NÚCLEO SOL-LUA fica EXPOSTO para o golpe de misericórdia (+60% de dano nele por 2 turnos)!', 'gold'); b.vulnerable = true; S.exposeT = 3; spawnFloatingText('NÚCLEO EXPOSTO!', Math.round(LW() * .7), 70, '#ffffff'); }
+      else { addLog('FALHA! O Colapso Sol-Lua incinera o topo da torre: dano massivo, Queimadura e Pânico em todos!', 'blood'); gameState.screenShake = 28; sfx('meteor'); aoe(b, idx, dmgOf(b, 2.4), 'burn', 1, '#fff2c0', x => { if (x.hp > 0) inflictMemberStatus(x, b, 'panic'); }); }
+      endP2(b, 780);
+    }); return;
+  }
+  if (act === 'meteoro') {
+    const a = armsAlive(b), tg = T.slice().sort(() => Math.random() - .5).slice(0, a >= 2 ? Math.min(T.length, 1 + rnd(2)) : 1); S.meteor = { targets: tg, power: a >= 2 ? 1 : a === 1 ? .8 : .6 };
+    addLog(`☄ ${b.name} ergue os braços e arranca um meteoro do céu em chamas: Meteoro em ${tg.map(i => gameState.party[i].shortName).join(' e ')} no próximo turno! (Defender reduz muito o impacto)`, 'blood'); gameState.screenShake = 8; endP2(b, 520); return;
+  }
+  if (act === 'labareda') { addLog(sol ? '🔥 Labareda da Fusão: fogo e luz solar varrem o grupo!' : '🌑 Labareda da Fusão: trevas lunares e maldição varrem o grupo!', 'blood'); aoe(b, idx, dmgOf(b, sol ? 1.25 : 1), sol ? 'burn' : 'cursed', .5, sol ? '#ffb040' : '#5a0820', x => { if (!sol && x.hp > 0) changeMemberMind(x, -8); }); endP2(b); return; }
+  if (act === 'chicote') { const t1 = pick(T), t2 = pick(T); addLog('〰 Chicote de Cinza Dourada: dois açoites rápidos!', 'blood'); triggerAttackAnimation('enemy', idx, null, t1, 'slash', '#ffcf70', () => { [t1, t2].forEach(i => { const x = gameState.party[i]; if (!x || x.hp <= 0) return; applyDamageToPartyMember(b, i, dmgOf(b, .95), sol && Math.random() < .3 ? 'burn' : null, false, 0); if (!sol && x.hp > 0) changeMemberMind(x, -6); }); }); endP2(b); return; }
+  addLog(`🌘 Eclipse Devorador sobre ${m.shortName}: a luz é engolida junto com a sanidade!`, 'mind'); strike(b, idx, ti, dmgOf(b, .9), sol ? 'burn' : 'cursed', 'magic', sol ? '#ffd27a' : '#3a0010', x => { if (x.hp > 0) { changeMemberMind(x, -(16 + rnd(7))); if (!sol && Math.random() < .4) inflictMemberStatus(x, b, 'panic'); } }); endP2(b);
+}
+function endP2(b, d) {
+  const S = b.gtEc; S.aspTurns++; if (S.vulnT > 0) S.vulnT--; if (S.exposeT > 0) S.exposeT--;
+  if (S.aspTurns >= 2) {
+    S.aspTurns = 0; S.aspect = S.aspect === 'lua' ? 'sol' : 'lua';
+    addLog(S.aspect === 'sol' ? '☀ O Núcleo gira para o aspecto SOL: mais dano físico/fogo e Queimadura. Fraco a Gelo, Escuridão e Vento (resiste a Fogo e Luz).' : '🌑 O Núcleo gira para o aspecto LUA: drena Mente, Amaldiçoa e causa Pânico. Fraco a Luz, Fogo e Veneno (resiste a Escuridão e Gelo).', 'gold');
+    spawnFloatingText(S.aspect === 'sol' ? '☀ SOL' : '🌑 LUA', Math.round(LW() * .7), 40, S.aspect === 'sol' ? '#ffd27a' : '#ff4060');
+    if (!S.claspGone && !b.limbs.waistClasp.severed) { const sh = Math.round(b.maxHp * .06), hl = Math.round(b.maxHp * .02); S.shield = Math.min(Math.round(b.maxHp * .15), S.shield + sh); b.hp = Math.min(b.maxHp, b.hp + hl); addLog(`🜂 O manto flamejante se regenera ao girar: +${sh} de escudo de chama e +${hl} HP (quebre o Fecho Dourado para anular).`, 'mind'); }
+  }
+  S.next = planP2(b); updateHUD(); renderCombatControls(); finish(d || 480);
+}
+
+/* ---------- 7. TRANSIÇÃO EM 0 HP: O VÉU ARDE ---------- */
+function startTransition(b) {
+  const c = gameState.combat, S = b.gtEc; if (!c || S.ph !== 1) return; S.ph = 1.5; b.hp = 1; if (b.enemyState) b.enemyState.alive = true;
+  c.gtCine = { until: performance.now() + 3000 }; S.tT0 = nowS(); gameState.screenShake = 28; gameState.hitFlash = 22; sfx('transition');
+  addLog('☀🌑 O VÉU ARDE. O SOL E A LUA SE FUNDEM.', 'blood'); addLog('🔥 Os Fios Pálidos pegam fogo e viram cinza; a carcaça pálida racha e incendeia. O céu atrás da torre explode em chamas!', 'blood');
+  const names = []; gameState.party.forEach(m => { if (thr(m).length) { m.eclipseThreadScar = true; names.push(m.shortName); if (m.hp > 0) m.statuses.burn = Math.max(m.statuses.burn || 0, 2); } m.gtThr = []; });
+  if (names.length) { const g = window.gtRun; g.threadScarredNames = Array.from(new Set((g.threadScarredNames || []).concat(names))); addLog(`🕯 ${names.join(', ')} atravessa(m) a virada ainda amarrado(s): os fios viram Queimadura leve — e cicatrizes de cera e cinza.`, 'mind'); }
+  S.eyes = 0; S.gazeCharge = false; updateHUD();
+  setTimeout(() => { if (gameState.combat === c) toPhase2(b); }, 1100);
+}
+function toPhase2(b) {
+  const S = b.gtEc, sc = b.gtLimbScale || 1, L = G.P2_LIMBS(), c = gameState.combat; Object.values(L).forEach(l => { l.hp = l.maxHp = Math.round(l.maxHp * sc); }); b.limbs = L;
+  const newMax = Math.round(S.p1Max * 1.15); b.maxHp = newMax; b.hp = 1;
+  if (b.cursed > 0 && b._baseAtk) b.atk = b._baseAtk; b.cursed = 0; b.bleed = 0; b.burn = 0; b.poison = 0; b.stunned = 0; b.vulnerable = false; b.evasionBoost = 0; b.reflectGuard = 0;
+  b.atk = Math.round(b.atk * 1.12); b.spd += 2; b.name = nameOf(b, 2); b.abilities = G.AB2.map(a => ({ ...a })); b.specialAttack = { name: 'Colapso Sol-Lua', dmg: 0, coinToss: true }; b.weakPoint = 'eclipseHead'; b.phase = 2;
+  Object.assign(S, { ph: 2, aspect: 'sol', aspTurns: 0, shield: 0, meteor: null, lastMet: -9, p2Turns: 0, collapse: 0, vulnT: 0, exposeT: 0, claspGone: false });
+  S.refill = true; S.next = null; if (c && c.selectedEnemyIdx == null) c.selectedEnemyIdx = 0;
+  addLog('☀ FASE 2 — A FUSÃO SOL-LUA: a vida do Testemunho volta a 100%. O núcleo alterna SOL e LUA a cada 2 turnos; os braços erguidos puxam meteoros; o Fecho Dourado sustenta o manto de chamas.', 'gold');
+  spawnFloatingText('FASE 2 — 100%', Math.round(LW() * .7), 80, '#ffd27a');
+  const steps = 18; let k = 0; const tick = () => { if (gameState.combat !== c) return; k++; b.hp = Math.max(1, Math.round(newMax * k / steps)); updateHUD(); try { renderCombatControls(); } catch (e) { } if (k < steps) setTimeout(tick, 75); else { b.hp = newMax; S.refill = false; S.next = planP2(b); updateHUD(); try { renderCombatControls(); } catch (e) { } } }; setTimeout(tick, 60);
+}
+const _hsd = window.handleSingleEnemyDown;
+window.handleSingleEnemyDown = function (en) {
+  if (en && en.type === BID && en.gtEc) { if (en.gtEc.ph === 1) { startTransition(en); return; } if (en.gtEc.ph === 1.5) { en.hp = Math.max(1, en.hp); if (en.enemyState) en.enemyState.alive = true; return; } }
+  const first = en && en.type === BID && !en.xpAwarded; const r = _hsd.apply(this, arguments);
+  try { if (first && en.hp <= 0) victoryLoot(en); } catch (e) { console.error('v23 morte', e); }
+  return r;
+};
+const _had = window.handleAllEnemiesDefeated;
+window.handleAllEnemiesDefeated = function () { const b = bossOf(); if (b && b.gtEc.ph < 2) { if (b.gtEc.ph === 1) startTransition(b); return; } return _had.apply(this, arguments); };
+function victoryLoot(en) {
+  if (en.gtLooted) return; en.gtLooted = true; const id = G.rollLoot(), cyc = en.gtCycle || 1; gameState.player.inventory.push(id);
+  addLog('☀ O TESTEMUNHO DO ECLIPSE SE DESFAZ EM CINZA DOURADA. As duas formas foram registradas no Bestiário.', 'gold');
+  addLog('§H👑 ESPÓLIO SUPREMO: +1 ' + (window.gtTag ? window.gtTag(id) : ITEMS_DB[id].name) + '!', 'gold');
+  if (gameState.gtInf) { const s = 12 * cyc; gameState.player.souls = (gameState.player.souls || 0) + s; if (window.gtRun) window.gtRun.souls = (window.gtRun.souls || 0) + s; if (window.gtMeta) window.gtMeta.points += cyc; addLog(`✦ Marco do ${G.cycleTitle(cyc)}: +${s} Almas e +${cyc} Ponto(s) de Melhoria extra.`, 'gold'); }
+  try { registerBestiaryEncounter(BID); } catch (e) { }
+  if (window.gt23AudioStop) window.gt23AudioStop();
+}
+
+/* ---------- 8. DANO RECEBIDO: guarda, coroa, aspecto, escudo, vulnerabilidade e quebras ---------- */
+const ASP = { sol: { gelo: 1.35, escuridao: 1.35, vento: 1.35, fogo: .7, luz: .7 }, lua: { luz: 1.35, fogo: 1.35, veneno: 1.35, escuridao: .7, gelo: .7 } };
+const _ade = window.applyDamageToEnemy;
+window.applyDamageToEnemy = function (att, en, limbKey, dmg, crit, phys) {
+  if (!en || en.type !== BID || !en.gtEc) return _ade.apply(this, arguments);
+  const S = en.gtEc, party = !!(att && gameState.party.includes(att)); if (S.ph === 1.5) return;
+  let d = dmg; const el = party ? att._gtCurEl : null, pos = () => (en.limbCoords && en.limbCoords[limbKey]) || { x: LW() * .7, y: 120 };
+  if (S.ph === 1) {
+    if (party && !phys) markMagic(att, en, `${att.shortName} usou magia`);
+    if (limbKey === 'torso' && phys) { const a = armsAlive(en), red = a === 2 ? .4 : a === 1 ? .2 : 0; if (red) { d = Math.max(1, Math.round(d * (1 - red))); if (!S.guardMsg) { S.guardMsg = true; addLog(`🛡 Os braços cruzados guardam o Tronco Enfaixado (−${Math.round(red * 100)}% de dano físico). Corte-os para expô-lo!`, 'system'); } } }
+    if (!en.limbs.eclipseHalo.severed && !phys && (!el || el === 'escuridao')) { d = Math.max(1, Math.round(d * .7)); if (!S.haloMsg) { S.haloMsg = true; addLog('🌑 A Coroa do Eclipse Negro absorve parte do dano arcano/sombrio (−30%) enquanto estiver intacta.', 'system'); } }
+  } else {
+    if (party && el && el !== 'fisico' && ASP[S.aspect][el]) { const k = ASP[S.aspect][el]; d = Math.round(d * k); const p = pos(); spawnFloatingText(k > 1 ? 'FRACO!' : 'RESISTE', p.x, p.y - 24, k > 1 ? '#ffe070' : '#9c9184'); }
+    if (S.vulnT > 0) d = Math.round(d * 1.3); if (S.exposeT > 0 && limbKey === 'eclipseHead') d = Math.round(d * 1.6);
+    if (S.shield > 0) { const ab = Math.min(S.shield, d); S.shield -= ab; d -= ab; const p = pos(); spawnFloatingText(`🜂 −${ab}`, p.x, p.y - 12, '#ffcf70'); if (S.shield <= 0) addLog('🜂 O escudo de chama se desfaz!', 'gold'); if (d <= 0) { updateHUD(); return; } }
+  }
+  const r = _ade.call(this, att, en, limbKey, d, crit, phys);
+  try { postHit(en, limbKey, party); } catch (e) { console.error('v23 dano', e); }
+  return r;
+};
+function postHit(en, limbKey, party) {
+  const S = en.gtEc; if (S.ph === 1.5) return;
+  if (S.ph === 1) {
+    if (limbKey === 'eyePit' && party && !en.limbs.eyePit.severed && S.eyes > 0) { S.eyes--; if (S.eyes < 6) S.gazeCharge = false; if (S.next === 'gaze' && S.eyes < 6) S.next = planP1(en); addLog(`💥 Órbitas negras estouram no Fosso: ${S.eyes}/6.`, 'gold'); }
+    if (en.limbs.eyePit.severed && !S.pitGone) { S.pitGone = true; S.eyes = 0; S.gazeCharge = false; if (S.next === 'gaze') S.next = planP1(en); addLog('👁 O FOSSO DE ÓRBITAS FOI ESTOURADO! O Olhar do Abismo Total não pode mais ser disparado.', 'gold'); }
+    ['leftArm', 'rightArm'].forEach(k => { const side = k === 'leftArm' ? 'L' : 'R'; if (en.limbs[k].severed && !S['cut' + side]) { S['cut' + side] = true; const n = freeSide(side); addLog(`✂ ${en.limbs[k].name} decepado: ${n ? n + ' Fio(s) Pálido(s) daquele lado arrebentam!' : 'nenhum fio a mais daquele lado.'}${armsAlive(en) === 1 ? ' A guarda do Tronco cai para −20%.' : ' O Tronco está EXPOSTO.'}`, 'gold'); } else if (limbKey === k && party && !en.limbs[k].severed) loosenOne(side); });
+    if (en.limbs.eclipseHalo.severed && !S.haloGone) { S.haloGone = true; addLog('🌑 A COROA DO ECLIPSE NEGRO SE PARTIU! Fim da proteção arcana; os Raios não amaldiçoam mais.', 'gold'); }
+  } else {
+    if (en.limbs.waistClasp.severed && !S.claspGone) { S.claspGone = true; S.claspT0 = nowS(); S.shield = 0; S.vulnT = 1; addLog('⚜ O FECHO DOURADO SE ROMPEU! O manto flamejante se desprende em brasas, a regeneração é anulada e o Testemunho fica VULNERÁVEL por 1 turno (+30% de dano) — mirem o Núcleo Sol-Lua!', 'gold'); spawnFloatingText('VULNERÁVEL!', Math.round(LW() * .7), 120, '#fff0c0'); dropAsh(en, 'Do manto em brasas cai uma cinza sagrada'); }
+    ['leftArm', 'rightArm'].forEach(k => { if (en.limbs[k].severed && !S['cut2' + k]) { S['cut2' + k] = true; addLog(armsAlive(en) ? `☄ ${en.limbs[k].name} decepado: os meteoros perdem força (no máximo 1 alvo).` : '☄ Os dois braços caíram: no máximo 1 meteoro fraco a cada 3 turnos.', 'gold'); } });
+    if (en.limbs.eclipseHead.severed && !S.headGone) { S.headGone = true; addLog('☀ O Núcleo Sol-Lua racha! A fusão vacila.', 'gold'); }
+  }
+  updateHUD();
+}
+
+/* ---------- 9. CINZA DO ECLIPSE, FUGA, SAÍDA E SAVES ANTIGOS ---------- */
+const _uii = window.useInventoryItem;
+window.useInventoryItem = function (idx, tm) {
+  const p = gameState.player, id = p && p.inventory[idx]; if (id !== 'cinza_eclipse') return _uii.apply(this, arguments);
+  const r2 = tm || gameState.party[selectedInventoryMemberIdx] || p; if (!r2 || r2.hp <= 0 || r2.permanentlyDead) { addLog('A Cinza do Eclipse não reacende quem já se apagou.', 'system'); return; }
+  p.inventory.splice(idx, 1); const h = Math.round(r2.maxHp * .35), mi = Math.round(r2.maxMind * .35); r2.hp = Math.min(r2.maxHp, r2.hp + h); changeMemberMind(r2, mi); if (r2.statuses && r2.statuses.burn > 0) r2.statuses.burn = 0;
+  addLog(`🜂 ${r2.shortName} inala a Cinza do Eclipse: +${h} HP, +${mi} Mente e a Queimadura se apaga.`, 'gold'); spawnFloatingText(`+${h} HP`, 110, 150, '#8fd98f'); updateHUD();
+};
+const _cf = window.combatFlee; if (_cf) window.combatFlee = function () { if (bossOf()) { addLog('No Topo da Torre não há para onde fugir: atrás de vocês só existe o vazio.', 'blood'); return; } return _cf.apply(this, arguments); };
+const _ex = window.exitCombatToExploration; window.exitCombatToExploration = function () { (gameState.party || []).forEach(m => { m.gtThr = []; m._gtEyeAct = false; m._gtTore = false; }); return _ex.apply(this, arguments); };
+const _lfb = window.loadFromBedSave;
+if (_lfb) window.loadFromBedSave = function () {
+  const r = _lfb.apply(this, arguments);
+  try { (gameState.rooms || []).forEach(rm => { (rm.enemyStates || []).forEach(es => { if (es.type === OLD) { Object.assign(es, { type: BID, name: 'O Testemunho do Eclipse', x: 9.5, y: 6, px: 240, py: 156, stationary: true, alerted: true, engageR: 118, isBoss: true }); } }); if (rm.eclipseWalk) { delete rm.summit; rm.tileGrid = buildRoomTiles(rm); } }); } catch (e) { console.error('v23 save', e); }
+  return r;
+};
+
+/* ---------- 10. HUD: quadro compacto de estado + intenção, pílulas do grupo e "Rasgar os Fios" ---------- */
+function intentTxt(b) {
+  const S = b.gtEc, sol = S.aspect !== 'lua'; let k = S.next;
+  if (S.ph === 1 && S.eyes >= 6 && !b.limbs.eyePit.severed) k = 'gaze'; if (S.ph >= 2 && !S.refill) { if (S.collapse === 1) k = 'colapso'; else if (S.collapse === 0 && b.hp <= b.maxHp * .2) k = 'colapso_tele'; }
+  if (S.ph === 1.5) return '☀🌑 O véu arde…'; if (S.refill) return '☀ A Fusão renasce…';
+  return ({ tecelagem: '🧵 Tecelagem Silenciosa — fios em 1–2 alvos', lagrima: '💧 Lágrima de Icor Negro — 1 alvo, −8 Mente', raios: `✺ Raios da Coroa Negra — todo o grupo${b.limbs.eclipseHalo && !b.limbs.eclipseHalo.severed ? ' + Amaldiçoado' : ''}`, gaze: '👁 OLHAR DO ABISMO TOTAL — Cara ou Coroa', labareda: sol ? '🔥 Labareda da Fusão — fogo em área + Queimadura' : '🌑 Labareda da Fusão — trevas em área + Amaldiçoado', meteoro: '☄ Convocar Meteoro', chicote: '〰 Chicote de Cinza Dourada — 2 golpes', devorador: '🌘 Eclipse Devorador — dreno de Mente', colapso_tele: '⚠ Concentrando o Colapso Sol-Lua', colapso: '💥 COLAPSO SOL-LUA — Cara ou Coroa' })[k] || '…';
+}
+function boxHtml(b) {
+  const S = b.gtEc; let st = '';
+  if (S.ph < 2) { const n = gameState.party.reduce((a, m) => a + thr(m).length, 0), a = armsAlive(b); st = `<span class="gt23k">🧵 Fios ativos ${n}</span><span class="gt23k ${S.eyes >= 6 ? 'hot' : ''}">👁 Olhos ${b.limbs.eyePit && b.limbs.eyePit.severed ? '—' : S.eyes + '/6'}</span><span class="gt23k">🛡 Tronco ${a === 2 ? '−40%' : a === 1 ? '−20%' : '0%'}</span>${b.limbs.eclipseHalo && !b.limbs.eclipseHalo.severed ? '<span class="gt23k">🌑 Coroa −30% arcano</span>' : ''}`; }
+  else { const sol = S.aspect !== 'lua'; st = `<span class="gt23k ${sol ? 'sol' : 'lua'}">${sol ? '☀ SOL' : '🌑 LUA'} · troca em ${2 - S.aspTurns}t</span><span class="gt23k">Fraco: ${sol ? 'Gelo/Escuridão/Vento' : 'Luz/Fogo/Veneno'}</span>${S.shield > 0 ? `<span class="gt23k">🜂 Escudo ${S.shield}</span>` : ''}${S.claspGone ? '<span class="gt23k off">Fecho rompido</span>' : '<span class="gt23k">⚜ Fecho (regenera)</span>'}${S.vulnT > 0 ? '<span class="gt23k hot">VULNERÁVEL</span>' : ''}${S.exposeT > 0 ? '<span class="gt23k hot">NÚCLEO EXPOSTO</span>' : ''}`; if (S.meteor) st += `<span class="gt23k hot">☄ Meteoro em ${S.meteor.targets.map(i => gameState.party[i].shortName).join(' e ')} no próximo turno</span>`; }
+  return `<span class="gt23box"><span class="gt23r">${st}</span><span class="gt23r gt23i">Intenção: ${intentTxt(b)}</span></span>`;
+}
+window.gt23Box = b => boxHtml(b || bossOf());
+const _rcc = window.renderCombatControls;
+window.renderCombatControls = function () {
+  const r = _rcc.apply(this, arguments);
+  try {
+    const c = gameState.combat, b = bossOf(); if (!c || !b) return r; const S = b.gtEc, hud = $('enemy-name-hud');
+    if (hud) hud.insertAdjacentHTML('beforeend', boxHtml(b));
+    document.querySelectorAll('#cp-party-rows .cp-party-row').forEach((el, i) => { const m = gameState.party[i]; if (!m) return; let h = ''; const n = thr(m).length; if (n) h += `<span class="gt22p ${n >= 2 ? 'hot' : ''}">🧵 ${n >= 2 ? 'ATADO' : 'Fio Pálido'} ×${n}</span>`; if (S.meteor && S.meteor.targets.includes(i)) h += '<span class="gt22p hot">☄ ALVO DO METEORO</span>'; if (m.eclipseThreadScar) h += '<span class="gt22p">✦ Cicatriz da Vigília</span>'; if (h) el.insertAdjacentHTML('beforeend', `<div class="gt22row">${h}</div>`); });
+    const left = $('cp-left'), act = gameState.party[c.activePartyIdx];
+    if (left && act && c.activePartyIdx >= 0 && !gameState.AGUARDANDO_COIN_TOSS && combatMenuView === 'main' && S.ph < 2) {
+      const n = thr(act).length, list = left.querySelector('.cp-menu-list');
+      if (n && list) list.insertAdjacentHTML('afterbegin', `<button class="grim-btn cp-cmd-btn gt23tear" data-tt-title="Rasgar os Fios" data-tt-cost="Gasta o turno" data-tt-desc="Arranca os ${n} Fio(s) Pálido(s) de ${esc(act.shortName)}. Também soltam: Fogo (queima tudo) ou acertar o braço que os tece." onclick="gt23Tear()"><span>✂ Rasgar os Fios</span><span style="font-size:16px;color:#e8e2d2">${n} fio(s)</span></button>`);
+      if (n >= 2) left.querySelectorAll('button').forEach(bt => { const oc = bt.getAttribute('onclick') || ''; if (oc.includes("selectCombatAction('basic')") || oc.includes("selectCombatAction('ultimate')")) { bt.disabled = true; bt.classList.add('gt23tied'); const s = bt.querySelector('span:last-child'); if (s) s.textContent = 'ATADO'; } });
+    }
+  } catch (e) { console.error('v23 menu', e); }
+  return r;
+};
+const css = document.createElement('style');
+css.textContent = '.gt23box{display:block;margin:3px auto 0;max-width:100%;padding:2px 4px;border:1px solid #4a2a2a;background:rgba(10,6,8,.82);font-family:VT323,monospace;font-size:13px;line-height:1.25;color:#e8dcc6;text-align:center}.gt23r{display:block}.gt23i{color:#ffcf9a}.gt23k{display:inline-block;margin:0 4px}.gt23k.hot{color:#ff8a7a;animation:gt22b 1s infinite}.gt23k.off{opacity:.6;text-decoration:line-through}.gt23k.sol{color:#ffd27a}.gt23k.lua{color:#ff6a80}.gt23tied{opacity:.5}.gt23tear{border-color:#cfc6b2!important}';
+document.head.appendChild(css);
+const _gir = window.gtBossInspectRows;
+window.gtBossInspectRows = function (en, add) {
+  if (!en || en.type !== BID || !en.gtEc) return _gir ? _gir.apply(this, arguments) : undefined; const S = en.gtEc;
+  add(true, '☯', 'Fase', S.ph < 2 ? '1 — Forma da Vigília (em 0 HP renasce com 100%)' : '2 — Fusão Sol-Lua (vitória real em 0 HP)');
+  if (S.ph < 2) { const a = armsAlive(en); add(true, '🛡', 'Guarda do Tronco', a === 2 ? '−40% dano físico' : a === 1 ? '−20% dano físico' : 'exposto'); add(true, '👁', 'Fosso de Órbitas', en.limbs.eyePit.severed ? 'estourado' : `${S.eyes}/6 olhos`); add(true, '🌑', 'Coroa do Eclipse', en.limbs.eclipseHalo.severed ? 'partida' : '−30% dano arcano/sombrio'); gameState.party.forEach(m => { if (thr(m).length) add(true, '🧵', 'Fios em ' + m.shortName, `${thr(m).length}${bound(m) ? ' (ATADO)' : ' (−20% VEL)'}`); }); if (S.trauma) add(true, '🕯', 'Eco da Torre', ENEMY_TEMPLATES[S.trauma].displayName); }
+  else { add(true, S.aspect === 'lua' ? '🌑' : '☀', 'Aspecto', `${S.aspect === 'lua' ? 'LUA' : 'SOL'} · troca em ${2 - S.aspTurns} turno(s)`); add(true, '🜂', 'Escudo de chama', S.shield ? String(S.shield) : '—'); add(true, '⚜', 'Fecho Dourado', S.claspGone ? 'rompido' : 'intacto — regenera ao girar'); add(true, '☄', 'Meteoro', S.meteor ? 'em ' + S.meteor.targets.map(i => gameState.party[i].shortName).join(' e ') : '—'); add(true, '💥', 'Colapso Sol-Lua', S.collapse === 2 ? 'já disparado' : S.collapse === 1 ? 'IMINENTE' : 'em ≤20% de vida'); }
+};
+
+/* ---------- 11. ARENA, POSIÇÃO, DESENHO E SOBREPOSIÇÕES ---------- */
+const _sb = window.gtSummitCombatBg; window.gtSummitCombatBg = function (W) { const b = bossOf(); if (b) return G.drawArena(W, b); return _sb ? _sb.apply(this, arguments) : false; };
+const _ab = window.gtArenaBg; if (_ab) window.gtArenaBg = function (W) { const b = bossOf(); if (b) return G.drawArena(W, b); return _ab.apply(this, arguments); };
+const _ep = window.gtEnemyPos; window.gtEnemyPos = function (c, i, W) { const en = c && c.enemies[i]; if (en && en.type === BID) return { x: Math.round(W * .7), y: 160 }; return _ep ? _ep.apply(this, arguments) : null; };
+const _dce = window.drawCustomEnemySprite; window.drawCustomEnemySprite = function (en, cx, cy, t) { if (en && en.type === BID && en.gtEc) { G.drawWitness(ctx, en, cx, 276, Math.min(.84, LW() / 690), t); return; } return _dce.apply(this, arguments); };
+const _gf = window.gtFlash; window.gtFlash = function (en) { if (en && en.type === BID) return true; return _gf ? _gf.apply(this, arguments) : false; };
+const _dcs = window.drawCombatScene;
+window.drawCombatScene = function (t) {
+  _dcs.apply(this, arguments);
+  const b = bossOf(); if (!b) return;
+  try {
+    const W = LW(), S = b.gtEc, now = nowS(), tr = S.tT0 ? now - S.tT0 : 99, c = gameState.combat, feet = getWidePartyFeet(W);
+    if (window.gt23Audio) window.gt23Audio(S.ph >= 2 && tr > 1.05 ? 2 : 1);
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    if (S.ph < 2) gameState.party.forEach((m, i) => { const n = thr(m).length, f = feet[i]; if (!n || !f || m.hp <= 0) return; for (let k = 0; k < n; k++) { const src = (thr(m)[k] === 'L' ? b.limbCoords && b.limbCoords.leftArm : b.limbCoords && b.limbCoords.rightArm) || { x: W * .7, y: 150 }, ty = f.y - 30 - k * 8; ctx.strokeStyle = `rgba(232,226,210,${.55 + Math.sin(now * 3 + k) * .15})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(src.x, src.y); for (let s = 1; s <= 12; s++) { const u = s / 12; ctx.lineTo(src.x + (f.x - src.x) * u, src.y + (ty - src.y) * u + Math.sin(u * Math.PI) * 26 + Math.sin(now * 2 + u * 8 + k) * 3); } ctx.stroke(); ctx.beginPath(); ctx.ellipse(f.x, ty, 13, 4, (k - 1) * .3, 0, 7); ctx.stroke(); } if (n >= 2) { ctx.fillStyle = '#e8e2d2'; ctx.font = '12px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText('ATADO', f.x, f.y - 70); } });
+    if (S.meteor) S.meteor.targets.forEach(i => { const f = feet[i]; if (!f) return; const p = .6 + Math.sin(now * 8) * .3; ctx.strokeStyle = `rgba(255,${120 + Math.sin(now * 10) * 60 | 0},30,${p})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y, 24, 8, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.ellipse(f.x, f.y, 14, 4.5, 0, 0, 7); ctx.stroke(); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + now; ctx.fillStyle = `rgba(255,170,60,${p})`; ctx.fillRect(Math.round(f.x + Math.cos(a) * 24), Math.round(f.y + Math.sin(a) * 8 - 4 - Math.abs(Math.sin(now * 9 + k)) * 6), 2, 4); } ctx.fillStyle = '#ffcf70'; ctx.font = '14px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText('☄', f.x, f.y - 76); });
+    if (c && c.gtMetFx) { const u = (now - c.gtMetFx.t0) / .52; if (u > 2.2) c.gtMetFx = null; else c.gtMetFx.targets.forEach(i => { const f = feet[i]; if (!f) return; if (u < 1) { const x = f.x + 200 * (1 - u), y = -40 + (f.y - 20 + 40) * u; const tl = ctx.createLinearGradient(x, y, x + 90, y - 110); tl.addColorStop(0, 'rgba(255,245,200,1)'); tl.addColorStop(.4, 'rgba(255,120,30,.7)'); tl.addColorStop(1, 'rgba(120,20,0,0)'); ctx.strokeStyle = tl; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y - 110); ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); } else G.glow(ctx, f.x, f.y - 20, 110 * (2.2 - u) / 1.2, '255,200,100', .9 * (2.2 - u) / 1.2); }); }
+    if (tr < 3.1) {
+      gameState.screenShake = Math.max(gameState.screenShake || 0, Math.round(18 * Math.max(0, 1 - tr / 3.1)));
+      const a1 = tr < .3 ? tr / .3 : Math.max(0, 1 - (tr - .3) / .5); ctx.fillStyle = `rgba(${tr < .15 ? '0,0,0' : '200,10,20'},${a1 * .7})`; ctx.fillRect(0, 0, W, 360);
+      const a2 = tr > .7 && tr < 1.8 ? 1 - Math.abs(tr - 1.15) / .65 : 0; if (a2 > 0) { ctx.fillStyle = `rgba(255,236,190,${a2 * .85})`; ctx.fillRect(0, 0, W, 360); }
+      if (tr > .8 && tr < 3.1) { const a = tr < 1.1 ? (tr - .8) / .3 : tr > 2.6 ? (3.1 - tr) / .5 : 1; ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.textAlign = 'center'; ctx.font = 'bold 26px Cinzel, serif'; ctx.fillStyle = '#000'; ctx.fillText('O VÉU ARDE.', W / 2 + 2, 62); ctx.fillText('O SOL E A LUA SE FUNDEM.', W / 2 + 2, 94); ctx.fillStyle = '#ffd27a'; ctx.fillText('O VÉU ARDE.', W / 2, 60); ctx.fillStyle = '#ff5040'; ctx.fillText('O SOL E A LUA SE FUNDEM.', W / 2, 92); ctx.globalAlpha = 1; }
+    }
+    if (S.ph >= 2 && tr > 1.05) { const sol = S.aspect !== 'lua', x = Math.round(W * .7) + 150 > W - 20 ? W - 26 : Math.round(W * .7) + 150, y = 30; ctx.fillStyle = 'rgba(10,6,6,.75)'; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.fill(); ctx.strokeStyle = sol ? '#ffd27a' : '#ff4060'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.stroke(); ctx.fillStyle = sol ? '#ffe9a0' : '#2a0008'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); if (!sol) { ctx.strokeStyle = '#ff4060'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); } ctx.fillStyle = sol ? '#ffd27a' : '#ff6a80'; ctx.font = '12px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText(sol ? 'SOL' : 'LUA', x, y + 28); }
+    ctx.restore();
+  } catch (e) { console.error('v23 sobreposições', e); }
+};
+
+/* ---------- 12. BESTIÁRIO: as duas formas ---------- */
+const _obm = window.openBestiaryModal;
+window.openBestiaryModal = function () {
+  const r = _obm.apply(this, arguments);
+  try { document.querySelectorAll('.bestiary-portrait').forEach(cv => { if (cv.getAttribute('data-enemy-type') !== BID) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height; g.imageSmoothingEnabled = false; g.fillStyle = '#08070b'; g.fillRect(0, 0, W, H); const K = Math.min(.1, (W / 2 - 2) / 340);
+    [1, 2].forEach((ph, i) => { const a = GTECL.get(ph, K, G.mkc), ox = Math.round(i * W / 2), oy = H - Math.ceil(300 * K) - 1, hx = ox + Math.round(170 * K), hy = oy + Math.round((ph === 1 ? 52 : 66) * K); if (ph === 1) { g.fillStyle = '#000'; g.beginPath(); g.arc(hx, hy, 62 * K + 2, 0, 7); g.fill(); g.strokeStyle = '#c0182a'; g.stroke(); } a.def.order.forEach(k => g.drawImage(a.parts[k], ox, oy)); if (ph === 2) { const q = g.createRadialGradient(hx, hy, 1, hx, hy, 8); q.addColorStop(0, 'rgba(255,240,160,1)'); q.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = q; g.fillRect(hx - 8, hy - 8, 16, 16); g.fillStyle = '#000'; g.fillRect(hx - 1, hy - 1, 3, 3); } }); }); } catch (e) { }
+  return r;
+};
+})();
+
+/* V24 · REMASTERIZAÇÃO VISUAL PROCEDURAL — mantém intactos os sistemas de jogo. */
+(function () {
+  'use strict';
+
+  const R = window.V24_REMASTER = { version: '24.0', tileSets: new Map(), baked: new WeakSet(), props: new WeakSet(), bossParts: new WeakSet() };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hash = (x, y, s) => { let n = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+  const makeCanvas = (w, h) => { const c = createOffscreen(w, h); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+
+  /* ---------- 1. Paletas góticas por andar ---------- */
+  const FLOORS = {
+    1: { base: '#242a30', light: '#65717d', mid: '#3e4854', deep: '#11151c', gold: '#b4934e', blood: '#4b171c', glow: '#8fa6bb' },
+    2: { base: '#282124', light: '#777078', mid: '#51464a', deep: '#0e090d', gold: '#9b7545', blood: '#8d1721', glow: '#b84c4c' },
+    3: { base: '#121217', light: '#4f5058', mid: '#292a31', deep: '#030306', gold: '#77717c', blood: '#2c111b', glow: '#c5c5d0' },
+    4: { base: '#482020', light: '#b66b62', mid: '#773631', deep: '#170809', gold: '#9c7e52', blood: '#b51d28', glow: '#d48a82' },
+    5: { base: '#aaa69c', light: '#eee9dd', mid: '#716e69', deep: '#171719', gold: '#a58c5c', blood: '#4d3334', glow: '#f4f0e6' },
+    6: { base: '#21151a', light: '#8d3c30', mid: '#4b2426', deep: '#050307', gold: '#e2a64c', blood: '#b6202c', glow: '#ffb24b' }
+  };
+
+  function drawTile(kind, floor) {
+    const p = FLOORS[floor] || FLOORS[1];
+    const [c, g] = makeCanvas(48, 48);
+    const v = (x, y, k = 0) => hash(x, y, floor * 31 + k);
+    const path = (pts, color, width) => { g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); };
+    const crack = (x, y, seed, col) => {
+      let px = x, py = y; g.strokeStyle = col; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(px, py);
+      for (let i = 0; i < 5; i++) { px += (v(seed + i, seed, 2) - .5) * 13; py += 4 + v(seed, seed + i, 3) * 7; g.lineTo(Math.round(px), Math.round(py)); }
+      g.stroke();
+    };
+    if (kind === 'abyss') {
+      g.fillStyle = '#020205'; g.fillRect(0, 0, 48, 48);
+      for (let i = 0; i < 12; i++) { const x = v(i, 1) * 48, y = v(i, 2) * 48; g.fillStyle = `rgba(135,${floor === 6 ? 28 : 30},${floor === 6 ? 48 : 60},${.08 + v(i, 4) * .18})`; g.beginPath(); g.ellipse(x, y, 2 + v(i, 5) * 8, 1 + v(i, 6) * 4, v(i, 7), 0, Math.PI * 2); g.fill(); }
+      return c;
+    }
+    if (kind === 'wall' || kind === 'cracked_wall') {
+      g.fillStyle = p.deep; g.fillRect(0, 0, 48, 48);
+      const blocks = [[1, 1, 23, 14], [25, 1, 22, 14], [-2, 17, 24, 14], [24, 17, 26, 14], [1, 33, 22, 15], [24, 33, 23, 15]];
+      blocks.forEach(([x, y, w, h], i) => {
+        const sh = v(i, floor) * 8;
+        g.fillStyle = p.base; g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + w - 2, y + 1 + sh * .15); g.lineTo(x + w - 1, y + h - 2); g.lineTo(x + 2 + sh * .18, y + h - 1); g.closePath(); g.fill();
+        g.strokeStyle = p.deep; g.lineWidth = 2; g.stroke();
+        g.strokeStyle = `rgba(220,220,220,${floor === 5 ? .22 : .12})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y + 3); g.lineTo(x + w - 4, y + 3); g.stroke();
+        for (let k = 0; k < 9; k++) { const xx = x + 3 + v(i * 13 + k, 4) * (w - 7), yy = y + 4 + v(i * 17 + k, 5) * (h - 7); g.fillStyle = k % 3 ? `rgba(0,0,0,${.14 + v(k, i) * .12})` : `rgba(220,220,220,${floor === 5 ? .18 : .07})`; g.fillRect(Math.round(xx), Math.round(yy), 1 + (k % 4 === 0 ? 1 : 0), 1); }
+      });
+      if (kind === 'cracked_wall' || v(4, 3) > .58) { crack(9 + v(2, 5) * 24, 5, 2, 'rgba(0,0,0,.8)'); crack(10 + v(6, 2) * 26, 5, 7, `rgba(190,190,190,${floor === 5 ? .3 : .15})`); }
+      if (floor === 1 || floor === 5) { g.strokeStyle = `rgba(190,160,90,${floor === 1 ? .35 : .22})`; g.lineWidth = 1; g.beginPath(); g.moveTo(22, 7); g.lineTo(25, 11); g.lineTo(22, 15); g.stroke(); }
+      if (floor === 2) { g.fillStyle = 'rgba(120,8,16,.4)'; g.fillRect(5, 44, 7, 2); }
+      if (floor === 4) { path([[3, 5], [13, 14], [8, 25], [19, 34], [16, 45]], 'rgba(173,32,40,.48)', 1.3); }
+      if (floor === 6) { g.fillStyle = 'rgba(255,80,25,.28)'; g.fillRect(1, 44, 46, 1); }
+      return c;
+    }
+
+    g.fillStyle = p.deep; g.fillRect(0, 0, 48, 48);
+    g.fillStyle = p.base; g.beginPath();
+    g.moveTo(2, 2); g.lineTo(45, 1 + v(1, 2) * 3); g.lineTo(47, 44); g.lineTo(4 + v(3, 2) * 3, 47); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = `rgba(220,220,220,${floor === 5 ? .34 : .12})`; g.lineWidth = 1; g.beginPath(); g.moveTo(5, 5); g.lineTo(42, 5); g.moveTo(5, 5); g.lineTo(5, 42); g.stroke();
+    for (let i = 0; i < 38; i++) {
+      const x = 3 + v(i, 3) * 42, y = 3 + v(i, 4) * 42, n = v(i, 5);
+      g.fillStyle = n > .72 ? `rgba(0,0,0,${.15 + n * .18})` : `rgba(225,220,205,${floor === 5 ? .13 : .035 + n * .04})`;
+      g.fillRect(Math.round(x), Math.round(y), n > .9 ? 2 : 1, 1);
+    }
+    if (kind === 'floor' || kind === 'throne') {
+      crack(8 + v(7, 3) * 18, 8, 4, 'rgba(0,0,0,.5)');
+      if (floor === 1 || floor === 5) { g.strokeStyle = `rgba(190,160,100,${floor === 1 ? .36 : .26})`; g.lineWidth = 1; g.beginPath(); g.moveTo(24, 10); g.lineTo(32, 18); g.lineTo(24, 26); g.lineTo(16, 18); g.closePath(); g.stroke(); }
+      if (floor === 2) { g.fillStyle = 'rgba(132,12,20,.4)'; g.beginPath(); g.ellipse(30, 31, 11, 3, -.3, 0, Math.PI * 2); g.fill(); }
+      if (floor === 3) { g.strokeStyle = 'rgba(220,220,232,.24)'; g.beginPath(); g.arc(24, 25, 9, .2, Math.PI - .2); g.stroke(); g.fillStyle = 'rgba(220,220,232,.2)'; g.fillRect(18, 18, 2, 2); g.fillRect(28, 18, 2, 2); }
+      if (floor === 4) { path([[4, 32], [14, 26], [18, 31], [26, 23], [33, 28], [44, 19]], 'rgba(185,35,40,.7)', 1.2); path([[10, 39], [19, 34], [26, 38], [37, 31]], 'rgba(220,160,140,.24)', 1); }
+      if (floor === 6) { path([[3, 12], [12, 18], [8, 27], [21, 34], [18, 45]], 'rgba(255,88,35,.8)', 1.4); path([[4, 12], [12, 18], [8, 27]], 'rgba(255,205,100,.48)', .7); }
+      if (kind === 'throne') { g.strokeStyle = p.gold; g.lineWidth = 1.3; g.strokeRect(8, 8, 32, 32); g.strokeRect(13, 13, 22, 22); }
+      return c;
+    }
+    if (kind === 'water' || kind === 'blood') {
+      const col = kind === 'water' ? (floor === 4 ? '#382913' : '#101d28') : p.blood;
+      g.fillStyle = col; g.beginPath(); g.ellipse(24, 25, 21, 16, .1, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = kind === 'blood' ? 'rgba(210,45,50,.65)' : 'rgba(125,165,190,.5)'; g.lineWidth = 1;
+      [7, 12, 17].forEach((r, i) => { g.beginPath(); g.ellipse(24 - i * 2, 23 + i, r, r * .44, -.12, .1, Math.PI * 1.9); g.stroke(); });
+      g.fillStyle = 'rgba(245,225,210,.35)'; g.fillRect(11, 15, 8, 1); g.fillRect(28, 29, 5, 1);
+      return c;
+    }
+    if (kind === 'grate') {
+      g.fillStyle = '#060508'; g.fillRect(2, 2, 44, 44);
+      for (let i = 0; i < 5; i++) { g.strokeStyle = i % 2 ? '#373943' : '#77727a'; g.lineWidth = i % 2 ? 3 : 1; g.beginPath(); g.moveTo(5 + i * 9, 3); g.lineTo(5 + i * 9, 45); g.moveTo(3, 5 + i * 9); g.lineTo(45, 5 + i * 9); g.stroke(); }
+      g.fillStyle = p.gold; [[6, 6], [40, 6], [6, 40], [40, 40]].forEach(([x, y]) => { g.fillRect(x, y, 2, 2); });
+      return c;
+    }
+    if (kind === 'bridge') {
+      for (let y = 0; y < 48; y += 12) { g.fillStyle = '#100d10'; g.fillRect(0, y, 48, 11); g.fillStyle = floor === 6 ? '#55302a' : '#514238'; g.fillRect(1, y + 1, 46, 8); g.fillStyle = 'rgba(210,190,155,.18)'; g.fillRect(2, y + 1, 44, 1); g.fillStyle = '#0a080a'; g.fillRect(9, y + 4, 3, 2); g.fillRect(35, y + 3, 3, 2); }
+      return c;
+    }
+    if (kind === 'garden') {
+      g.fillStyle = p.deep; g.fillRect(0, 0, 48, 48);
+      for (let i = 0; i < 7; i++) { const x = 5 + v(i, 8) * 38, y = 5 + v(i, 9) * 38; g.fillStyle = floor === 1 ? '#26352e' : '#292f23'; g.beginPath(); g.ellipse(x, y, 4 + v(i, 7) * 3, 2 + v(i, 6) * 2, v(i, 5) * 3, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#4c5b45'; g.stroke(); }
+      return c;
+    }
+    if (kind === 'clockwork') {
+      g.fillStyle = '#151216'; g.fillRect(0, 0, 48, 48); g.strokeStyle = p.gold; g.lineWidth = 1; g.beginPath(); g.arc(24, 24, 15, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(24, 24, 8, 0, Math.PI * 2); g.stroke();
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(24 + Math.cos(a) * 15, 24 + Math.sin(a) * 15); g.lineTo(24 + Math.cos(a) * 21, 24 + Math.sin(a) * 21); g.stroke(); }
+      g.fillStyle = '#050407'; g.beginPath(); g.arc(24, 24, 4, 0, Math.PI * 2); g.fill();
+      return c;
+    }
+    return c;
+  }
+
+  function floorTileSet(floor) {
+    if (R.tileSets.has(floor)) return R.tileSets.get(floor);
+    const keys = ['wall', 'floor', 'water', 'blood', 'grate', 'abyss', 'bridge', 'garden', 'clockwork', 'throne', 'cracked_wall'];
+    const set = {}; keys.forEach(k => { set[k] = drawTile(k, floor); }); R.tileSets.set(floor, set); return set;
+  }
+
+  const tileKeys = ['wall', 'floor', 'water', 'blood', 'grate', 'abyss', 'bridge', 'garden', 'clockwork', 'throne', 'cracked_wall'];
+  const baseTiles = {}; tileKeys.forEach(k => { baseTiles[k] = TILES[k]; });
+  const _explore = window.drawExplorationScene;
+  window.drawExplorationScene = function (t) {
+    let f = 1;
+    try {
+      const room = typeof getCurrentRoom === 'function' ? getCurrentRoom() : null;
+      const tf = room && Number(room.gtTheme || room.theme);
+      if (gameState && gameState.gtInf && window.GT23 && window.GT23.isSummitFloor && window.GT23.isSummitFloor()) f = 6;
+      else if (gameState && gameState.gtInf && typeof window.gtTheme === 'function') f = clamp(Number(window.gtTheme()) || 1, 1, 5);
+      else if (gameState && gameState.floor >= 6) f = 6;
+      else if (tf >= 1 && tf <= 5) f = tf;
+      else if (typeof window.gtTheme === 'function') f = clamp(Number(window.gtTheme()) || 1, 1, 5);
+      else f = clamp(Number(gameState && gameState.floor) || 1, 1, 6);
+    } catch (e) { f = 1; }
+    Object.assign(TILES, floorTileSet(f));
+    try { return _explore.apply(this, arguments); }
+    finally { Object.assign(TILES, baseTiles); }
+  };
+
+  /* ---------- 2. Textura de superfície para cenários já cacheados ---------- */
+  function detailBackground(canvas, floor) {
+    if (!canvas || !canvas.getContext || R.baked.has(canvas)) return canvas;
+    const w = canvas.width, h = canvas.height; if (!w || !h) return canvas;
+    const g = canvas.getContext('2d'); if (!g) return canvas;
+    const p = FLOORS[floor] || FLOORS[1]; g.save(); g.imageSmoothingEnabled = false;
+    g.globalCompositeOperation = 'source-over';
+    const step = floor === 3 ? 34 : 28;
+    for (let y = 8; y < h; y += step) for (let x = 7; x < w; x += step) {
+      const n = hash(x, y, floor), x2 = x + 4 + n * 14, y2 = y + 5 + hash(y, x, floor + 2) * 13;
+      if (floor === 1 || floor === 5) {
+        g.strokeStyle = floor === 1 ? 'rgba(188,157,95,.13)' : 'rgba(32,31,29,.13)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.lineTo(x2 + 5, y2 + 5); g.stroke();
+      } else if (floor === 2) {
+        g.strokeStyle = `rgba(125,18,24,${.10 + n * .08})`; g.lineWidth = 1 + n; g.beginPath(); g.moveTo(x, y2); g.bezierCurveTo(x + 8, y2 - 4, x2, y + 10, x2 + 12, y2 + 8); g.stroke();
+      } else if (floor === 3) {
+        if (n > .42) { g.strokeStyle = 'rgba(190,190,205,.10)'; g.lineWidth = 1; g.beginPath(); g.arc(x2, y2, 4 + n * 4, .2, Math.PI - .2); g.stroke(); g.fillStyle = 'rgba(220,220,230,.10)'; g.fillRect(x2 - 3, y2 - 4, 1, 1); g.fillRect(x2 + 2, y2 - 4, 1, 1); }
+      } else if (floor === 4) {
+        g.strokeStyle = `rgba(190,35,42,${.13 + n * .08})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 8, y + 3, x2 - 3, y2 - 2, x2 + 9, y2 + 8); g.stroke();
+        if (n > .75) { g.strokeStyle = 'rgba(225,194,170,.18)'; g.beginPath(); g.arc(x2, y2, 8, .2, Math.PI - .2); g.stroke(); }
+      } else {
+        g.strokeStyle = `rgba(0,0,0,${.11 + n * .08})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.lineTo(x + 17, y2 + 7); g.stroke();
+        g.strokeStyle = 'rgba(235,230,215,.10)'; g.beginPath(); g.moveTo(x + 3, y + 1); g.lineTo(x2, y2 - 1); g.stroke();
+      }
+      if (n > .82) { g.fillStyle = floor === 6 ? 'rgba(255,105,45,.45)' : `rgba(0,0,0,${.16 + n * .08})`; g.fillRect(Math.round(x2), Math.round(y2), floor === 6 ? 2 : 1, 1); }
+    }
+    if (floor === 1 || floor === 5) {
+      g.globalAlpha = .22; g.strokeStyle = p.gold; g.lineWidth = 1;
+      for (let x = 24; x < w; x += 112) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Math.min(h, 22)); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+    g.restore(); R.baked.add(canvas); return canvas;
+  }
+  const _themeBg = window.gtThemeBg;
+  if (_themeBg) window.gtThemeBg = function (room) {
+    const c = _themeBg.apply(this, arguments); if (!c) return c;
+    const f = clamp(Number(room && room.gtTheme) || (gameState.gtInf && typeof window.gtTheme === 'function' ? Number(window.gtTheme()) : Number(gameState.floor)) || 1, 1, 5); return detailBackground(c, f);
+  };
+  const _summitBg = window.gtSummitBgImg;
+  if (_summitBg) window.gtSummitBgImg = function (room) {
+    const c = _summitBg.apply(this, arguments); if (!c) return c; return detailBackground(c, 6);
+  };
+
+  /* ---------- 3. Props e portas: microtextura por material, sem alterar estado ---------- */
+  function enrichSprite(cv, kind, floor) {
+    if (!cv || !cv.getContext || R.props.has(cv)) return;
+    const w = cv.width, h = cv.height, g = cv.getContext('2d'); if (!w || !h || !g) return;
+    const scale = Math.max(1, Math.min(w, h) / 42), p = FLOORS[floor] || FLOORS[1];
+    g.save(); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-atop';
+    if (/chest|bed|shelf|tree|wood/i.test(kind)) {
+      g.strokeStyle = 'rgba(225,190,130,.20)'; g.lineWidth = Math.max(1, scale * .45);
+      for (let y = scale * 7; y < h - scale * 5; y += scale * 8) { g.beginPath(); g.moveTo(scale * 5, y); g.quadraticCurveTo(w * .48, y + scale * 2, w - scale * 5, y - scale); g.stroke(); }
+      g.fillStyle = 'rgba(0,0,0,.24)'; for (let x = scale * 5; x < w - scale * 4; x += scale * 13) g.fillRect(x, h * .52, scale, scale * 2);
+    } else if (/door|altar|stairs|bell|clock|well|grate|iron/i.test(kind)) {
+      g.strokeStyle = `rgba(220,190,130,${kind.includes('door') ? .24 : .16})`; g.lineWidth = Math.max(1, scale * .5);
+      g.beginPath(); g.ellipse(w / 2, h * .48, w * .34, h * .38, 0, Math.PI, Math.PI * 2); g.stroke();
+      [[.18, .28], [.82, .28], [.18, .78], [.82, .78]].forEach(([x, y]) => { g.fillStyle = p.gold; g.fillRect(Math.round(w * x), Math.round(h * y), Math.max(1, Math.round(scale * 1.2)), Math.max(1, Math.round(scale * 1.2))); });
+    } else if (/fire|alchemy|potion/i.test(kind)) {
+      g.strokeStyle = 'rgba(255,205,120,.30)'; g.lineWidth = Math.max(1, scale * .6);
+      for (let i = 0; i < 5; i++) { const x = w * (.24 + i * .13); g.beginPath(); g.moveTo(x, h * .72); g.quadraticCurveTo(x + scale * 3, h * .48, x - scale, h * .32); g.stroke(); }
+      g.fillStyle = 'rgba(255,220,145,.22)'; g.fillRect(w * .48, h * .22, Math.max(1, scale), Math.max(1, scale * 2));
+    } else {
+      g.strokeStyle = 'rgba(220,210,190,.12)'; g.lineWidth = Math.max(1, scale * .35);
+      for (let i = 0; i < 12; i++) { const x = hash(i, 3, w) * w, y = hash(i, 4, h) * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hash(i, 5) - .5) * scale * 8, y + scale * (2 + hash(i, 6) * 5)); g.stroke(); }
+    }
+    g.globalCompositeOperation = 'source-over'; g.restore(); R.props.add(cv);
+  }
+  function enrichObjectCaches() {
+    const v = window.gtV6; if (!v) return;
+    const f = gameState.gtInf && window.GT23 && window.GT23.isSummitFloor && window.GT23.isSummitFloor() ? 6 : (gameState.gtInf && typeof window.gtTheme === 'function' ? clamp(Number(window.gtTheme()) || 1, 1, 5) : (gameState.floor >= 6 ? 6 : clamp(Number(gameState.floor) || 1, 1, 5)));
+    [v.SPC, v.DSP].forEach((cache, ci) => {
+      if (!cache) return;
+      Object.keys(cache).forEach(key => { const cv = cache[key]; if (cv && cv.getContext) enrichSprite(cv, ci ? 'door' : key, f); });
+    });
+  }
+
+  /* ---------- 4. Arenas: profundidade, piso e iluminação coerentes ---------- */
+  function arenaSurface(floor, W) {
+    if (!ctx) return;
+    const p = FLOORS[floor] || FLOORS[1];
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    const horizon = floor === 6 ? 246 : 222;
+    ctx.globalAlpha = .30; ctx.strokeStyle = p.deep; ctx.lineWidth = 1;
+    for (let y = horizon + 8, row = 0; y < 360; row++, y += 10 + row * 1.5) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      const gap = 38 + row * 9;
+      for (let x = (row % 2) * gap / 2 - 20; x < W; x += gap) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 9 + row * 1.5); ctx.stroke(); }
+    }
+    ctx.globalAlpha = .55;
+    for (let i = 0; i < 26; i++) {
+      const x = hash(i, floor, W) * W, y = horizon + 8 + hash(i, 7, floor) * 104, len = 7 + hash(i, 8, W) * 24;
+      ctx.strokeStyle = floor === 6 ? 'rgba(255,112,44,.52)' : floor === 2 || floor === 4 ? 'rgba(145,24,30,.44)' : floor === 5 ? 'rgba(18,18,20,.35)' : 'rgba(0,0,0,.40)';
+      ctx.lineWidth = floor === 6 ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len * .42, y + len * .22); ctx.lineTo(x + len * .2, y + len * .62); ctx.stroke();
+    }
+    ctx.globalAlpha = .22; ctx.strokeStyle = p.gold; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(W * .7, 308, Math.min(190, W * .24), 22, 0, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(W * .7 + Math.cos(a) * 160, 308 + Math.sin(a) * 18); ctx.lineTo(W * .7 + Math.cos(a) * 172, 308 + Math.sin(a) * 20); ctx.stroke(); }
+    ctx.restore();
+  }
+  const _arena = window.gtArenaBg;
+  if (_arena) window.gtArenaBg = function (W) { const ok = _arena.apply(this, arguments); if (ok) { const f = (gameState.floor >= 6 && !gameState.gtInf) || (gameState.gtInf && window.GT23 && window.GT23.isSummitFloor && window.GT23.isSummitFloor()) ? 6 : clamp(Number(typeof window.gtTheme === 'function' ? window.gtTheme() : gameState.floor) || 1, 1, 6); arenaSurface(f, W); } return ok; };
+  const _summitArena = window.gtSummitCombatBg;
+  if (_summitArena) window.gtSummitCombatBg = function (W) { const ok = _summitArena.apply(this, arguments); if (ok) arenaSurface(6, W); return ok; };
+
+  /* ---------- 5. Bosses 1–5: fidelidade de anatomia e texturas em camadas ---------- */
+  const B = GTBOSS, G2 = GTB2;
+  if (B && B.DEFS) {
+    const owl = B.DEFS.oraculo_sepulcral;
+    if (owl) {
+      const E = G2.E, L = G2.L, P = G2.P, poly = G2.poly, chain = G2.chain, bez = G2.bez;
+      const head = [
+        poly(0, [[119, 55], [126, 31], [143, 18], [170, 13], [197, 18], [214, 34], [221, 58], [211, 88], [194, 100], [170, 106], [146, 100], [129, 85]], 7, 4),
+        poly(4, [[124, 48], [138, 30], [160, 26], [170, 36], [151, 49], [139, 70]], 5, 5),
+        poly(4, [[216, 48], [202, 30], [180, 26], [170, 36], [189, 49], [201, 70]], 5, 5),
+        E(4, 170, 51, 43, 27, 6, 0, 6),
+        E(3, 148, 56, 13, 15, 4, 0, 8), E(3, 192, 56, 13, 15, 4, 0, 8),
+        E(0, 144, 45, 14, 4, 3, -.2, 9), E(0, 196, 45, 14, 4, 3, .2, 9),
+        E(4, 145, 51, 3, 3, 2, 0, 10), E(4, 189, 51, 3, 3, 2, 0, 10),
+        poly(2, [[160, 68], [180, 68], [170, 99]], 5, 11), poly(1, [[164, 69], [176, 69], [170, 91]], 3, 12),
+        chain(0, bez([128, 78], [139, 91], [151, 99], 7), 2.2, .8, 2, 7), chain(0, bez([212, 78], [201, 91], [189, 99], 7), 2.2, .8, 2, 7),
+        ...Array.from({ length: 8 }, (_, i) => { const x = 135 + i * 10; return chain(1, bez([x, 27 + (i % 2) * 4], [x - 3 + i * .7, 47], [x + 2, 70 + (i % 3) * 5], 5), 1.6, .5, 2, 3); }),
+        ...Array.from({ length: 6 }, (_, i) => L(4, 134 + i * 14, 81 + (i % 2) * 4, 140 + i * 14, 94, .8, .4, 1, 5))
+      ];
+      owl.parts.head = head;
+    }
+    const martyr = B.DEFS.martir_oito_bracos;
+    if (martyr && martyr.opts && martyr.opts.ramps) {
+      martyr.opts.ramps = [
+        ['#080d15', '#1d2935', '#344858', '#61758a', '#aebdca'],
+        ['#03070d', '#101722', '#202d3c', '#354b61', '#71869a'],
+        ['#090c12', '#333d4a', '#727d8c', '#b4c0ca', '#e0e6e8'],
+        ['#000000', '#030508', '#0a0e14', '#151d27', '#26313c'],
+        ['#201704', '#594619', '#98752b', '#d6b04e', '#f7e3a2'],
+        ['#250609', '#68111a', '#b2232b', '#e24b4b', '#ffd0be'],
+        ['#100409', '#2c1019', '#55202d', '#813343', '#af5965'],
+        ['#07090e', '#1b2633', '#3e4c5e', '#778899', '#c7d0d7']
+      ];
+    }
+  }
+
+  function textureBossPart(cv, type, part) {
+    if (!cv || !cv.getContext || R.bossParts.has(cv)) return;
+    const w = cv.width, h = cv.height, g = cv.getContext('2d'); if (!w || !h || !g) return;
+    const scale = Math.max(.65, Math.min(2.6, Math.min(w, h) / 42));
+    g.save(); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-atop';
+    const cfg = type === 'oraculo_sepulcral' ? ['rgba(190,205,225,.24)', 'rgba(5,9,16,.32)'] : type === 'martir_oito_bracos' ? ['rgba(181,198,216,.20)', 'rgba(0,0,0,.32)'] : type === 'aparicao_sorriso' ? ['rgba(235,235,240,.18)', 'rgba(0,0,0,.5)'] : type === 'devorador_enxertado' ? ['rgba(220,100,82,.24)', 'rgba(20,0,0,.42)'] : ['rgba(250,246,230,.28)', 'rgba(0,0,0,.30)'];
+    const step = Math.max(3, Math.round(scale * (type === 'santa_veu_lacrado' ? 3 : 5)));
+    for (let y = 1; y < h - 1; y += step) {
+      g.strokeStyle = cfg[0]; g.lineWidth = Math.max(.6, scale * .42); g.beginPath();
+      const phase = hash(y, w, type.length); g.moveTo(0, y + phase * scale); g.quadraticCurveTo(w * .48, y - scale * (1 + phase), w, y + scale * .7); g.stroke();
+    }
+    for (let x = 2; x < w; x += Math.max(5, Math.round(scale * 8))) {
+      g.strokeStyle = cfg[1]; g.lineWidth = Math.max(.55, scale * .36); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + scale * (hash(x, h, 4) - .5) * 2, h); g.stroke();
+    }
+    if (type === 'oraculo_sepulcral' || type === 'santa_veu_lacrado') {
+      g.strokeStyle = 'rgba(225,205,145,.30)'; g.lineWidth = Math.max(.6, scale * .45);
+      for (let i = 0; i < 7; i++) { const x = w * (.16 + i * .11); g.beginPath(); g.moveTo(x, h * .18); g.lineTo(x + scale * 2, h * .48); g.lineTo(x - scale, h * .76); g.stroke(); }
+    }
+    if (type === 'devorador_enxertado') {
+      g.strokeStyle = 'rgba(185,25,32,.38)'; g.lineWidth = Math.max(.8, scale * .7);
+      for (let i = 0; i < 5; i++) { const yy = h * (.25 + i * .12); g.beginPath(); g.moveTo(w * .12, yy); g.bezierCurveTo(w * .42, yy - scale * 4, w * .55, yy + scale * 6, w * .92, yy - scale); g.stroke(); }
+    }
+    if (type === 'aparicao_sorriso' && /head|face/i.test(part)) {
+      g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = Math.max(1, scale); g.beginPath(); g.moveTo(w * .42, h * .48); g.quadraticCurveTo(w * .5, h * .62, w * .6, h * .48); g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over'; g.restore(); R.bossParts.add(cv);
+  }
+  if (B && B.get) {
+    const _bossGet = B.get;
+    B.get = function (id, K, mk) { const a = _bossGet.apply(this, arguments); if (a && a.parts) Object.keys(a.parts).forEach(k => textureBossPart(a.parts[k], id, k)); return a; };
+  }
+
+  /* ---------- 6. Testemunho do Eclipse: Sol coroado / Véu dos olhos ---------- */
+  const ECL = GTECL;
+  if (ECL && ECL.DEFS) {
+    const E = G2.E, L = G2.L, P = G2.P, poly = G2.poly, chain = G2.chain, bez = G2.bez, mirX = G2.mirX;
+    const v1 = ECL.DEFS[1], v2 = ECL.DEFS[2];
+    if (v1) {
+      v1.opts.ramps = [
+        ['#241d18', '#554638', '#8b7152', '#c2a77a', '#ead5a7'],
+        ['#130f0e', '#352b24', '#655344', '#a58b68', '#d9c39a'],
+        ['#000000', '#020103', '#070408', '#120a12', '#25131c'],
+        ['#160e08', '#55300d', '#a96116', '#e9a62d', '#fff0a0'],
+        ['#24170d', '#6f4b24', '#bd8b42', '#e5c27b', '#fff0c4'],
+        ['#2a1009', '#7b240d', '#c94a16', '#f39a2a', '#ffe0a0']
+      ];
+      v1.opts.tex = { 0: 'cloth', 1: 'pleat', 5: 'cloth' };
+      v1.parts.head = [
+        ...Array.from({ length: 36 }, (_, i) => { const a = i * Math.PI * 2 / 36, r0 = 44, r1 = 62 + (i % 2) * 8; return P(5, [170 + Math.cos(a - .055) * r0, 58 + Math.sin(a - .055) * r0, 170 + Math.cos(a) * r1, 58 + Math.sin(a) * r1, 170 + Math.cos(a + .055) * r0, 58 + Math.sin(a + .055) * r0], 4, 2); }),
+        E(3, 170, 58, 48, 48, 6, 0, 4), E(5, 170, 58, 39, 39, 6, 0, 5), E(4, 170, 58, 31, 31, 6, 0, 6), E(3, 170, 58, 12, 12, 5, 0, 8), E(2, 170, 58, 5, 5, 4, 0, 9),
+        ...Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI * 2 / 12; return L(4, 170 + Math.cos(a) * 32, 58 + Math.sin(a) * 32, 170 + Math.cos(a) * 39, 58 + Math.sin(a) * 39, 1.2, .4, 2, 8); })
+      ];
+      v1.parts.eyePit = [E(2, 170, 62, 15, 17, 4, 0, 9), E(3, 170, 62, 10, 12, 4, 0, 10)];
+      const raisedArm = [
+        chain(1, bez([132, 132], [112, 104], [82, 68], 9), 15, 10, 6, 2),
+        chain(0, bez([126, 125], [108, 95], [73, 59], 8), 9, 7, 5, 4),
+        poly(5, [[76, 66], [66, 57], [57, 45], [50, 29], [55, 26], [64, 42], [64, 25], [70, 23], [73, 43], [80, 29], [85, 32], [78, 52], [91, 47], [96, 53], [84, 68]], 4, 6),
+        chain(4, bez([79, 64], [64, 46], [57, 30], 6), 1.5, .5, 3, 7),
+        ...Array.from({ length: 5 }, (_, i) => L(4, 60 + i * 5, 43 - (i % 2) * 6, 55 + i * 6, 27 + (i % 3) * 2, 1.4, .5, 2, 8)),
+        chain(1, bez([135, 128], [118, 112], [103, 93], 7), 2.4, 1.2, 3, 8)
+      ];
+      v1.parts.rightArm = raisedArm;
+      v1.parts.leftArm = mirX(raisedArm);
+      v1.coords = Object.assign({}, v1.coords, { eclipseHalo: [170, 12], eyePit: [170, 58], rightArm: [76, 47], leftArm: [264, 47] });
+      v1.stumps = Object.assign({}, v1.stumps, { rightArm: [132, 132, 12], leftArm: [208, 132, 12] });
+    }
+    if (v2) {
+      v2.opts.ramps = [
+        ['#242327', '#77757a', '#b8b5b2', '#e2dfd9', '#fffdf5'],
+        ['#17171b', '#56565c', '#96969a', '#d0cfca', '#f5f1e7'],
+        ['#1b1710', '#5d4c2f', '#9d8050', '#d0b477', '#f0deb0'],
+        ['#09090c', '#292a30', '#55565e', '#8c8e94', '#c3c4c8'],
+        ['#38383c', '#8d8e92', '#c9c9c9', '#f0eee8', '#fffefa'],
+        ['#000000', '#030306', '#090a10', '#171820', '#292a32']
+      ];
+      v2.opts.tex = { 0: 'pleat', 1: 'pleat', 3: 'cloth', 4: 'skin' };
+      v2.opts.style = 'hatch';
+      v2.parts.torso = [
+        poly(0, [[142, 76], [198, 76], [218, 112], [232, 168], [254, 236], [274, 300], [66, 300], [86, 236], [108, 168], [122, 112]], 8, 1),
+        poly(3, [[154, 92], [186, 92], [205, 166], [192, 244], [170, 276], [148, 244], [135, 166]], 5, 2),
+        ...Array.from({ length: 13 }, (_, i) => { const x = 112 + i * 9.5; return chain(1, bez([170 + (x - 170) * .18, 86], [x - (x - 170) * .2, 176], [x, 296], 8), 1.4, 2.6, 3, 4); }),
+        ...Array.from({ length: 8 }, (_, i) => chain(4, bez([145 + (i % 2) * 9, 116 + i * 3], [136 + i * 8, 170 + i * 4], [128 + i * 12, 246 + (i % 3) * 9], 7), 1.1, .45, 2, 8)),
+        L(2, 170, 120, 170, 260, 1.4, 1, 2, 9)
+      ];
+      const veilWing = (side) => [
+        poly(0, side < 0 ? [[142, 94], [111, 100], [72, 130], [42, 178], [28, 244], [44, 278], [82, 252], [105, 210], [132, 156]] : [[198, 94], [229, 100], [268, 130], [298, 178], [312, 244], [296, 278], [258, 252], [235, 210], [208, 156]], 7, 1),
+        ...Array.from({ length: 6 }, (_, i) => { const x = side < 0 ? 138 - i * 15 : 202 + i * 15; return chain(1, bez([170 + (x - 170) * .42, 100], [x, 164], [x + side * 10, 250 + (i % 2) * 12], 8), 1.8, .5, 3, 5); })
+      ];
+      v2.parts.mantle = [veilWing(-1), veilWing(1)];
+    }
+  }
+
+  /* A camada extra é decorativa: os membros mecânicos continuam com os IDs originais. */
+  const G = window.GT23;
+  if (G && typeof G.drawWitness === 'function') {
+    const _witness = G.drawWitness;
+    function spectralArm(g, sx, sy, ex, ey, side, scale, phase) {
+      const mx = (sx + ex) / 2 + side * 8 * scale, my = (sy + ey) / 2 - 8 * scale;
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = '#15151a'; g.lineWidth = 13 * scale; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+      g.strokeStyle = '#8e8e91'; g.lineWidth = 9 * scale; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+      g.strokeStyle = '#e4e2dc'; g.lineWidth = 3.2 * scale; g.beginPath(); g.moveTo(sx - side * 2 * scale, sy - 2 * scale); g.quadraticCurveTo(mx - side * 2 * scale, my - 3 * scale, ex - side * 2 * scale, ey - 2 * scale); g.stroke();
+      g.strokeStyle = '#d8d6d0'; g.lineWidth = 2.5 * scale; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + side * 4 * scale, ey - 10 * scale); g.moveTo(ex, ey); g.lineTo(ex - side * 2 * scale, ey - 11 * scale); g.moveTo(ex, ey); g.lineTo(ex - side * 6 * scale, ey - 7 * scale); g.moveTo(ex, ey); g.lineTo(ex - side * 8 * scale, ey); g.stroke();
+      g.strokeStyle = 'rgba(20,20,24,.75)'; g.lineWidth = 1.2 * scale; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(sx + side * (k * 2) * scale, sy - 4 * scale); g.lineTo(mx + side * (k * 1.2) * scale, my - 4 * scale); g.stroke(); }
+      g.restore();
+    }
+    G.drawWitness = function (g, en, cx, ground, K, t, opts) {
+      const C = _witness.apply(this, arguments) || {};
+      const S = en && en.gtEc || {};
+      g.save(); g.imageSmoothingEnabled = false;
+      if (C.eclipseHead) {
+        const hx = C.eclipseHead.x, hy = C.eclipseHead.y, sol = S.aspect !== 'lua';
+        /* Sol negro e halo branco radiado. */
+        for (let i = 0; i < 64; i++) {
+          const a = i * Math.PI * 2 / 64, r0 = 35 * K, r1 = (48 + (i % 3) * 6) * K;
+          g.strokeStyle = i % 2 ? 'rgba(236,234,226,.78)' : 'rgba(168,166,164,.52)'; g.lineWidth = Math.max(.7, 1.5 * K);
+          g.beginPath(); g.moveTo(hx + Math.cos(a) * r0, hy - 20 * K + Math.sin(a) * r0); g.lineTo(hx + Math.cos(a) * r1, hy - 20 * K + Math.sin(a) * r1); g.stroke();
+        }
+        g.fillStyle = '#030306'; g.beginPath(); g.arc(hx, hy - 20 * K, 37 * K, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#77777c'; g.lineWidth = Math.max(1, 2 * K); g.beginPath(); g.arc(hx, hy - 20 * K, 38 * K, 0, Math.PI * 2); g.stroke();
+        /* Capuz branco e véu: máscara matricial de olhos. */
+        const x = hx, y = hy + 2 * K, w = 31 * K, h = 42 * K;
+        g.fillStyle = '#111116'; g.beginPath(); g.moveTo(x, y - h * .65); g.quadraticCurveTo(x + w * 1.15, y - h * .7, x + w, y - h * .05); g.lineTo(x + w * .84, y + h * .55); g.lineTo(x, y + h * .9); g.lineTo(x - w * .84, y + h * .55); g.lineTo(x - w, y - h * .05); g.quadraticCurveTo(x - w * 1.15, y - h * .7, x, y - h * .65); g.fill();
+        g.fillStyle = '#d8d7d2'; g.beginPath(); g.moveTo(x, y - h * .72); g.quadraticCurveTo(x + w * .94, y - h * .78, x + w * .88, y - h * .08); g.lineTo(x + w * .7, y + h * .55); g.lineTo(x, y + h * .86); g.lineTo(x - w * .7, y + h * .55); g.lineTo(x - w * .88, y - h * .08); g.quadraticCurveTo(x - w * .94, y - h * .78, x, y - h * .72); g.fill();
+        g.strokeStyle = '#f4f1e9'; g.lineWidth = Math.max(.8, 1.2 * K); g.beginPath(); g.moveTo(x - w * .6, y - h * .45); g.quadraticCurveTo(x, y - h * .7, x + w * .6, y - h * .45); g.stroke();
+        const eyeRows = 5, eyeCols = 5;
+        for (let row = 0; row < eyeRows; row++) for (let col = 0; col < eyeCols; col++) {
+          const ex = x + (col - 2) * 8.1 * K + ((row % 2) ? 1.2 * K : 0), ey = y - 12 * K + row * 6.3 * K;
+          g.fillStyle = '#09090d'; g.beginPath(); g.ellipse(ex, ey, 2.45 * K, 2.15 * K, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = sol ? '#d2cfc7' : '#a64a57'; g.fillRect(ex - .55 * K, ey - .5 * K, Math.max(.7, .9 * K), Math.max(.7, .9 * K));
+        }
+        g.strokeStyle = 'rgba(12,10,13,.92)'; g.lineWidth = Math.max(1, 1.5 * K);
+        for (let i = 0; i < 9; i++) { const ex = x + (i - 4) * 5.3 * K, ey = y + 5 * K + (i % 3) * 2 * K; g.beginPath(); g.moveTo(ex, ey); g.bezierCurveTo(ex - 2 * K, ey + 8 * K, ex + 2 * K, ey + 14 * K, ex + Math.sin(t + i) * 2 * K, ey + 22 * K); g.stroke(); }
+        /* Dois pares adicionais de braços espectrais: ornamentais, sem IDs mecânicos novos. */
+        spectralArm(g, cx - 28 * K, ground - 173 * K, cx - 112 * K, ground - 186 * K, -1, K, t);
+        spectralArm(g, cx + 28 * K, ground - 173 * K, cx + 112 * K, ground - 186 * K, 1, K, t);
+        spectralArm(g, cx - 25 * K, ground - 137 * K, cx - 74 * K, ground - 98 * K, -1, K * .9, t + 1);
+        spectralArm(g, cx + 25 * K, ground - 137 * K, cx + 74 * K, ground - 98 * K, 1, K * .9, t + 1);
+        C.eclipseHead = { x: Math.round(hx), y: Math.round(hy) };
+        C.leftArm = { x: Math.round(cx + 84 * K), y: Math.round(ground - 238 * K) };
+        C.rightArm = { x: Math.round(cx - 84 * K), y: Math.round(ground - 238 * K) };
+      } else if (C.eyePit) {
+        const hx = C.eyePit.x, hy = C.eyePit.y;
+        /* Coroa solar: corona dourada, disco incandescente e núcleo escuro. */
+        for (let i = 0; i < 48; i++) {
+          const a = i * Math.PI * 2 / 48 + t * .015, r0 = 30 * K, r1 = (43 + (i % 4) * 5) * K;
+          g.strokeStyle = i % 2 ? 'rgba(255,190,65,.92)' : 'rgba(222,68,27,.72)'; g.lineWidth = Math.max(.8, 1.5 * K);
+          g.beginPath(); g.moveTo(hx + Math.cos(a) * r0, hy + Math.sin(a) * r0); g.lineTo(hx + Math.cos(a + .025) * r1, hy + Math.sin(a + .025) * r1); g.stroke();
+        }
+        const glow = g.createRadialGradient(hx, hy, 2 * K, hx, hy, 34 * K); glow.addColorStop(0, '#fff6b3'); glow.addColorStop(.45, '#ffd43d'); glow.addColorStop(.78, '#e76a1f'); glow.addColorStop(1, 'rgba(120,20,8,0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(hx, hy, 34 * K, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#080609'; g.beginPath(); g.arc(hx, hy, 9.5 * K, 0, Math.PI * 2); g.fill();
+        const eyes = clamp(Number(S.eyes) || 0, 0, 6);
+        for (let i = 0; i < eyes; i++) { const a = i * Math.PI * 2 / 6 + t * .18, ex = hx + Math.cos(a) * 15 * K, ey = hy + Math.sin(a) * 15 * K; g.fillStyle = '#21060a'; g.beginPath(); g.ellipse(ex, ey, 2.1 * K, 2.8 * K, a, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ff9b44'; g.fillRect(ex, ey, Math.max(1, K), Math.max(1, K)); }
+        C.eyePit = { x: Math.round(hx), y: Math.round(hy) };
+        C.rightArm = { x: Math.round(cx - 94 * K), y: Math.round(ground - 244 * K) };
+        C.leftArm = { x: Math.round(cx + 94 * K), y: Math.round(ground - 244 * K) };
+      }
+      g.restore();
+      if (!(opts && opts.explore)) en.limbCoords = C;
+      return C;
+    };
+  }
+
+  /* ---------- 7. Bestiário: reforça os mesmos sprites remasterizados ---------- */
+  const _bestiary = window.openBestiaryModal;
+  if (_bestiary) window.openBestiaryModal = function () {
+    const ret = _bestiary.apply(this, arguments);
+    try {
+      document.querySelectorAll('.bestiary-portrait').forEach(cv => {
+        const id = cv.getAttribute('data-enemy-type');
+        if (!cv || !id) return;
+        const g = cv.getContext('2d'); if (!g) return;
+        if (id === 'testemunho_eclipse') {
+          const W = cv.width, H = cv.height, half = W / 2, K = Math.min(.12, (half - 3) / 340);
+          const sunX = half * .5, sunY = Math.max(14, H - 300 * K + 58 * K);
+          g.save(); g.imageSmoothingEnabled = false;
+          for (let i = 0; i < 24; i++) { const a = i * Math.PI * 2 / 24, r0 = 14 * K, r1 = 24 * K; g.strokeStyle = i % 2 ? '#f4b64b' : '#d34c25'; g.lineWidth = 1; g.beginPath(); g.moveTo(sunX + Math.cos(a) * r0, sunY + Math.sin(a) * r0); g.lineTo(sunX + Math.cos(a) * r1, sunY + Math.sin(a) * r1); g.stroke(); }
+          g.fillStyle = '#ffd547'; g.beginPath(); g.arc(sunX, sunY, 13 * K, 0, Math.PI * 2); g.fill(); g.fillStyle = '#09070a'; g.beginPath(); g.arc(sunX, sunY, 4 * K, 0, Math.PI * 2); g.fill();
+          const hx = half + half * .5, hy = Math.max(14, H - 300 * K + 66 * K);
+          g.fillStyle = '#050508'; g.beginPath(); g.arc(hx, hy - 3 * K, 15 * K, 0, Math.PI * 2); g.fill(); g.fillStyle = '#e4e1d9'; g.beginPath(); g.ellipse(hx, hy + 3 * K, 11 * K, 16 * K, 0, 0, Math.PI * 2); g.fill();
+          for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) { g.fillStyle = '#050508'; g.beginPath(); g.arc(hx + (col - 1.5) * 4 * K, hy - 3 * K + row * 4 * K, 1.1 * K, 0, Math.PI * 2); g.fill(); }
+          g.restore();
+        } else if (B.DEFS[id]) {
+          const art = B.get(id, id === 'acolito_procissao' ? .55 : .2, createOffscreen);
+          if (art && art.parts) Object.keys(art.parts).forEach(k => textureBossPart(art.parts[k], id, k));
+        }
+      });
+    } catch (e) { console.warn('V24 bestiário', e); }
+    return ret;
+  };
+
+  /* ---------- 8. Validação de integridade dos assets e das classes ---------- */
+  const enemyFiles = typeof ENEMY_IMAGE_FILES === 'object' ? Object.keys(ENEMY_IMAGE_FILES) : [];
+  const classFiles = typeof CLASS_IMAGE_FILES === 'object' ? Object.keys(CLASS_IMAGE_FILES) : [];
+  if (enemyFiles.length !== 0) console.error('V24: ENEMY_IMAGE_FILES deve permanecer vazio.', enemyFiles);
+  if (classFiles.length !== 13) console.error('V24: quantidade inesperada de sprites de classe.', classFiles.length);
+  if (!Object.values(CLASS_IMAGE_FILES).every(src => /^\.\/sprites\/[^/]+\.jpg$/i.test(src))) console.error('V24: caminho inesperado em sprites de classe.');
+  if (!document.documentElement.style.getPropertyValue('--cell-bg').includes('fundo_retrato')) document.documentElement.style.setProperty('--cell-bg', "url('./sprites/fundo_retrato.jpg')");
+
+  /* Pós-processa os caches que foram criados no próprio frame, sem trabalho contínuo. */
+  const _renderLoopExplore = window.drawExplorationScene;
+  window.drawExplorationScene = function () { const out = _renderLoopExplore.apply(this, arguments); try { enrichObjectCaches(); } catch (e) { console.warn('V24 props', e); } return out; };
+
+  console.info('ABISMO & FOME · remaster visual V24 ativo', { enemyExternalImages: enemyFiles.length, classSprites: classFiles.length, floors: 6, bossReferences: 7 });
+})();
+
 
 window.addEventListener('load', () => {
   installOrnaments();
