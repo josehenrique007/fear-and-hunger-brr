@@ -2887,7 +2887,7 @@ function playSfx(type) {
 const SAVE_KEY = 'abismo_fome_bed_save_v4';
 const BESTIARY_KEY = 'abismo_fome_bestiary_v1';
 let MAX_PLAYER_LEVEL_FLOOR_1 = 5;
-function gtAbsCap() { return gameState.gtInf ? 50 : 25; }
+function gtAbsCap() { return gameState.gtInf ? 50 : 30; }
 function gtCapFor(f) { f = Math.max(1, Number(f) || 1); return Math.min(gtAbsCap(), f * 5); } // maxLevelForCurrentFloor
 const TORCH_MAX_SECONDS = 180;
 
@@ -3677,7 +3677,7 @@ function updateExploration(dt) {
         es.alerted = true;
         playSfx('heartbeat');
         spawnFloatingText('!', es.px, es.py - 18, '#ff3838');
-        addLog(`👁 ${es.name} avistou você e partiu em perseguição!`, 'blood');
+        addLog(es.stationary ? `👁 ${es.name} desperta no altar: o eclipse inteiro o observa.` : `👁 ${es.name} avistou você e partiu em perseguição!`, 'blood');
       } else {
         es.patrolTimer += dt;
         es.facingAngle = Math.PI + Math.sin(es.patrolTimer * 1.1) * 0.9;
@@ -3686,7 +3686,7 @@ function updateExploration(dt) {
 
     if (es.alerted) {
       es.facingAngle = angleToPlayer;
-      const chaseSpeed = es.isBoss ? 52 : 76;
+      const chaseSpeed = es.stationary ? 0 : (es.isBoss ? 52 : 76);
       if (dist > 4) {
         const exStep = (dx / dist) * chaseSpeed * dt;
         const eyStep = (dy / dist) * chaseSpeed * dt;
@@ -3699,7 +3699,7 @@ function updateExploration(dt) {
       }
     }
 
-    if (dist < 21) {
+    if (dist < (es.stationary ? 46 : 21)) {
       const alivePartyCount = gameState.party.filter(m => m.hp > 0).length;
       if (alivePartyCount >= 2 && aliveEnemies.length >= 2) {
         addLog(`⚔ EMBOSCADA EM GRUPO! ${aliveEnemies.length} inimigos cercam sua equipe!`, 'blood');
@@ -4128,7 +4128,7 @@ function loadFromBedSave() {
     initAudio();
     const data = JSON.parse(raw);
     gameState.gtInf = !!(data.v3 && data.v3.inf);
-    if (data.v3 && Number.isInteger(data.v3.floor) && data.v3.floor >= 1 && (data.v3.floor <= 5 || data.v3.inf)) {
+    if (data.v3 && Number.isInteger(data.v3.floor) && data.v3.floor >= 1 && (data.v3.floor <= 6 || data.v3.inf)) {
       v3SetFloor(data.v3.floor, data.v3.seed);
       gameState.floor = data.v3.floor;
       gameState.runSeed = data.v3.seed;
@@ -5548,7 +5548,7 @@ function applyDamageToEnemy(attacker, enemy, limbKey, dmg, isCrit, isPhysical = 
         addLog('Golpe letal na cabeça! O inimigo tomba derrotado!', 'gold');
       } else if (limbKey === 'head' && enemy.isBoss) {
         enemy.hp = Math.max(0, enemy.hp - 75);
-        addLog('A cabeça da Matriarca sofre trauma severo! (-75 HP bônus)', 'blood');
+        addLog(`A cabeça de ${enemy.name} sofre trauma severo! (-75 HP bônus)`, 'blood');
       } else if (limbKey === 'leftArm' && enemy.type === 'matriarca_carmesim') {
         addLog('O relicário de ouro estilhaça! A Aura Carmesim Profana da Matriarca foi dissipada!', 'gold');
       } else if (limbKey === 'bucketHead') {
@@ -5819,6 +5819,7 @@ function enemyTurn(enemy, enemyIdx) {
     const spec = enemy.telegraphingSpecial;
     enemy.telegraphingSpecial = null;
 
+    if (spec.aoe) { window.gtBossCataclysm(enemy, enemyIdx, spec, targetMember, targetIdx); return; }
     triggerCoinToss(
       `${enemy.name} dispara ${spec.name} contra ${targetMember.shortName}! Escolha Cara ou Coroa para evitar golpe crítico de desmembramento!`,
       (success) => {
@@ -5927,6 +5928,7 @@ function enemyTurn(enemy, enemyIdx) {
       addLog(`Todo o grupo perde -${ab.partyMindDmg} Mente${ab.partyCursed ? ' e sofre Amaldiçoado' : ''}!`, 'mind');
     }
 
+    if (ab.aoeAll) { window.gtBossAoe(enemy, enemyIdx, ab, aliveIndices); return; }
     const hits = ab.multiHit || 1;
     const animType = (ab.id === 'gole_acido' || ab.id === 'grito_lacerante' || ab.id === 'sorriso_perturbador' || ab.id === 'lamento_carmesim' || ab.id === 'tinta_eterna') ? 'magic' : 'slash';
     triggerAttackAnimation('enemy', enemyIdx, null, targetIdx, animType, '#ff5938', () => {
@@ -6751,7 +6753,7 @@ function openMapModal() {
     return `<div class="${cls}">${icon} ${label}</div>`;
   }).join('');
 
-  openModal(`Mapa — Andar ${gameState.floor}/5 · ${gameState.rooms.filter(r=>!r.hiddenFromMap).length} salas`, `
+  openModal(`Mapa — Andar ${gameState.floor}/6 · ${gameState.rooms.filter(r=>!r.hiddenFromMap).length} salas`, `
     <div style="font-size:15px; color:#9c9184;">
       Vermelho: Posição Atual | 🛏: Cama de Save | 👤: Sobrevivente Recrutável
     </div>
@@ -6787,7 +6789,9 @@ function openBestiaryModal() {
 
     const abList = [
       ...(tpl.specialAttack ? [tpl.specialAttack.name] : []),
-      ...(tpl.abilities || []).map(a => a.name)
+      ...(tpl.abilities || []).map(a => a.name),
+      ...(tpl.specialAttackP2 ? [tpl.specialAttackP2.name + ' (Fase 2)'] : []),
+      ...(tpl.abilitiesP2 || []).map(a => a.name + ' (Fase 2)')
     ].join(' • ');
 
     return `
@@ -6910,7 +6914,7 @@ function updateHUD() {
   document.getElementById('btn-hud-bestiary').disabled = isLocked;
   document.getElementById('btn-hud-map').disabled = isLocked;
 
-  document.getElementById('hud-room-name').textContent = `Andar ${gameState.floor}/5 · ${room.name}`;
+  document.getElementById('hud-room-name').textContent = `Andar ${gameState.floor}/6 · ${room.name}`;
   const tagEl = document.getElementById('hud-room-tag');
   if (room.tag) {
     tagEl.style.display = 'inline-block';
@@ -6993,12 +6997,12 @@ function triggerGameOver(reason) {
 }
 
 function triggerVictory() {
-  if (gameState.floor < 5) {
+  if (gameState.floor < 6) {
     const room = getCurrentRoom();
     if (room) { room.stairsOpen = true; room.stairsPos = window.v6PlaceStairs(room, room.enemyStates.find(e=>ENEMY_TEMPLATES[e.type]?.isBoss)); room.stairsT0 = gameState.animTime; gameState.screenShake = 14; }
     gameState.mode = 'EXPLORACAO_TOP_DOWN';
-    addLog('🌀 O guardião foi derrotado. Uma escadaria de descida surgiu!', 'gold');
-    addLog(`Aproxime-se dos degraus e aperte E para descer ao andar ${gameState.floor+1}.`, 'gold');
+    addLog(gameState.floor === 5 ? '🌀 O Guardião do Abismo caiu. Uma escadaria ascendente de luz rubra revelou o caminho para o Topo da Torre!' : '🌀 O guardião foi derrotado. Uma escadaria de descida surgiu!', 'gold');
+    addLog(`Aproxime-se dos degraus e aperte E para ${gameState.floor === 5 ? 'subir' : 'descer'} ao andar ${gameState.floor+1}.`, 'gold');
     playSfx('heartbeat');
     return;
   }
@@ -8768,7 +8772,7 @@ function drawScene(t) {
   const dt = Math.min(.05, t - (V.lt || t)); V.lt = t; if (V.fade) V.fade.t += dt; if (V.arr) V.arr.t += dt;
   const W = v10LogicalWidth(), H = 360, sc = Math.min(W / CW, H / CH), ox = Math.floor((W - CW * sc) / 2), oy = Math.floor((H - CH * sc) / 2), F = FL();
   ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc);
-  ctx.drawImage(bg(room), 0, 0);
+  ctx.drawImage((window.gtSummitBgImg && window.gtSummitBgImg(room)) || bg(room), 0, 0);
   if (F === 1) { ctx.fillStyle = rg(ctx, 240 + Math.sin(t * .3) * 90, 200, 10, 150, ['rgba(160,185,215,.07)', 'rgba(160,185,215,0)']); ctx.fillRect(0, 0, CW, CH); ctx.fillStyle = rg(ctx, 240 - Math.cos(t * .25) * 110, 120, 10, 130, ['rgba(160,185,215,.05)', 'rgba(160,185,215,0)']); ctx.fillRect(0, 0, CW, CH); }
   else { ctx.fillStyle = P[F].tint; ctx.fillRect(0, 0, CW, CH); }
   (room.props || []).forEach(pr => { if (pr.type === 'rug') { const x = pr.x * T, y = pr.y * T; ctx.save(); rr(ctx, x - 12, y - 6, 48, 36, 6); ctx.fillStyle = lg(ctx, 0, y - 6, 0, y + 30, F === 1 ? ['#8a2a2a', '#521313', '#3a0c0c'] : ['#5a0c10', '#33060a', '#1c0305']); ctx.fill(); ctx.strokeStyle = 'rgba(184,138,50,.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; rr(ctx, x - 6, y, 36, 24, 4); ctx.stroke(); ctx.restore(); } });
@@ -8782,6 +8786,7 @@ function drawScene(t) {
   gameState.npcs.filter(n => n.roomId === room.id).forEach(n => { const nx = n.px - 12, ny = n.py - 12; gtDrawMapChar(n.character.classId, nx, ny, 'idle', gtFaceDir(n, p), n.character.arms); const bob = Math.round(Math.sin(t * 5)); drawCelBlock(ctx, nx + 9, ny - 8 + bob, 6, 6, '#f5d27a', '#b88a2e', '#594214', '#08070a'); });
   (room.enemyStates || []).forEach(es => {
     if (!es.alive) return; const ex = es.px - 12, ey = es.py - 12;
+    if (es.stationary) { drawTopDownEnemy(ex, ey, es.type, 0); return; }
     ctx.save(); ctx.fillStyle = es.alerted ? 'rgba(215,45,45,.16)' : 'rgba(220,175,65,.09)'; ctx.beginPath(); ctx.moveTo(es.px, es.py); ctx.arc(es.px, es.py, 135, es.facingAngle - .96, es.facingAngle + .96); ctx.closePath(); ctx.fill(); ctx.restore();
     drawTopDownEnemy(ex, ey, es.type, Math.floor(t * 4) % 2);
     if (es.alerted) { const ab = Math.round(Math.sin(t * 14) * 2); drawCelBlock(ctx, es.px - 5, ey - 13 + ab, 10, 11, '#ff4d4d', '#b81d1d', '#4f0808', '#08070a'); ctx.fillStyle = '#fff5f5'; ctx.font = 'bold 11px VT323, monospace'; ctx.textAlign = 'center'; ctx.fillText('!', es.px, ey - 4 + ab); }
@@ -8798,6 +8803,7 @@ function drawScene(t) {
   if (p.torchSeconds > 0 || eyes) { ctx.fillStyle = eyes ? 'rgba(90,115,150,.06)' : 'rgba(220,140,45,.08)'; ctx.beginPath(); ctx.arc(p.px, p.py, radius * .72, 0, 7); ctx.fill(); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; L.forEach(o => { if (o.gl > 0) { const a = (o.fire ? .28 + Math.sin(t * 12) * .05 : .14) * (o.stairs ? 1.4 : 1); ctx.fillStyle = rg(ctx, o.x, o.y - 12, 2, o.gl, ['rgba(' + o.col + ',' + a + ')', 'rgba(' + o.col + ',0)']); ctx.fillRect(o.x - o.gl, o.y - 12 - o.gl, o.gl * 2, o.gl * 2); } }); ctx.restore();
   const nb = nearest(room, p); if (nb) prompt(nb, t);
+  if (window.gtSummitFx) window.gtSummitFx(t, room, p);
   if (window.v7Draw) window.v7Draw(t);
   ctx.restore();
   if (V.fade && V.fade.t < .45) { ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0,Math.min(1,1 - V.fade.t / .45)) + ')'; ctx.fillRect(0, 0, W, H); } else V.fade = null;
@@ -9296,6 +9302,7 @@ function trackHp(c) {
   gameState.party.forEach((m, i) => { const k = 'p' + i, pv = V9.hp[k]; if (pv != null) { if (m.hp < pv) V9.flash[k] = { t: 0, kind: 'dmg' }; else if (m.hp > pv) V9.flash[k] = { t: 0, kind: 'heal' }; } m.flashTimer = 0; V9.hp[k] = m.hp; });
 }
 function bgCombat(W) {
+  if (window.gtSummitCombatBg && window.gtSummitCombatBg(W)) return;
   const D = mkD(ctx);
   const pal=({1:['#272b36','#383d49','#4a505c','#242933','#7a2222'],2:['#321a24','#49232a','#58303a','#2d171c','#7a2222'],3:['#182b2b','#263e3b','#36534b','#182b28','#446759'],4:['#312522','#48352c','#5e4635','#2c2523','#98572d'],5:['#1d192a','#30263c','#41344c','#201c2e','#8a7046']})[gameState.floor]||['#27232d','#38333f','#4a4456','#25212c','#7a2222'];
   D.r(0,0,W,80,pal[0]);D.r(0,80,W,90,pal[1]);D.r(0,170,W,82,pal[2]);
@@ -9398,7 +9405,8 @@ const V10_FLOORS = [null,
   {name:'Profundezas Carmesim',start:31,boss:50,cap:30},
   {name:'Catacumbas Submersas',start:61,boss:78,cap:45},
   {name:'Forja Profana',start:79,boss:96,cap:60},
-  {name:'Coração do Abismo',start:97,boss:114,cap:75}];
+  {name:'Coração do Abismo',start:97,boss:114,cap:75},
+  {name:'Topo da Torre — Câmara Final',start:115,boss:116,cap:90}];
 const V10_ENEMIES = [
  ['gargula_ruina','Gárgula Quebrada',1,'gargoyle','#777b87','#d3bd84'],
  ['corvo_cinzento','Corvo Carniceiro',1,'bird','#4b5068','#9bb8c8'],
@@ -9463,14 +9471,14 @@ function v10Generate(f,seed){const def=V10_FLOORS[f],rand=v10Rng((seed||8723)+f*
  return v10Connect(rooms);
 }
 const v10OriginalSetFloor=v3SetFloor;
-window.v3SetFloor=function(f,seed){f=Math.max(1,Math.min(5,Number(f)||1));if(f<=2){v10OriginalSetFloor(f,seed);v10Connect(ROOMS_DATA);const pool=V10_ENEMIES.filter(x=>x[2]===f&&!x[6]);const rooms=ROOMS_DATA.filter(r=>!r.bed&&r.enemies.length===1&&!ENEMY_TEMPLATES[r.enemies[0].type].isBoss);pool.forEach((e,i)=>{const r=rooms[i];if(r)r.enemies.push({type:e[0],name:e[1],level:r.enemies[0].level,x:12,y:10});});if(f===2){const boss=ROOMS_DATA.find(r=>r.id===50);boss.enemies[0].isBoss=true;}}
- else{ROOMS_DATA.splice(0,ROOMS_DATA.length,...v10Generate(f,seed));V3.floor=f;V3.seed=seed;V3.spawnId=V10_FLOORS[f].start;document.getElementById('game-screen').dataset.floor=String(f);}MAX_PLAYER_LEVEL_FLOOR_1=gtCapFor(f);};
+window.v3SetFloor=function(f,seed){f=Math.max(1,Math.min(6,Number(f)||1));if(f<=2){v10OriginalSetFloor(f,seed);v10Connect(ROOMS_DATA);const pool=V10_ENEMIES.filter(x=>x[2]===f&&!x[6]);const rooms=ROOMS_DATA.filter(r=>!r.bed&&r.enemies.length===1&&!ENEMY_TEMPLATES[r.enemies[0].type].isBoss);pool.forEach((e,i)=>{const r=rooms[i];if(r)r.enemies.push({type:e[0],name:e[1],level:r.enemies[0].level,x:12,y:10});});if(f===2){const boss=ROOMS_DATA.find(r=>r.id===50);boss.enemies[0].isBoss=true;}}
+ else{ROOMS_DATA.splice(0,ROOMS_DATA.length,...(f===6?gtSummitRooms():v10Generate(f,seed)));V3.floor=f;V3.seed=seed;V3.spawnId=V10_FLOORS[f].start;document.getElementById('game-screen').dataset.floor=String(Math.min(f,5));}MAX_PLAYER_LEVEL_FLOOR_1=gtCapFor(f);};
 const v10Start=startNewDungeon;
 window.startNewDungeon=function(){gameState.floor=1;gameState.runSeed=Math.floor(Math.random()*2147483647);v3SetFloor(1,gameState.runSeed);const ret=v10Start.apply(this,arguments);v10ResumeExploration();return ret;};
 // Keep boss progression mandatory. The existing secret-cell route reaches the current guardian.
-window.v3Descend=function(){const f=gameState.floor,room=getCurrentRoom();if(f>=5||!room?.stairsOpen||room.secretCell||!room.enemyStates.some(e=>!e.alive&&ENEMY_TEMPLATES[e.type]?.isBoss))return;const next=f+1;playSfx('heartbeat');v3SetFloor(next,gameState.runSeed);gameState.floor=next;for(const m of gameState.party)if(m.level<MAX_PLAYER_LEVEL_FLOOR_1&&!(m.nextXp>0))m.nextXp=getRequiredXpForNextLevel(m.level);gameState.sequestroUsadoNoAndar=false;V7.kid=null;V7.banner=null;
+window.v3Descend=function(){const f=gameState.floor,room=getCurrentRoom();if(f>=6||!room?.stairsOpen||room.secretCell||!room.enemyStates.some(e=>!e.alive&&ENEMY_TEMPLATES[e.type]?.isBoss))return;const next=f+1;playSfx('heartbeat');v3SetFloor(next,gameState.runSeed);gameState.floor=next;for(const m of gameState.party)if(m.level<MAX_PLAYER_LEVEL_FLOOR_1&&!(m.nextXp>0))m.nextXp=getRequiredXpForNextLevel(m.level);gameState.sequestroUsadoNoAndar=false;V7.kid=null;V7.banner=null;
  gameState.rooms=ROOMS_DATA.map(r=>({...r,visited:false,secretOpened:false,secretWestOpened:false,secretSouthOpened:false,bellRung:false,clockSolved:false,traps:(r.traps||[]).map(t=>({...t})),chests:r.chests.map(c=>({...c})),props:(r.props||[]).map(p=>({...p})),enemyStates:r.enemies.map((e,i)=>({...e,uid:r.id+'_en_'+i,alive:true,looted:false,px:e.x*24+12,py:e.y*24+12,facingAngle:Math.PI,patrolTimer:i*1.4,alerted:false}))}));
- gameState.mode='EXPLORACAO_TOP_DOWN';enterRoom(V10_FLOORS[next].start,228,180);v10ResumeExploration();addLog(`⬇ ${V10_FLOORS[next].name} · Andar ${next}/5 · Nível máximo ${gtCapFor(next)}`, 'gold');};
+ gameState.mode='EXPLORACAO_TOP_DOWN';enterRoom(V10_FLOORS[next].start,228,180);v10ResumeExploration();addLog(`⬇ ${V10_FLOORS[next].name} · Andar ${next}/6 · Nível máximo ${gtCapFor(next)}`, 'gold');};
 // Ensure bridge entrances can be reached without crossing impassable abyss tiles.
 const v10Tiles=buildRoomTiles;window.buildRoomTiles=function(room){const g=v10Tiles(room);if(room.floor==='abyss'){if(room.exits.N)for(let y=1;y<=7;y++)for(let x=9;x<=10;x++)if(g[y][x]==='abyss')g[y][x]='bridge';if(room.exits.S)for(let y=7;y<14;y++)for(let x=9;x<=10;x++)if(g[y][x]==='abyss')g[y][x]='bridge';}return g;};
 function v10ResumeExploration(){const room=getCurrentRoom();if(!room||!gameState.player)return;gameState.mode='EXPLORACAO_TOP_DOWN';gameState.coinCallback=null;gameState.screenShake=0;gameState.hitFlash=0;gameState.particles=[];gameState.floatingTexts=[];if(window.V7){V7.kid=null;V7.banner=null;}closeModal();closeBottomDialogue();for(const id of ['coin-overlay','end-overlay']){const el=document.getElementById(id);el.classList.remove('active');el.style.opacity='';}room.tileGrid=buildRoomTiles(room);if(window.v8Restore)window.v8Restore();const p=gameState.player;if(!Number.isFinite(p.px)||!Number.isFinite(p.py)){p.px=108;p.py=180;}resolveUnstuckPosition(room,p);canvas.style.opacity='1';canvas.style.visibility='visible';canvas.style.display='block';syncCanvasResolutionForMode();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;lastFrameTime=performance.now();updateHUD();}
@@ -10104,7 +10112,7 @@ function showSummary() {
   const alive = party.filter(m => m.hp > 0), o = document.createElement('div'); o.id = 'gt-run';
   const row = (a, b) => `<div>${a}</div><div><b>${b}</b></div>`;
   o.innerHTML = `<h2>⚰ O Coração do Abismo Silenciou</h2><div style="color:#b5aa9d;margin-bottom:8px">Resumo da Descida</div><div class="g">` +
-    row('Andares Alcançados', `${Math.min(5, g.maxFloor)} / 5`) + row('Salas Descobertas', g.rooms.size) + row('Inimigos Comuns Abatidos', g.common) + row('Mini-Chefes Derrotados', g.mini) +
+    row('Andares Alcançados', `${Math.min(6, g.maxFloor)} / 6`) + row('Salas Descobertas', g.rooms.size) + row('Inimigos Comuns Abatidos', g.common) + row('Mini-Chefes Derrotados', g.mini) +
     row('Chefes de Andar Silenciados', g.boss) + row('Membros Inimigos Decepados', g.limbs) + row('Mutilações Sofridas pelo Grupo', g.mut) + row('Almas Coletadas', g.souls) +
     row('Cara ou Coroa Jogados', g.coins) + row('Nível Final do Líder', lead ? `${lead.shortName} Nv.${lead.level}` : '-') +
     `</div><div class="g" style="display:block"><div>Sobreviventes: <b>${alive.length ? alive.map(m => `${m.shortName} Nv.${m.level}`).join(', ') : 'nenhum'}</b></div>` +
@@ -10121,7 +10129,7 @@ window.gtEpilogue = function () {
   closeRun(); const g = gtRun, party = gameState.party, lead = gameState.player || party[0], alive = party.filter(m => m.hp > 0), dead = party.length - alive.length, cur = g.cursed.size;
   const arch = ARCH[lead.classId], cn = (CLASSES.find(c => c.id === lead.classId) || {}).name || lead.shortName;
   const ps = [
-    `A escadaria final desabou atrás de ${cn} como a garganta de um gigante que enfim parou de respirar. O Arauto do Abismo Sem Nome tombou, e a escuridão que sempre pareceu viva recuou, devagar, como maré cansada.`,
+    `O Serafim Esfolado do Eclipse desabou sobre o altar e a lua de sangue rachou sobre o Topo da Torre. ${cn} desceu a escadaria final como quem deixa a garganta de um gigante que enfim parou de respirar, e a escuridão que sempre pareceu viva recuou, devagar, como maré cansada.`,
     FLV[arch] || FLV.martial,
     alive.length > 1 ? `Os que sobreviveram (${alive.slice(1).map(m => m.shortName).join(', ')}) caminham em silêncio, carregando o que restou de si mesmos${g.mut ? ` e ${g.mut} mutilaç${g.mut > 1 ? 'ões' : 'ão'} que nenhuma oração devolverá` : ''}.` : (dead ? 'Ao final, só restou você, e os nomes dos que ficaram para trás pesam mais do que qualquer armadura.' : 'Você emerge só, e talvez sempre tenha estado.'),
     cur ? `Nas mãos e na carne, os objetos amaldiçoados ainda sussurram: ${[...g.cursed].map(id => ITEMS_DB[id].name).join(', ')}. O Abismo não perdoa quem tomou emprestado o seu poder, apenas adia a cobrança.` : 'Nenhum pacto profano manchou sua saída. Talvez essa seja a única vitória que o Abismo não consegue contestar.',
@@ -10143,7 +10151,7 @@ window.gtNewDescent = function () {
 };
 const _tv = window.triggerVictory;
 window.triggerVictory = function () {
-  if (gameState.floor < 5) return _tv.apply(this, arguments);
+  if (gameState.floor < 6) return _tv.apply(this, arguments);
   gameState.mode = 'VICTORY'; gameState.AGUARDANDO_COIN_TOSS = false; showSummary();
 };
 })();
@@ -10288,7 +10296,7 @@ window.triggerVictory = function () {
     gameState.mode = 'EXPLORACAO_TOP_DOWN'; addLog('🌀 O guardião caiu. A escadaria para as profundezas se abriu! (+1 ✦ Ponto de Melhoria)', 'gold'); addLog(`Aperte E nos degraus para descer ao andar ${f + 1}.`, 'gold'); playSfx('heartbeat'); return;
   }
   const r = _tv.apply(this, arguments);
-  if (f >= 5) { const pts = META.rec.wins === 0 ? 5 : 3; META.rec.wins++; META.points += pts; saveMeta(); const o = $('gt-run'), b = o && o.querySelector('button'); if (b) b.insertAdjacentHTML('beforebegin', `<div style="color:#d4a64a;font-size:18px;margin:6px 0">✦ +${pts} Pontos de Melhoria (total: ${META.points})</div>`); }
+  if (f >= 6) { const pts = META.rec.wins === 0 ? 5 : 3; META.rec.wins++; META.points += pts; saveMeta(); const o = $('gt-run'), b = o && o.querySelector('button'); if (b) b.insertAdjacentHTML('beforebegin', `<div style="color:#d4a64a;font-size:18px;margin:6px 0">✦ +${pts} Pontos de Melhoria (total: ${META.points})</div>`); }
   return r;
 };
 const _tgo = window.triggerGameOver;
@@ -10382,7 +10390,7 @@ const IDX = {
   'Buffs & Posturas': [['🛡 Postura de Escudo', '+50% DEF, postura defensiva (dano recebido −50%) e +8 Mente.'], ['🩸 Frenesi Sangrento', '+45% ATQ e +20% de Crítico neste combate.'], ['📣 Urro de Guerra', '+35% ATQ e dissipa Pânico.'], ['💨 Bomba de Fumaça', '+6 VEL e postura evasiva.'], ['🖤 Véu de Luto', '+40% DEF e +4 VEL.'], ['🛡 Bênção Protetora', 'Aliado entra em postura defensiva.'], ['⚡ Aceleração', 'Aliado ganha +5 VEL e +25% ATQ.'], ['✚ Regeneração', 'Equipamentos/dádivas com regeneração restauram +2 Mente a cada 8s.']],
   'Elementos & Dano': [['⚔ Físico', 'Cortes, impactos e disparos. Reduzido pela DEF.'], ['🕯 Oculto/Profano', 'Armas e golpes ocultos canalizam magia; reduzido pela M.DEF.'], ['✝ Sagrado', 'Poder consagrado, eficaz contra aberrações; reduzido pela M.DEF.'], ['🔥 Fogo / Ácido', 'Bombas incendiárias e frascos corrosivos causam Queimadura e derretem armadura; inimigos de fogo podem ativar fobias.'], ['🧠 Psíquico', 'Ataca a Mente: pânico, fobias, drenagem. Zere a Mente e o grupo enlouquece.'], ['🎯 Pontos Fracos', 'Cada inimigo tem um ponto fraco; acertá-lo o deixa VULNERÁVEL. Decepe membros para desarmá-lo.']],
   'Itens & Raridades': [['6 Slots', 'Arma, Mão Secundária, Armadura, Elmo, Acessório 1 e 2. Armas de 2 mãos ocupam a Mão Secundária e exigem dois braços (ou prótese).'], ['Marcial / Híbrido / Conjurador', 'Cada item só pode ser equipado por classes do seu arquétipo (veja o tooltip).'], ['Raridades', 'Comum (cinza), Raro (azul), Épico (roxo claro), Lendário (ouro), Amaldiçoado (roxo escuro), Mítico (carmesim).'], ['☠ Itens Amaldiçoados', 'Têm poder superior até aos Míticos, mas aplicam um debuff contínuo enquanto equipados (dreno de Mente/HP, sangramento dobrado, infecção, −DEF/VEL/Precisão).'], ['Poções & Consumíveis', 'Bandagens curam sangramento/fratura; Ervas e Antídoto curam infecção; Água Benta remove Maldição/Queimadura; Vinho, Ópio e Tônico acalmam o Pânico e restauram Mente; Elixir Alquímico limpa tudo.'], ['Modo Infinito & Melhorias', 'No Infinito os andares são sempre novos e mais fortes. Guardiões dão +1 ✦; a Mesa de Melhorias gasta ✦ em bônus permanentes.'], ['Mercador', 'No máx. 1 por andar (ícone 💰 no minimapa). Troque Moedas da Sorte por itens ou venda equipamento.']],
-  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal: máx. Nv. 25 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']], 'Personagens no Mapa': [['Sprites únicos', 'Cada um dos 13 personagens tem sprite próprio no mapa (frente, costas e lado, com animação de caminhada). Recrutáveis aguardam respirando e olham na sua direção.']], 'Recuperação Rara': [['🩸 Itens de HP', 'Unguento Carmesim (+45 HP) · Tônico Sanguíneo (+35% HP máx) · Essência Vital (+70% HP máx e estanca Sangramento) · Cálice da Regeneração (+30% HP máx em todo o grupo).'], ['🔮 Itens de Mente', 'Essência Lúcida (+35 Mente) · Tintura da Serenidade (+40% Mente máx e dissipa Pânico) · Lágrima do Oráculo (+75% Mente máx) · Incenso da Comunhão (+30% Mente máx em todo o grupo).'], ['Onde caem', 'Baús (~10% cada linha), cadáveres comuns (~5%), mini-chefes (~18%) e chefes (~40%). Mini-chefes e chefes soltam versões melhores.']]
+  'Elementos Despertos': [['🌀 Sorteio Elemental', 'No primeiro Level Up cada personagem desperta 1 elemento: Veneno, Fogo, Escuridão, Gelo, Luz ou Vento. Quem tem a Dádiva Amaldiçoado desperta o Físico.'], ['5 Ataques por Elemento', '1) Golpe em 1 membro (8 Mente) · 2) Rajada de 5 golpes em membros sorteados (16) · 3) Impacto massivo em 1 membro (24) · 4) AoE leve (14) · 5) AoE devastador (30).'], ['☣ Veneno / 🔥 Fogo / 🌑 Escuridão', 'Infecção (corrói DEF) · Queimadura · Amaldiçoado + dreno de Mente.'], ['❄ Gelo / ✦ Luz / 🌀 Vento / ⚔ Físico', 'Lentidão e Atordoamento · +50% vs mortos-vivos e abissais, purifica · ignora 50% da defesa · Sangramento e Fratura.'], ['📖 Grimórios Elementais', 'Caem de baús (~50% de chance). Cada grimório guarda 1 ataque de 1 elemento, ambos sorteados. Cada personagem equipa até 3; os ataques aparecem na aba Elemento com um ícone de livro. Amaldiçoados não podem usá-los.']], 'Ordem & Níveis': [['Ordem do Grupo', '1º a 4º Lugar: define só a sequência de turnos e a posição dos sprites. Nenhum bônus ou penalidade. Só altera fora do combate.'], ['Level Cap', 'Modo Normal (6 andares): máx. Nv. 30 · Modo Infinito: máx. Nv. 50. Cada andar libera mais 5 níveis (andar×5). No teto do andar a barra mostra MAX DO ANDAR até descer a escada.']], 'Personagens no Mapa': [['Sprites únicos', 'Cada um dos 13 personagens tem sprite próprio no mapa (frente, costas e lado, com animação de caminhada). Recrutáveis aguardam respirando e olham na sua direção.']], 'Topo da Torre': [['Andar 6 — Câmara Final', 'Após o guardião do Andar 5, uma escadaria ascendente leva ao Topo da Torre: Escadaria do Cume (cama e fogueira) e o Altar do Eclipse, passarela ritual sob um céu de tempestade e lua de sangue.'], ['Serafim Esfolado do Eclipse', 'Fase 1 (100%–51%): Forma Selada, resistente enquanto braços e asas estão intactos. Fase 2 (50%–0%): Horror Desperto, regenera membros, ganha novos apêndices, mais VEL/ATQ e ataques em área. Derrotá-lo encerra a campanha.']], 'Recuperação Rara': [['🩸 Itens de HP', 'Unguento Carmesim (+45 HP) · Tônico Sanguíneo (+35% HP máx) · Essência Vital (+70% HP máx e estanca Sangramento) · Cálice da Regeneração (+30% HP máx em todo o grupo).'], ['🔮 Itens de Mente', 'Essência Lúcida (+35 Mente) · Tintura da Serenidade (+40% Mente máx e dissipa Pânico) · Lágrima do Oráculo (+75% Mente máx) · Incenso da Comunhão (+30% Mente máx em todo o grupo).'], ['Onde caem', 'Baús (~10% cada linha), cadáveres comuns (~5%), mini-chefes (~18%) e chefes (~40%). Mini-chefes e chefes soltam versões melhores.']]
 };
 window.gtIdxTab = n => { const keys = Object.keys(IDX); $('gt-idx-body').innerHTML = IDX[keys[n]].map(([a, b]) => `<div class="idx-row"><b>${a}</b><div>${b}</div></div>`).join(''); document.querySelectorAll('.idx-tab').forEach((e, i) => e.classList.toggle('active', i === n)); };
 window.gtOpenIndex = function () { const keys = Object.keys(IDX); openModal('📜 Index / Mecânicas', `<div class="idx-tabs">${keys.map((k, i) => `<button class="grim-btn idx-tab" onclick="gtIdxTab(${i})">${k}</button>`).join('')}</div><div id="gt-idx-body"></div>`, 'gt-idx-modal'); gtIdxTab(0); };
@@ -10978,6 +10986,420 @@ window.gtDrawMapChar = function (id, x, y, frame, dir, arms) {
   ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x + 4, y + 19, 16, 4);
   if (dir === 'W') { ctx.save(); ctx.translate(x + 12, 0); ctx.scale(-1, 1); ctx.drawImage(c, -(12 + OX), y - OY); ctx.restore(); } else ctx.drawImage(c, x - OX, y - OY);
 };
+})();
+
+/* ===== V21 · RENDERIZADOR PROCEDURAL DE PIXEL ART — Serafim Esfolado do Eclipse ===== */
+const GTB = (function () {
+'use strict';
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const RAMPS = [
+  ['#16040a', '#4a0c14', '#7e1722', '#b52c32', '#e0715a'],   /* 0 carne esfolada */
+  ['#1b1719', '#463d40', '#837873', '#bdb1a2', '#ece2cc'],   /* 1 osso */
+  ['#0b0a10', '#23232d', '#444553', '#6f7184', '#a9acbd'],   /* 2 ferro */
+  ['#0f0609', '#2b0e15', '#4e1620', '#7b2430', '#aa3a40'],   /* 3 tecido ensanguentado */
+  ['#241906', '#58400f', '#97701f', '#d2a447', '#f4d687'],   /* 4 ouro */
+  ['#3a0404', '#8c0e0e', '#e02222', '#ff7b38', '#fff2c4'],   /* 5 olho (emissivo) */
+  ['#3a0707', '#a31919', '#ff3b22', '#ff9b3a', '#ffeaa8'],   /* 6 brasa / núcleo */
+  ['#040205', '#0d0710', '#190c20', '#2a1434', '#43235a'],   /* 7 vazio */
+  ['#10060a', '#33101a', '#5a1a28', '#82283a', '#a8404e']    /* 8 carne necrosada */
+].map(r => r.map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]));
+const EMIT = { 5: 1, 6: 1 };
+const M = { flesh: 0, bone: 1, iron: 2, cloth: 3, gold: 4, eye: 5, ember: 6, void: 7, rot: 8 };
+const E = (m, cx, cy, rx, ry, b, rot = 0, z = 0) => ['E', m, cx, cy, rx, ry, rot * Math.PI / 180, b, z];
+const L = (m, x1, y1, x2, y2, r1, r2, b, z = 0) => ['L', m, x1, y1, x2, y2, r1, r2, b, z];
+const P = (m, pts, b, z = 0) => ['P', m, pts, b, z];
+const X = (cx, cy, rx, ry) => E(-1, cx, cy, rx, ry, 0);
+const XP = pts => P(-1, pts, 0);
+const fl = a => a.reduce((o, p) => { if (Array.isArray(p) && typeof p[0] === 'string') o.push(p); else if (Array.isArray(p)) o.push(...fl(p)); return o; }, []);
+const mir = a => fl(a).map(p => p[0] === 'E' ? ['E', p[1], 340 - p[2], p[3], p[4], p[5], -p[6], p[7], p[8]] : p[0] === 'L' ? ['L', p[1], 340 - p[2], p[3], 340 - p[4], p[5], p[6], p[7], p[8], p[9]] : ['P', p[1], p[2].map((v, i) => i % 2 ? v : 340 - v), p[3], p[4]]);
+const poly = (m, arr, b, z) => P(m, arr.flat(), b, z);
+const chain = (m, pts, r1, r2, b, z = 0) => pts.slice(1).map((p, i) => { const u = i / (pts.length - 1), v = (i + 1) / (pts.length - 1); return L(m, pts[i][0], pts[i][1], p[0], p[1], r1 + (r2 - r1) * u, r1 + (r2 - r1) * v, b, z); });
+const bez = (a, b, c, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]; });
+const hash = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h = (h ^ (h >>> 13)) >>> 0; return (h & 1023) / 1023; };
+
+/* ---------- rasterizador: primitivas → máscara + altura + material → sombreamento com dithering ---------- */
+function bake(prims, K, mk, W = 340, H = 300) {
+  const w = Math.ceil(W * K), h = Math.ceil(H * K), n = w * h, mat = new Int8Array(n).fill(-1), hg = new Float32Array(n), pf = new Float32Array(n), tx = new Float32Array(n);
+  fl(prims).forEach((p, idx) => {
+    if (!p || !p[0]) return; const m = p[1], z = p[p.length - 1] + idx * .02, kind = p[0]; let x0, x1, y0, y1;
+    if (kind === 'E') { const R = Math.max(p[4], p[5]); x0 = p[2] - R; x1 = p[2] + R; y0 = p[3] - R; y1 = p[3] + R; }
+    else if (kind === 'L') { const R = Math.max(p[6], p[7]) + 1; x0 = Math.min(p[2], p[4]) - R; x1 = Math.max(p[2], p[4]) + R; y0 = Math.min(p[3], p[5]) - R; y1 = Math.max(p[3], p[5]) + R; }
+    else { const xs = p[2].filter((_, i) => i % 2 === 0), ys = p[2].filter((_, i) => i % 2 === 1); x0 = Math.min(...xs); x1 = Math.max(...xs); y0 = Math.min(...ys); y1 = Math.max(...ys); }
+    for (let py = Math.max(0, Math.floor(y0 * K)); py <= Math.min(h - 1, Math.ceil(y1 * K)); py++) for (let px = Math.max(0, Math.floor(x0 * K)); px <= Math.min(w - 1, Math.ceil(x1 * K)); px++) {
+      const X_ = (px + .5) / K, Y_ = (py + .5) / K; let prof = -1, t = 0;
+      if (kind === 'E') { const c = Math.cos(p[6]), s = Math.sin(p[6]), dx = X_ - p[2], dy = Y_ - p[3], u = (dx * c + dy * s) / p[4], v = (-dx * s + dy * c) / p[5], r2 = u * u + v * v; if (r2 <= 1) { prof = Math.sqrt(1 - r2); t = v * .5 + .5; } }
+      else if (kind === 'L') { const ax = p[2], ay = p[3], bx = p[4], by = p[5], vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1; let u = ((X_ - ax) * vx + (Y_ - ay) * vy) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u; const r = p[6] + (p[7] - p[6]) * u, dd = Math.hypot(X_ - (ax + vx * u), Y_ - (ay + vy * u)); if (dd <= r) { prof = Math.sqrt(1 - (dd / r) * (dd / r)); t = u; } }
+      else { const q = p[2]; let inside = false, dm = 1e9; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const xi = q[i], yi = q[i + 1], xj = q[j], yj = q[j + 1]; if (((yi > Y_) !== (yj > Y_)) && (X_ < (xj - xi) * (Y_ - yi) / (yj - yi) + xi)) inside = !inside; const ex = xj - xi, ey = yj - yi, l = ex * ex + ey * ey || 1; let u = ((X_ - xi) * ex + (Y_ - yi) * ey) / l; u = u < 0 ? 0 : u > 1 ? 1 : u; dm = Math.min(dm, Math.hypot(X_ - xi - ex * u, Y_ - yi - ey * u)); } if (inside) { prof = Math.min(1, dm / 7); t = Y_ / 300; } }
+      if (prof < 0) continue; const i = py * w + px;
+      if (m < 0) { mat[i] = -1; continue; } mat[i] = m; hg[i] = z + p[p.length - 2] * prof; pf[i] = prof; tx[i] = t;
+    }
+  });
+  const out = mk(w, h), g = out.getContext('2d'), img = g.createImageData(w, h), D = img.data, LX = -.52, LY = -.62, LZ = .59, ln = Math.hypot(LX, LY, LZ);
+  const cov = (x, y) => x >= 0 && y >= 0 && x < w && y < h && mat[y * w + x] >= 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, m = mat[i]; if (m < 0) continue;
+    const edge = !cov(x - 1, y) || !cov(x + 1, y) || !cov(x, y - 1) || !cov(x, y + 1);
+    let c;
+    if (edge) c = [7, 5, 8];
+    else {
+      const H0 = hg[i], hl = cov(x - 1, y) ? hg[i - 1] : H0 - 3, hr = cov(x + 1, y) ? hg[i + 1] : H0 - 3, hu = cov(x, y - 1) ? hg[i - w] : H0 - 3, hd = cov(x, y + 1) ? hg[i + w] : H0 - 3;
+      let nx = (hl - hr) * .5 * K * .55, ny = (hu - hd) * .5 * K * .55; const nl = Math.hypot(nx, ny, 1); nx /= nl; ny /= nl; const nz = 1 / nl;
+      let I = EMIT[m] ? .28 + .72 * pf[i] : .08 + .80 * Math.max(0, (nx * LX + ny * LY + nz * LZ) / ln) * .92;
+      I += (hash(x, y) - .5) * .10; if (m === 0 || m === 8) { I += Math.sin(tx[i] * 52 + hash(x >> 1, y >> 1) * 3) * .11; if (hash((x >> 1) + 7, (y >> 1) + 3) > .93) I *= .55; }
+      if (m === 3 && hash(x >> 2, y >> 2) > .82) I *= .5; if (m === 1 && hash(x >> 1, (y >> 2) + 9) > .9) I *= .62;
+      const v = Math.max(0, Math.min(1, I)) * 4, idx = Math.max(0, Math.min(4, Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)] * .86 + .07))); c = RAMPS[m][idx].slice(); if ((m === 0 || m === 8) && I > .7 && hash(x + 5, y + 11) > .86) c = [236, 170, 150];
+      const cr = (x < w - 1 && cov(x + 1, y) && Math.abs(hg[i + 1] - H0) > 3.4) || (y < h - 1 && cov(x, y + 1) && Math.abs(hg[i + w] - H0) > 3.4);
+      if (cr && !EMIT[m]) { c[0] *= .5; c[1] *= .5; c[2] *= .5; }
+    }
+    const o = i * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return out;
+}
+
+/* ---------- geometria das peças (espaço de projeto 340 × 300) ---------- */
+function ring(cx, cy, rx, ry, a0, a1, n, spikes) { const o = []; let pv = null; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, p = [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; if (pv) o.push(L(M.iron, pv[0], pv[1], p[0], p[1], 3.4, 3.4, 4, -2)); if (spikes && i % 2 === 0) { const q = [cx + Math.cos(a) * (rx + 16 + hash(i, 3) * 9), cy + Math.sin(a) * (ry + 16 + hash(i, 5) * 9)]; o.push(L(M.iron, p[0], p[1], q[0], q[1], 3.2, .5, 4, -1)); } pv = p; } return o; }
+const WING_L1 = [
+  poly(M.rot, [[146, 112], [64, 44], [6, 14], [30, 54], [0, 80], [26, 114], [20, 150], [46, 170], [62, 198], [98, 176], [140, 178]], 5, -1),
+  E(-1, 44, 98, 3.4, 17, 0, 24), E(-1, 28, 134, 3, 12, 0, -18), E(-1, 60, 156, 2.8, 13, 0, 32), E(-1, 90, 118, 2.6, 11, 0, -10), E(-1, 18, 62, 2.4, 9, 0, 40),
+  chain(M.flesh, [[104, 80], [60, 48]], 3, 2, 2), chain(M.flesh, [[96, 100], [24, 84]], 3, 1.5, 2), chain(M.flesh, [[100, 130], [24, 148]], 3, 1.5, 2), chain(M.flesh, [[110, 150], [62, 198]], 3, 1.5, 2),
+  L(M.bone, 146, 112, 64, 44, 8, 5, 6, 3), L(M.bone, 64, 44, 6, 14, 5, 1.6, 5, 3), L(M.bone, 64, 44, 0, 80, 5, 1.6, 5, 3), L(M.bone, 64, 44, 20, 150, 4.6, 1.5, 5, 3), L(M.bone, 64, 44, 62, 198, 4.4, 1.5, 5, 3),
+  E(M.bone, 64, 44, 8, 8, 6, 0, 4), L(M.bone, 64, 44, 52, 26, 4, 1, 4, 3)];
+const WING_L2 = [
+  poly(M.rot, [[146, 112], [58, 30], [0, 6], [20, 40]], 4, -1), poly(M.rot, [[58, 30], [14, 70], [0, 110], [28, 96], [40, 70]], 4, -1), poly(M.rot, [[30, 120], [0, 160], [34, 170], [56, 150]], 4, -1), poly(M.rot, [[70, 170], [60, 210], [100, 190], [120, 160]], 4, -1),
+  L(M.bone, 146, 112, 58, 30, 9, 6, 7, 3), L(M.bone, 58, 30, 0, 6, 6, 1.5, 6, 3), L(M.bone, 58, 30, -4, 110, 6, 1.5, 6, 3), L(M.bone, 58, 30, 22, 170, 5.4, 1.5, 6, 3), L(M.bone, 58, 30, 60, 214, 5, 1.5, 6, 3),
+  chain(M.ember, [[112, 92], [70, 40]], 1.6, 1, 2, 4), chain(M.ember, [[90, 110], [18, 100]], 1.6, 1, 2, 4), E(M.bone, 58, 30, 10, 10, 7, 0, 4),
+  L(M.bone, 130, 130, 84, 188, 6, 2, 5, 2), L(M.bone, 84, 188, 40, 230, 4, 1.2, 4, 2), L(M.bone, 84, 188, 100, 240, 3.6, 1, 4, 2)];
+const WINGS1 = [WING_L1, mir(WING_L1)], WINGS2 = [WING_L2, mir(WING_L2)];
+
+const HEAD1 = [
+  ring(170, 40, 58, 17, Math.PI * .1, Math.PI * 1.88, 22, true),
+  L(M.rot, 170, 100, 170, 70, 10, 8, 6),
+  poly(M.cloth, [[146, 28], [170, 4], [194, 28], [202, 72], [190, 100], [170, 86], [150, 100], [138, 72]], 5, 1),
+  E(M.bone, 170, 52, 21, 28, 10, 0, 2), E(M.rot, 170, 70, 16, 14, 5, 0, 3), E(M.flesh, 150, 58, 6, 13, 4, -8, 3), E(M.flesh, 190, 58, 6, 13, 4, 8, 3),
+  E(M.void, 157, 50, 8.5, 8, 3, 0, 4), E(M.void, 183, 50, 8.5, 8, 3, 0, 4), E(M.eye, 157, 51, 4.6, 4.2, 5, 0, 6), E(M.eye, 183, 51, 4.6, 4.2, 5, 0, 6),
+  P(M.void, [170, 56, 164, 72, 176, 72], 2, 4), P(M.bone, [149, 76, 191, 76, 187, 98, 170, 108, 153, 98], 7, 4),
+  Array.from({ length: 7 }, (_, i) => L(M.bone, 154 + i * 5.3, 84, 154 + i * 5.3, 94 + (i % 2) * 3, 2.1, 1.1, 3, 6)),
+  L(M.flesh, 153, 58, 151, 86, 1.5, .6, 2, 7), L(M.flesh, 187, 58, 189, 90, 1.5, .6, 2, 7), L(M.rot, 150, 72, 147, 104, 1.6, 1, 2, 5), L(M.rot, 190, 72, 194, 108, 1.6, 1, 2, 5), L(M.cloth, 160, 26, 164, 44, 1.8, 1, 2, 5)];
+const HEAD2 = [
+  ring(170, 36, 62, 20, Math.PI * .72, Math.PI * 1.9, 12, true), ring(170, 36, 62, 20, Math.PI * .05, Math.PI * .5, 6, true),
+  L(M.rot, 170, 100, 170, 68, 11, 9, 6),
+  E(M.bone, 170, 48, 25, 32, 10, 0, 2), E(M.flesh, 148, 52, 8, 17, 4, -8, 3), E(M.flesh, 192, 52, 8, 17, 4, 8, 3), E(M.rot, 170, 70, 19, 17, 5, 0, 3),
+  P(M.void, [166, 18, 174, 18, 176, 60, 170, 76, 164, 60], 2, 5), L(M.ember, 170, 22, 170, 66, 1.8, 1.8, 2, 7),
+  E(M.void, 155, 50, 10, 9, 3, 0, 4), E(M.void, 185, 50, 10, 9, 3, 0, 4), E(M.eye, 155, 51, 6, 5, 5, 0, 6), E(M.eye, 185, 51, 6, 5, 5, 0, 6),
+  [[141, 36], [199, 36], [134, 54], [206, 54], [148, 24], [192, 24]].map(q => [E(M.void, q[0], q[1], 5, 4.4, 2, 0, 4), E(M.eye, q[0], q[1], 3, 2.6, 4, 0, 6)]),
+  P(M.bone, [146, 74, 194, 74, 190, 112, 170, 128, 150, 112], 7, 4), P(M.void, [156, 86, 184, 86, 178, 116, 170, 124, 162, 116], 2, 5),
+  Array.from({ length: 9 }, (_, i) => L(M.bone, 152 + i * 4.5, 80, 152 + i * 4.5, 94 + (i % 2) * 5, 2, .8, 3, 7)), Array.from({ length: 7 }, (_, i) => L(M.bone, 156 + i * 4.7, 118, 156 + i * 4.7, 106 - (i % 2) * 4, 1.8, .7, 3, 7)),
+  L(M.rot, 148, 70, 142, 118, 1.8, 1, 2, 5), L(M.rot, 192, 70, 198, 122, 1.8, 1, 2, 5)];
+
+const ribs = (y0, n, wide) => Array.from({ length: n }, (_, i) => { const y = y0 + i * 14, r = wide - Math.abs(i - 2) * 2.2; return [L(M.bone, 170, y, 170 - r, y + 12, 5, 2.6, 5, 3), L(M.bone, 170, y, 170 + r, y + 12, 5, 2.6, 5, 3)]; });
+const TORSO1 = [
+  E(M.rot, 170, 214, 30, 20, 6, 0, 0), E(M.flesh, 170, 152, 41, 58, 10, 0, 0), ribs(120, 6, 42), L(M.bone, 170, 104, 170, 226, 5.5, 5, 5, 3),
+  poly(M.cloth, [[130, 204], [210, 204], [236, 292], [222, 282], [212, 296], [196, 284], [182, 296], [170, 284], [158, 296], [144, 284], [130, 296], [118, 282], [104, 292]], 5, 2),
+  [118, 146, 182, 222].map((x, i) => L(M.flesh, x, 286, x + (i % 2 ? 1 : -1), 298, 1.8, .6, 2, 4)),
+  poly(M.cloth, [[138, 108], [152, 108], [154, 238], [148, 266], [140, 246], [136, 204]], 5, 3), poly(M.cloth, [[202, 108], [188, 108], [186, 238], [192, 266], [200, 246], [204, 204]], 5, 3),
+  chain(M.gold, [[138, 110], [136, 204], [140, 246], [148, 266]], 1.5, 1.5, 2, 6), chain(M.gold, [[202, 110], [204, 204], [200, 246], [192, 266]], 1.5, 1.5, 2, 6),
+  poly(M.iron, [[142, 112], [198, 112], [207, 150], [197, 196], [170, 206], [143, 196], [133, 150]], 8, 5),
+  chain(M.gold, [[170, 116], [170, 200]], 2.2, 2.2, 3, 8), chain(M.gold, [[146, 128], [160, 150], [170, 180]], 1.8, 1.8, 3, 8), chain(M.gold, [[194, 128], [180, 150], [170, 180]], 1.8, 1.8, 3, 8), E(M.gold, 170, 148, 9.5, 11, 4, 0, 7), E(M.eye, 170, 148, 6.5, 8, 5, 0, 9),
+  P(M.rot, [150, 160, 160, 170, 154, 190, 146, 176], 3, 9), L(M.flesh, 160, 170, 158, 198, 1.8, .7, 2, 10), L(M.flesh, 186, 150, 188, 176, 1.6, .6, 2, 10),
+  E(M.iron, 122, 116, 21, 13, 8, -20, 6), E(M.iron, 218, 116, 21, 13, 8, 20, 6), L(M.iron, 110, 108, 100, 90, 5, .5, 4, 7), L(M.iron, 128, 104, 126, 84, 5, .5, 4, 7), L(M.iron, 230, 108, 240, 90, 5, .5, 4, 7), L(M.iron, 212, 104, 214, 84, 5, .5, 4, 7),
+  chain(M.iron, [[140, 206], [136, 236], [140, 268]], 1.6, 1.6, 2, 7), chain(M.iron, [[200, 206], [204, 236], [200, 268]], 1.6, 1.6, 2, 7), chain(M.gold, [[130, 204], [210, 204]], 2.2, 2.2, 3, 6)];
+const TORSO2 = [
+  E(M.rot, 170, 214, 30, 20, 6, 0, 0), E(M.flesh, 170, 152, 44, 62, 10, 0, 0), X(170, 150, 22, 34), E(M.void, 170, 150, 24, 36, 3, 0, 2), ribs(112, 7, 48), L(M.bone, 170, 98, 170, 230, 6, 5.5, 5, 3),
+  E(M.bone, 170, 108, 16, 6, 5, 0, 4), chain(M.rot, [[128, 130], [140, 170], [150, 210]], 3, 2, 3, 5), chain(M.rot, [[212, 130], [200, 170], [190, 210]], 3, 2, 3, 5), chain(M.rot, [[150, 170], [162, 196], [170, 214]], 2, 1.4, 2, 6),
+  E(M.iron, 122, 116, 21, 13, 8, -20, 6), E(M.iron, 218, 116, 21, 13, 8, 20, 6), L(M.iron, 108, 106, 96, 86, 5, .5, 4, 7), L(M.iron, 232, 106, 244, 86, 5, .5, 4, 7),
+  poly(M.cloth, [[150, 106], [162, 106], [164, 218], [152, 240], [146, 204]], 5, 6), poly(M.cloth, [[190, 106], [178, 106], [176, 218], [188, 240], [194, 204]], 5, 6),
+  poly(M.cloth, [[134, 206], [206, 206], [224, 270], [210, 262], [198, 276], [182, 262], [170, 276], [156, 262], [142, 276], [130, 262], [116, 270]], 5, 2), chain(M.iron, [[140, 208], [138, 240], [142, 264]], 1.6, 1.6, 2, 7), chain(M.iron, [[200, 208], [202, 240], [198, 264]], 1.6, 1.6, 2, 7)];
+const CORE2 = [E(M.rot, 170, 150, 22, 26, 6, 0, 1), E(M.ember, 170, 150, 16, 20, 10, 0, 3), E(M.ember, 163, 142, 6, 8, 5, 0, 8), chain(M.ember, [[170, 130], [178, 150], [170, 170]], 1.4, 1.4, 2, 9), chain(M.rot, [[154, 134], [140, 120]], 3, 2, 3, 2), chain(M.rot, [[186, 134], [200, 120]], 3, 2, 3, 2), chain(M.rot, [[152, 166], [140, 186]], 3, 2, 3, 2), chain(M.rot, [[188, 166], [200, 186]], 3, 2, 3, 2)];
+
+const CLAWS = [[60, 248, 34, 282], [64, 252, 48, 290], [70, 254, 64, 294], [76, 250, 82, 288], [54, 240, 32, 254]];
+const RARM1 = [
+  poly(M.cloth, [[126, 108], [152, 114], [142, 158], [118, 152], [114, 126]], 4, 5),
+  E(M.flesh, 134, 124, 17, 17, 7, 0, 1), L(M.flesh, 136, 122, 96, 176, 17, 13, 9, 1), L(M.flesh, 96, 176, 72, 232, 13, 9.5, 8, 1), E(M.flesh, 96, 176, 14, 14, 7, 0, 2),
+  L(M.bone, 102, 160, 88, 142, 3.4, .5, 3, 5), L(M.bone, 90, 190, 70, 184, 3.4, .5, 3, 5), L(M.bone, 112, 148, 104, 130, 3, .5, 3, 5), E(M.rot, 118, 150, 7, 5, 3, 30, 3),
+  E(M.flesh, 66, 245, 15, 13, 7, 0, 3), CLAWS.map(c => L(M.bone, c[0], c[1], c[2], c[3], 4.6, .9, 4, 6)), CLAWS.map(c => L(M.rot, c[0], c[1], c[0] + (c[2] - c[0]) * .35, c[1] + (c[3] - c[1]) * .35, 4.8, 3.4, 4, 5))];
+const LARM1 = [
+  poly(M.cloth, [[214, 108], [188, 114], [198, 158], [222, 152], [226, 126]], 4, 5),
+  E(M.flesh, 206, 124, 17, 17, 7, 0, 1), L(M.flesh, 204, 122, 246, 172, 17, 13, 9, 1), L(M.flesh, 246, 172, 262, 222, 13, 9.5, 8, 1), E(M.flesh, 246, 172, 14, 14, 7, 0, 2),
+  L(M.bone, 238, 160, 252, 142, 3.4, .5, 3, 5), L(M.bone, 252, 190, 270, 186, 3.4, .5, 3, 5), E(M.flesh, 264, 232, 14, 12, 7, 0, 3), L(M.bone, 255, 238, 250, 252, 3.6, 1.6, 3, 6), L(M.bone, 262, 242, 260, 256, 3.6, 1.6, 3, 6), L(M.bone, 270, 240, 274, 254, 3.6, 1.6, 3, 6),
+  L(M.iron, 266, 240, 274, 268, 1.7, 1.7, 2, 4), E(M.iron, 276, 284, 17, 15, 9, 0, 3), E(M.void, 276, 284, 9, 8, 3, 0, 5), E(M.ember, 276, 285, 5.5, 5, 5, 0, 7), L(M.bone, 262, 284, 290, 284, 2, 2, 3, 6), L(M.bone, 276, 270, 276, 298, 2, 2, 3, 6)];
+const RARM2 = RARM1.concat([L(M.bone, 84, 204, 60, 196, 3.2, .4, 3, 7), L(M.bone, 100, 142, 94, 118, 3.2, .4, 3, 7), E(M.rot, 80, 214, 9, 7, 4, 20, 4), L(M.bone, 138, 134, 126, 112, 3, .4, 3, 7), L(M.ember, 82, 204, 70, 230, 1.2, 1, 2, 8)]);
+const LARM2 = LARM1.concat([L(M.bone, 256, 204, 280, 196, 3.2, .4, 3, 7), L(M.bone, 240, 142, 246, 118, 3.2, .4, 3, 7), E(M.rot, 260, 214, 9, 7, 4, -20, 4), L(M.bone, 202, 134, 214, 112, 3, .4, 3, 7), E(M.ember, 276, 285, 8, 7, 6, 0, 8)]);
+const tentacle = (pts, r) => [chain(M.rot, bez(pts[0], pts[1], pts[2], 9), r, 1.6, 4, 0), bez(pts[0], pts[1], pts[2], 9).filter((_, i) => i % 2 && i < 9).map(p => E(M.ember, p[0], p[1], 1.6, 1.6, 1.5, 0, 6))];
+const TENDRILS2 = [tentacle([[150, 214], [96, 246], [64, 292]], 11), tentacle([[190, 214], [244, 246], [276, 292]], 11), tentacle([[132, 200], [70, 212], [30, 262]], 9), tentacle([[208, 200], [270, 212], [310, 262]], 9), tentacle([[166, 226], [150, 262], [128, 298]], 8), tentacle([[174, 226], [192, 262], [216, 298]], 8)];
+
+const PHASE = { 1: { wings: WINGS1, torso: TORSO1, head: HEAD1, rightArm: RARM1, leftArm: LARM1 }, 2: { wings: WINGS2, torso: TORSO2, head: HEAD2, rightArm: RARM2, leftArm: LARM2, core: CORE2, tendrils: TENDRILS2 } };
+const cache = {};
+function get(K, mk) {
+  K = Math.round(K * 20) / 20; if (cache[K]) return cache[K];
+  const o = { K }; [1, 2].forEach(ph => { o[ph] = {}; Object.keys(PHASE[ph]).forEach(k => { o[ph][k] = bake(PHASE[ph][k], K, mk); }); });
+  return (cache[K] = o);
+}
+return { get, bake, M, RAMPS, E, L, P, X, hash, bez, chain, mir, ring, poly };
+})();
+
+/* ============================================================================
+   V21 — FASE 6: O TOPO DA TORRE · BOSS COLOSSAL "SERAFIM ESFOLADO DO ECLIPSE" (2 FASES)
+   ============================================================================ */
+(function () {
+'use strict';
+const BID = 'serafim_eclipse', rnd = n => Math.floor(Math.random() * n), hs = GTB.hash, nowS = () => performance.now() / 1000, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const LW = () => Number(canvas.dataset.logicalWidth) || 480;
+
+/* ---------- 1. TEMPLATE DO BOSS ---------- */
+const P1 = [
+  { id: 'garra_ruina', name: 'Garra da Ruína', requires: 'rightArm', dmg: 170, status: 'bleed', msg: 'rasga o ar com a Garra da Ruína, estilhaçando o chão.' },
+  { id: 'incenso_profano', name: 'Incenso Profano', requires: 'leftArm', dmg: 0, partyMindDmg: 14, partyCursed: true, msg: 'balança o Turíbulo de Ossos e a fumaça sussurra nomes esquecidos.' },
+  { id: 'tempestade_asas', name: 'Tempestade de Asas Esfoladas', requires: 'wings', dmg: 150, aoeAll: true, msg: 'bate as asas esfoladas e uma chuva de carne e espinhos varre a arena.' },
+  { id: 'espinhos_eclipse', name: 'Invocação de Espinhos', dmg: 75, multiHit: 3, status: 'bleed', msg: 'cravos de ferro brotam do chão sob a luz do eclipse.' },
+  { id: 'sussurro_eclipse', name: 'Sussurro do Eclipse', dmg: 50, mindDmg: 20, extraStatus: 'panic', msg: 'o rosto sem pele sussurra com uma voz que não é sua.' }];
+const P2 = [
+  { id: 'rajada_horror', name: 'Rajada do Horror', dmg: 170, aoeAll: true, msg: 'abre as asas ossudas e uma onda de carne dilacera todo o grupo.' },
+  { id: 'dreno_abissal', name: 'Dreno Abissal', dmg: 0, partyMindDmg: 24, partyCursed: true, msg: 'seus olhos múltiplos se abrem e sugam a sanidade de todos.' },
+  { id: 'acoite_tentaculos', name: 'Açoite de Tentáculos', requires: 'tendrils', dmg: 80, multiHit: 4, status: 'bleed', msg: 'tentáculos abissais chicoteiam em todas as direções.' },
+  { id: 'garra_desperta', name: 'Garra da Ruína Desperta', requires: 'rightArm', dmg: 195, status: 'bleed', extraStatus: 'fracture', msg: 'esmaga o ar com a garra, partindo ossos à distância.' },
+  { id: 'olhares_vazio', name: 'Olhares do Vazio', dmg: 80, mindDmg: 30, extraStatus: 'panic', stunTarget: true, msg: 'o olhar do vazio paralisa e queima a mente.' },
+  { id: 'pulso_nucleo', name: 'Pulso do Núcleo', requires: 'core', dmg: 130, aoeAll: true, partyMindDmg: 12, msg: 'o núcleo exposto pulsa em onda carmesim.' }];
+const SP1 = { name: 'Sentença do Serafim', dmg: 205, status: 'bleed', coinToss: true }, SP2 = { name: 'Ruína Cataclísmica', dmg: 205, status: 'bleed', coinToss: true, aoe: true };
+ENEMY_TEMPLATES[BID] = {
+  spriteId: BID, displayName: 'O Serafim Esfolado do Eclipse', levelRange: 'Nv. 30 · Chefe Supremo (2 Fases)',
+  lore: 'Fusão profana de catedral e carne: um serafim sem pele, costelas à mostra, auréola de ferro espinhoso partida e vestes eclesiásticas encharcadas de sangue. Ao cair abaixo da metade da vida, a armadura ritual se estilhaça e desperta o Horror Desperto: núcleo pulsante exposto, olhos múltiplos e tentáculos abissais.',
+  soulDrop: 25, hp: 2400, atk: 85, def: 12, magDef: 10, spd: 20, category: 'undead', xpBase: 900, weakPoint: 'head', isBoss: true,
+  limbs: {
+    head: { name: 'Coroa Astral', hp: 330, maxHp: 330, hit: 0.48, severed: false }, torso: { name: 'Núcleo Carnal', hp: 900, maxHp: 900, hit: 0.88, severed: false },
+    rightArm: { name: 'Garra da Ruína', hp: 420, maxHp: 420, hit: 0.72, severed: false }, leftArm: { name: 'Turíbulo de Ossos', hp: 420, maxHp: 420, hit: 0.72, severed: false },
+    wings: { name: 'Asas Esfoladas', hp: 520, maxHp: 520, hit: 0.68, severed: false }
+  },
+  specialAttack: SP1, abilities: P1, abilitiesP2: P2, specialAttackP2: SP2,
+  dialogues: [{ text: 'Encarar o eclipse em silêncio.', outcome: 'hesitate', msg: 'O Serafim hesita, ofuscado pela própria lua.' }, { text: 'Blasfemar contra o altar.', outcome: 'enrage', msg: 'A torre inteira estremece de ódio.' }],
+  loot: ['elixir_sangue', 'banquete_sagrado']
+};
+ITEMS_DB.aureola_ferro_partida = { name: 'Auréola de Ferro Partida', type: 'accessory', unique: true, atk: 8, magAtk: 8, def: 6, magDef: 6, desc: 'Fragmento da coroa do Serafim Esfolado do Eclipse. Aumenta ataque e resistência.' };
+UNIQUE_DROPS[BID] = ['aureola_ferro_partida'];
+
+/* ---------- 2. ANDAR 6: SALAS ---------- */
+window.gtSummitRooms = () => [
+  { id: 115, gx: 1, gy: 1, name: '115. Escadaria do Cume', tag: 'Cama / Fogueira', floor: 'throne', exits: { N: 116 }, desc: 'Topo da Torre — os últimos degraus antes do altar. O vento uiva lá fora.', bed: true, campfire: { x: 13, y: 3 }, enemies: [], chests: [{ x: 4, y: 4, opened: false, loot: ['bandagem', 'elixir_sangue', 'banquete_sagrado'] }], props: [{ type: 'rug', x: 9, y: 5 }], traps: [] },
+  { id: 116, gx: 1, gy: 0, name: '116. Altar do Eclipse', tag: 'Guardião', floor: 'summit', summit: true, exits: { S: 115 }, desc: 'Topo da Torre — uma passarela ritualística exposta ao céu tempestuoso. No altar, algo aguarda.', bed: false, enemies: [{ type: BID, name: 'Serafim Esfolado do Eclipse', level: 30, x: 9.5, y: 4, isBoss: true, stationary: true, alerted: true }], chests: [], props: [], traps: [] }];
+const BRAZ = [[5, 3], [14, 3], [6, 7], [13, 7]];
+const summitCells = () => { const s = new Set(); for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) { const u = (x + .5 - 10) / 7.4, v = (y + .5 - 5) / 4.4; if (u * u + v * v <= 1) s.add(x + ',' + y); } for (let y = 9; y < 15; y++) { s.add('9,' + y); s.add('10,' + y); } BRAZ.forEach(b => s.delete(b[0] + ',' + b[1])); return s; };
+const _brt = window.buildRoomTiles;
+window.buildRoomTiles = function (room) {
+  const g = _brt.apply(this, arguments); if (!room || !room.summit) return g; const cells = summitCells();
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) g[y][x] = cells.has(x + ',' + y) ? 'floor' : ((x === 0 || y === 0 || x === 19 || y === 14) ? 'wall' : 'abyss');
+  return g;
+};
+
+/* ---------- 3. SFX ---------- */
+function sfx(kind) {
+  try {
+    if (!audioEnabled || !audioCtx || !masterGainNode) return; const t = audioCtx.currentTime, g = audioCtx.createGain(); g.connect(masterGainNode);
+    if (kind === 'rumble') { const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(64, t); o.frequency.exponentialRampToValueAtTime(22, t + 2.2); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + 2.4); o.connect(g); o.start(t); o.stop(t + 2.5); }
+    const n = audioCtx.createBuffer(1, audioCtx.sampleRate * (kind === 'thunder' ? 1.6 : .7), audioCtx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, kind === 'thunder' ? 1.6 : 2.4);
+    if (kind === 'thunder' || kind === 'shatter' || kind === 'rumble') { const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(); s.buffer = n; f.type = kind === 'shatter' ? 'highpass' : 'lowpass'; f.frequency.value = kind === 'shatter' ? 1800 : 260; const g2 = audioCtx.createGain(); g2.gain.value = kind === 'thunder' ? .5 : .35; s.connect(f); f.connect(g2); g2.connect(masterGainNode); s.start(t); }
+  } catch (e) { }
+}
+
+/* ---------- 4. CENÁRIO DE EXPLORAÇÃO: o Topo da Torre ---------- */
+let summitBg = null;
+function bakeSummit() {
+  const c = mkc(480, 360), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const sky = g.createLinearGradient(0, 0, 0, 360); sky.addColorStop(0, '#04020a'); sky.addColorStop(.32, '#150a20'); sky.addColorStop(.6, '#3a0e1c'); sky.addColorStop(1, '#0d0509'); g.fillStyle = sky; g.fillRect(0, 0, 480, 360);
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,${190 + hs(i, 3) * 60 | 0},180,${.2 + hs(i, 4) * .5})`; g.fillRect(hs(i, 1) * 480 | 0, hs(i, 2) * 150 | 0, 1, 1); }
+  const ex = 92, ey = 56, er = 30, rg = g.createRadialGradient(ex, ey, er * .9, ex, ey, er + 95); rg.addColorStop(0, 'rgba(255,70,40,.8)'); rg.addColorStop(.25, 'rgba(190,20,30,.35)'); rg.addColorStop(1, 'rgba(120,10,30,0)'); g.fillStyle = rg; g.fillRect(0, 0, 330, 220);
+  g.fillStyle = '#060309'; g.beginPath(); g.arc(ex, ey, er, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,125,75,.95)'; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey, er + 1, -.2 * Math.PI, .6 * Math.PI); g.stroke();
+  [[330, 150, 26], [372, 138, 46], [410, 152, 20], [452, 132, 38], [40, 142, 30], [150, 150, 18], [210, 146, 24]].forEach(([x, y, h]) => { g.fillStyle = '#09050d'; g.beginPath(); g.moveTo(x - 6, y + 40); g.lineTo(x - 5, y - h + 8); g.lineTo(x, y - h - 8); g.lineTo(x + 5, y - h + 8); g.lineTo(x + 6, y + 40); g.fill(); });
+  for (let L = 0; L < 3; L++) for (let i = 0; i < 30; i++) { const x = hs(i, 10 + L) * 520 - 20, y = 170 + L * 62 + hs(i, 20 + L) * 40, rx = 40 + hs(i, 30 + L) * 60, ry = 8 + hs(i, 40) * 12; g.fillStyle = ['#190c1e', '#130919', '#0e0612'][L]; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = `rgba(120,24,40,${.22 - L * .05})`; g.beginPath(); g.ellipse(x - 6, y - ry * .55, rx * .8, ry * .35, 0, 0, 7); g.fill(); }
+  const cells = summitCells(), has = (x, y) => cells.has(x + ',' + y);
+  /* chaves gigantes */
+  [[60, 244, 20, 330], [420, 250, 468, 340], [30, 200, 8, 350]].forEach(([x1, y1, x2, y2]) => { const n = 12; for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; g.save(); g.translate(x, y); g.rotate(Math.atan2(y2 - y1, x2 - x1) + (i % 2 ? 1.57 : 0)); g.fillStyle = '#0a0810'; g.beginPath(); g.ellipse(0, 0, 8, 5, 0, 0, 7); g.fill(); g.strokeStyle = '#3d3c4c'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 6, 3.4, 0, 0, 7); g.stroke(); g.restore(); } });
+  /* paredão da plataforma (rochedo abaixo) */
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) if (has(x, y) && !has(x, y + 1) && y < 14) { for (let k = 0; k < 14; k++) { g.fillStyle = k % 5 === 4 ? '#0c0a10' : (hs(x, y + k) > .5 ? '#1d1a23' : '#16131b'); g.fillRect(x * 24, y * 24 + 24 + k, 24, 1); } if (hs(x, y) > .55) { for (let i = 0; i < 9; i++) { g.fillStyle = '#4a4a5a'; g.fillRect(x * 24 + 10, y * 24 + 38 + i * 5, 3, 3); } } }
+  /* pedra ritual */
+  cells.forEach(k => { const [x, y] = k.split(',').map(Number), px = x * 24, py = y * 24, base = 54 + hs(x, y) * 14; g.fillStyle = `rgb(${base},${base - 4},${base + 8})`; g.fillRect(px, py, 24, 24); for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(0,0,0,${.1 + hs(x + i, y) * .12})`; g.fillRect(px + hs(x, y + i) * 20 | 0, py + hs(y, x + i) * 20 | 0, 3 + hs(i, x) * 6 | 0, 2); } g.fillStyle = '#1b1822'; g.fillRect(px, py + 23, 24, 1); g.fillRect(px + 23, py, 1, 24); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px, py, 24, 1);
+    if (hs(x * 3, y * 7) > .72) { g.strokeStyle = '#0a080d'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + 3, py + 4); g.lineTo(px + 11, py + 11); g.lineTo(px + 9, py + 19); g.lineTo(px + 20, py + 23); g.stroke(); if (hs(x, y * 5) > .5 && y < 8) { g.strokeStyle = 'rgba(255,70,40,.55)'; g.beginPath(); g.moveTo(px + 11, py + 11); g.lineTo(px + 9, py + 19); g.stroke(); } } });
+  /* círculo ritual */
+  g.save(); g.translate(240, 124); g.scale(1, .86); g.strokeStyle = 'rgba(190,30,36,.75)'; g.lineWidth = 2; [78, 56].forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }); g.lineWidth = 1.4; g.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 4 * Math.PI / 5; g.lineTo(Math.cos(a) * 56, Math.sin(a) * 56); } g.closePath(); g.stroke(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; g.fillStyle = 'rgba(210,60,50,.7)'; g.fillRect(Math.cos(a) * 67 - 1, Math.sin(a) * 67 - 2, 2, 4); } g.restore();
+  /* altar */
+  [[44, 15, '#2a2630'], [34, 11, '#38333f'], [24, 8, '#4a4552']].forEach(([rx, ry, col], i) => { g.fillStyle = col; g.beginPath(); g.ellipse(240, 140 - i * 5, rx, ry, 0, 0, 7); g.fill(); }); g.fillStyle = 'rgba(130,10,16,.8)'; g.beginPath(); g.ellipse(236, 134, 12, 4, 0, 0, 7); g.fill();
+  /* balaustrada e pináculos nas bordas */
+  cells.forEach(k => { const [x, y] = k.split(',').map(Number), px = x * 24, py = y * 24; const edge = (dx, dy, rx, ry, w, h) => { if (!has(x + dx, y + dy) && !(y + dy > 13)) { g.fillStyle = '#25212c'; g.fillRect(px + rx, py + ry, w, h); g.fillStyle = '#5a5365'; g.fillRect(px + rx, py + ry, w, 1); } };
+    edge(0, -1, 0, 0, 24, 4); edge(-1, 0, 0, 0, 4, 24); edge(1, 0, 20, 0, 4, 24); edge(0, 1, 0, 20, 24, 4);
+    if (!has(x, y - 1) && (x + y) % 3 === 0) { g.fillStyle = '#1b1822'; g.beginPath(); g.moveTo(px + 4, py + 4); g.lineTo(px + 8, py - 16); g.lineTo(px + 12, py + 4); g.fill(); g.fillStyle = '#4a4455'; g.fillRect(px + 7, py - 14, 1, 16); } });
+  /* gárgulas quebradas */
+  [[84, 52], [396, 52], [60, 150], [420, 150], [126, 232], [354, 232]].forEach(([x, y], i) => { g.fillStyle = '#17141d'; g.beginPath(); g.moveTo(x - 9, y + 12); g.lineTo(x - 8, y); g.lineTo(x - 4, y - 8); g.lineTo(x - 5, y - 14); g.lineTo(x, y - 10); g.lineTo(x + 5, y - 14); g.lineTo(x + 4, y - 8); g.lineTo(x + 8, y); g.lineTo(x + 9, y + 12); g.fill(); g.fillStyle = '#6a2a30'; g.fillRect(x - 3, y - 6, 2, 1); g.fillRect(x + 2, y - 6, 2, 1); if (i % 2) { g.fillStyle = '#17141d'; g.fillRect(x + 8, y - 4, 10, 3); g.fillStyle = '#0b090e'; g.fillRect(x + 14, y - 1, 6, 4); } g.fillStyle = 'rgba(170,60,50,.45)'; g.fillRect(x - 9, y + 1, 1, 10); });
+  BRAZ.forEach(([x, y]) => { const px = x * 24 + 12, py = y * 24 + 12; g.fillStyle = '#17141d'; g.fillRect(px - 8, py + 2, 16, 10); g.fillStyle = '#2d2937'; g.fillRect(px - 9, py - 2, 18, 5); g.fillStyle = '#0a080d'; g.fillRect(px - 7, py - 3, 14, 2); g.fillStyle = '#6a2a1e'; g.fillRect(px - 6, py - 4, 12, 1); });
+  return c;
+}
+window.gtSummitBgImg = room => (room && room.summit) ? (summitBg || (summitBg = bakeSummit())) : null;
+
+const ash = Array.from({ length: 70 }, (_, i) => ({ x: hs(i, 1) * 480, y: hs(i, 2) * 360, v: 8 + hs(i, 3) * 26, s: hs(i, 4), k: hs(i, 5) }));
+let lastT = 0, lastK = -1;
+window.gtSummitFx = function (t, room, p) {
+  const dt = clamp(t - lastT, 0, .06); lastT = t;
+  /* portal ascendente: guardião do Andar 5 derrotado */
+  if (gameState.floor === 5 && room && room.stairsOpen && room.stairsPos) { const sp = room.stairsPos, sx = sp.x != null ? sp.x : sp[0], sy = sp.y != null ? sp.y : sp[1]; if (sx != null) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createLinearGradient(0, sy - 120, 0, sy + 10); gr.addColorStop(0, 'rgba(255,200,110,0)'); gr.addColorStop(1, `rgba(255,${150 + Math.sin(t * 3) * 30},80,.42)`); ctx.fillStyle = gr; ctx.fillRect(sx - 16, sy - 120, 32, 130); for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(255,210,130,${.5 - i * .14})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(sx, sy - ((t * 30 + i * 36) % 110), 16 - i, 5, 0, 0, 7); ctx.stroke(); } ctx.restore(); } }
+  if (!room || !room.summit) return;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; const am = ctx.createRadialGradient(96, 60, 10, 240, 190, 330); am.addColorStop(0, 'rgba(120,36,56,.55)'); am.addColorStop(1, 'rgba(46,22,52,.42)'); ctx.fillStyle = am; ctx.fillRect(0, 0, 480, 360); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  BRAZ.forEach(([x, y], i) => { const px = x * 24 + 12, py = y * 24 + 6; const gl = ctx.createRadialGradient(px, py, 2, px, py, 78 + Math.sin(t * 11 + i) * 5); gl.addColorStop(0, 'rgba(255,140,50,.5)'); gl.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = gl; ctx.fillRect(px - 90, py - 90, 180, 180); for (let k = 0; k < 6; k++) { const h = 8 + hs(k, i) * 10 + Math.sin(t * 13 + k * 2 + i) * 3, fx = px - 6 + k * 2.4; ctx.fillStyle = k % 2 ? '#ff7a2a' : '#ffc35a'; ctx.fillRect(fx | 0, (py - h) | 0, 3, h | 0); } });
+  const bs = room.enemyStates && room.enemyStates.find(e => e.type === BID && e.alive), near = bs && p ? clamp(1 - Math.hypot(p.px - bs.px, p.py - bs.py) / 230, 0, 1) : 0;
+  const sg = ctx.createRadialGradient(240, 130, 6, 240, 130, 100 + near * 40); sg.addColorStop(0, `rgba(255,40,36,${.3 + .2 * near + Math.sin(t * 2.4) * .06})`); sg.addColorStop(1, 'rgba(160,10,20,0)'); ctx.fillStyle = sg; ctx.fillRect(130, 20, 220, 220); ctx.restore();
+  ash.forEach(a => { a.x -= a.v * dt * (1 + a.s); a.y += (a.k - .35) * 12 * dt + Math.sin(t * 1.3 + a.s * 9) * .2; if (a.x < -4) { a.x = 484; a.y = Math.random() * 360; } if (a.y < 0) a.y = 360; if (a.y > 360) a.y = 0; ctx.fillStyle = a.k > .7 ? 'rgba(255,120,60,.8)' : 'rgba(190,180,190,.45)'; ctx.fillRect(a.x | 0, a.y | 0, a.k > .7 ? 2 : 1, 1); });
+  const K = Math.floor(t / 5.5), ph = t - K * 5.5;
+  if (hs(K, 77) > .4 && ph < .5) { const f = ph < .08 ? ph / .08 : Math.max(0, 1 - (ph - .08) / .42); ctx.fillStyle = `rgba(190,205,255,${f * .3})`; ctx.fillRect(0, 0, 480, 360); if (ph < .3) { ctx.strokeStyle = `rgba(230,235,255,${f})`; ctx.lineWidth = 2; ctx.beginPath(); let x = 140 + hs(K, 3) * 260, y = 0; ctx.moveTo(x, y); for (let i = 0; i < 9; i++) { x += (hs(K, i + 9) - .5) * 40; y += 22; ctx.lineTo(x, y); } ctx.stroke(); } if (lastK !== K) { lastK = K; sfx('thunder'); } }
+};
+
+/* ---------- 5. ARENA DE COMBATE ---------- */
+const arenaCache = {};
+function bakeArena(W, ph) {
+  const c = mkc(W, 360), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const sky = g.createLinearGradient(0, 0, 0, 252); if (ph === 1) { sky.addColorStop(0, '#04020a'); sky.addColorStop(.5, '#160a22'); sky.addColorStop(1, '#3b1220'); } else { sky.addColorStop(0, '#0a0204'); sky.addColorStop(.45, '#3a0610'); sky.addColorStop(1, '#841618'); }
+  g.fillStyle = sky; g.fillRect(0, 0, W, 252);
+  for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,${190 + hs(i, 3) * 60 | 0},180,${(.2 + hs(i, 4) * .5) * (ph === 1 ? 1 : .5)})`; g.fillRect(hs(i, 1) * W | 0, hs(i, 2) * 200 | 0, 1, 1); }
+  const ex = Math.round(W * .27), ey = 84, er = ph === 1 ? 44 : 54, cr = ph === 1 ? 110 : 170, rg = g.createRadialGradient(ex, ey, er * .9, ex, ey, er + cr); rg.addColorStop(0, ph === 1 ? 'rgba(255,70,40,.8)' : 'rgba(255,40,30,.95)'); rg.addColorStop(.25, ph === 1 ? 'rgba(190,20,30,.38)' : 'rgba(210,20,24,.5)'); rg.addColorStop(1, 'rgba(120,10,30,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, 252);
+  g.fillStyle = '#060309'; g.beginPath(); g.arc(ex, ey, er, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,125,75,.95)'; g.lineWidth = ph === 1 ? 2 : 3; g.beginPath(); g.arc(ex, ey, er + 1, -.2 * Math.PI, .6 * Math.PI); g.stroke();
+  if (ph === 2) for (let i = 0; i < 16; i++) { const x = ex - er + hs(i, 2) * er * 2; g.fillStyle = 'rgba(190,16,20,.8)'; g.fillRect(x | 0, ey + er - 4, 2, 10 + hs(i, 7) * 40 | 0); }
+  for (let i = 0; i < 9; i++) { const x = W * (.04 + i * .12) + hs(i, 8) * 20, h = 34 + hs(i, 9) * 58; g.fillStyle = '#09050d'; g.beginPath(); g.moveTo(x - 8, 236); g.lineTo(x - 6, 236 - h + 10); g.lineTo(x, 236 - h - 12); g.lineTo(x + 6, 236 - h + 10); g.lineTo(x + 8, 236); g.fill(); }
+  [.07, .5, .94].forEach(fx => { const x = Math.round(W * fx); for (let i = 0; i < 14; i++) { g.save(); g.translate(x, i * 15 - 6); g.fillStyle = '#0a0810'; g.beginPath(); g.ellipse(0, 0, i % 2 ? 4 : 9, i % 2 ? 9 : 4, 0, 0, 7); g.fill(); g.strokeStyle = '#46455a'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, i % 2 ? 2.4 : 6.6, i % 2 ? 6.6 : 2.4, 0, 0, 7); g.stroke(); g.restore(); } });
+  const fl = g.createLinearGradient(0, 250, 0, 360); fl.addColorStop(0, '#2a2530'); fl.addColorStop(1, '#14111a'); g.fillStyle = fl; g.fillRect(0, 250, W, 110);
+  for (let r = 0, y = 252; y < 360; r++, y += 12 + r * 2) { g.fillStyle = '#0c0a10'; g.fillRect(0, y, W, 1); const step = 36 + r * 14; for (let x = (r % 2) * step / 2 - 20; x < W; x += step) { g.fillRect(x | 0, y, 1, 12 + r * 2); if (hs(x, y) > .8) { g.fillStyle = ph === 1 ? 'rgba(160,30,34,.55)' : 'rgba(255,70,40,.85)'; g.fillRect((x + 4) | 0, y + 3, 14, 1); g.fillRect((x + 11) | 0, y + 3, 1, 7); g.fillStyle = '#0c0a10'; } } }
+  g.fillStyle = '#6a6478'; g.fillRect(0, 250, W, 2); g.strokeStyle = ph === 1 ? 'rgba(200,36,40,.7)' : 'rgba(255,60,44,.95)'; g.lineWidth = 2; const cx = Math.round(W * .72); g.beginPath(); g.ellipse(cx, 306, 190, 36, 0, 0, 7); g.stroke(); g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, 306, 128, 24, 0, 0, 7); g.stroke(); for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14; g.fillStyle = ph === 1 ? 'rgba(210,60,50,.7)' : 'rgba(255,150,80,.9)'; g.fillRect(cx + Math.cos(a) * 159 - 1, 306 + Math.sin(a) * 30 - 1, 2, 3); }
+  for (let side = 0; side < 2; side++) { const x = side ? W - 34 : 34; g.fillStyle = '#100d15'; g.fillRect(x - 30, 238, 60, 14); g.fillStyle = '#585267'; g.fillRect(x - 30, 238, 60, 1); for (let k = 0; k < 4; k++) g.fillRect(x - 26 + k * 16, 224, 5, 14); g.fillStyle = '#17141d'; g.beginPath(); g.moveTo(x - 14, 238); g.lineTo(x - 13, 206); g.lineTo(x - 7, 192); g.lineTo(x - 10, 180); g.lineTo(x, 186); g.lineTo(x + 10, 180); g.lineTo(x + 7, 192); g.lineTo(x + 13, 206); g.lineTo(x + 14, 238); g.fill(); g.fillStyle = '#b02a2a'; g.fillRect(x - 6, 194, 3, 2); g.fillRect(x + 3, 194, 3, 2); g.fillStyle = '#0b090e'; if (side) g.fillRect(x - 24, 212, 12, 5); else g.fillRect(x + 12, 212, 12, 5); }
+  return c;
+}
+function cloudStrip(W, ph) { const c = mkc(W, 120), g = c.getContext('2d'); for (let i = 0; i < 26; i++) { const x = hs(i, 11) * W, y = 40 + hs(i, 12) * 70, rx = 50 + hs(i, 13) * 80, ry = 8 + hs(i, 14) * 12; [x, x - W, x + W].forEach(xx => { g.fillStyle = ph === 1 ? 'rgba(22,10,30,.85)' : 'rgba(60,8,16,.85)'; g.beginPath(); g.ellipse(xx, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = ph === 1 ? 'rgba(130,28,44,.22)' : 'rgba(255,60,40,.3)'; g.beginPath(); g.ellipse(xx - 8, y - ry * .5, rx * .8, ry * .35, 0, 0, 7); g.fill(); }); } return c; }
+const embers = Array.from({ length: 90 }, (_, i) => ({ x: hs(i, 1), y: hs(i, 2), v: .02 + hs(i, 3) * .07, k: hs(i, 4) }));
+let aLast = 0;
+function bossOf() { const c = gameState.combat; return c && c.enemies.find(e => e.type === BID); }
+window.gtSummitCombatBg = function (W) {
+  const en = bossOf(); if (!en) return false; const t = nowS(), dt = clamp(t - aLast, 0, .06); aLast = t;
+  const dph = (en.phase === 2 && (t - (en.phaseT0 || 0)) >= .9) ? 2 : 1, key = W + ':' + dph, A = arenaCache[key] || (arenaCache[key] = { bg: bakeArena(W, dph), cl: cloudStrip(W, dph) });
+  ctx.drawImage(A.bg, 0, 0); const off1 = (t * 6 * (dph === 2 ? 2.2 : 1)) % W, off2 = (t * 14 * (dph === 2 ? 2.2 : 1)) % W;
+  ctx.globalAlpha = .9; ctx.drawImage(A.cl, -off1, 128); ctx.drawImage(A.cl, W - off1, 128); ctx.globalAlpha = .75; ctx.drawImage(A.cl, -off2, 176); ctx.drawImage(A.cl, W - off2, 176); ctx.globalAlpha = 1;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  [[W * .1, 262], [W * .93, 272]].forEach(([x, y], i) => { const gl = ctx.createRadialGradient(x, y - 10, 2, x, y - 10, 70 + Math.sin(t * 11 + i) * 5); gl.addColorStop(0, 'rgba(255,140,50,.45)'); gl.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 80, y - 90, 160, 160); for (let k = 0; k < 7; k++) { const h = 10 + hs(k, i) * 14 + Math.sin(t * 13 + k * 2 + i) * 4; ctx.fillStyle = k % 2 ? '#ff7a2a' : '#ffc35a'; ctx.fillRect((x - 9 + k * 3) | 0, (y - h) | 0, 3, h | 0); } });
+  embers.forEach(a => { a.x -= a.v * dt * (dph === 2 ? 2.4 : 1) * .6; a.y += (a.k - (dph === 2 ? .8 : .35)) * dt * .18; if (a.x < 0) { a.x = 1; a.y = Math.random(); } if (a.y < 0) a.y = 1; if (a.y > 1) a.y = 0; ctx.fillStyle = a.k > .6 ? 'rgba(255,130,60,.85)' : (dph === 2 ? 'rgba(255,60,50,.7)' : 'rgba(200,190,200,.4)'); ctx.fillRect((a.x * W) | 0, (a.y * 340) | 0, a.k > .6 ? 2 : 1, 1); });
+  ctx.restore();
+  const K = Math.floor(t / (dph === 2 ? 3.2 : 6.5)), ph = t - K * (dph === 2 ? 3.2 : 6.5);
+  if (hs(K, 55) > .35 && ph < .45) { const f = ph < .07 ? ph / .07 : Math.max(0, 1 - (ph - .07) / .38); ctx.fillStyle = `rgba(200,210,255,${f * (dph === 2 ? .22 : .26)})`; ctx.fillRect(0, 0, W, 252); if (ph < .25) { ctx.strokeStyle = `rgba(235,240,255,${f})`; ctx.lineWidth = 2; ctx.beginPath(); let x = W * (.15 + hs(K, 3) * .5), y = 0; ctx.moveTo(x, y); for (let i = 0; i < 8; i++) { x += (hs(K, i + 9) - .5) * 36; y += 26; ctx.lineTo(x, y); } ctx.stroke(); } if (lastK !== K) { lastK = K; sfx('thunder'); } }
+  return true;
+};
+
+/* ---------- 6. DESENHO DO BOSS (camadas ligadas aos IDs dos membros) ---------- */
+const flashCache = new WeakMap();
+const flashOf = cv => { let f = flashCache.get(cv); if (!f) { f = mkc(cv.width, cv.height); const g = f.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,240,230,.82)'; g.fillRect(0, 0, f.width, f.height); flashCache.set(cv, f); } return f; };
+function stump(g, x, y, r, t, seed) { g.fillStyle = '#070508'; g.beginPath(); g.ellipse(x, y, r + 1.5, r * .8 + 1.5, 0, 0, 7); g.fill(); g.fillStyle = '#4a0d12'; g.beginPath(); g.ellipse(x, y, r, r * .8, 0, 0, 7); g.fill(); g.fillStyle = '#9a1c26'; g.beginPath(); g.ellipse(x, y, r * .62, r * .48, 0, 0, 7); g.fill(); g.fillStyle = '#e6dac4'; g.beginPath(); g.arc(x, y, r * .26, 0, 7); g.fill(); g.fillStyle = '#6a1220'; for (let i = 0; i < 4; i++) { const dx = (i - 1.5) * r * .5, len = 6 + hs(i, seed) * 14 + ((t * 18 + i * 7) % 10); g.fillRect(Math.round(x + dx), Math.round(y + r * .5), 2, Math.round(len)); } }
+const shards = [];
+function drawBoss(en, cx, cy, t) {
+  const W = LW(), K = Math.min(.94, W / 680), art = GTB.get(K, mkc), now = nowS(), dtp = en.phaseT0 ? now - en.phaseT0 : 99, dph = (en.phase === 2 && dtp >= .9) ? 2 : 1, parts = art[dph];
+  const ox = Math.round(cx - 170 * K), ground = 268, oy = Math.round(ground - 296 * K), fr = dph === 2 ? 1.7 : 1, sw = (ph, a) => Math.round(Math.sin(t * 1.9 * fr + ph) * a * K), bob = Math.round(Math.sin(t * 1.6 * fr) * 3 * K);
+  const hit = (en.flashTimer || 0) > 0, trans = dtp < .9, fz = trans && Math.floor(dtp * 18) % 2 === 0, shake = trans ? Math.round((hs(Math.floor(dtp * 40), 1) - .5) * 8) : 0;
+  if (en.flashTimer > 0) en.flashTimer--;
+  const sx = (k, wx, wy) => ox + Math.round(wx * K), sy = (wy) => oy + Math.round(wy * K), sev = k => en.limbs[k] && en.limbs[k].severed;
+  const put = (cv, dx, dy) => { if (!cv) return; ctx.drawImage(hit || fz ? flashOf(cv) : cv, ox + dx + shake, oy + dy); };
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.ellipse(cx, ground + 4, 150 * K, 15 * K, 0, 0, 7); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter'; const ag = ctx.createRadialGradient(cx, oy + 130 * K, 10, cx, oy + 130 * K, 190 * K); ag.addColorStop(0, dph === 2 ? 'rgba(255,50,30,.40)' : 'rgba(170,24,34,.28)'); ag.addColorStop(1, 'rgba(90,10,30,0)'); ctx.fillStyle = ag; ctx.fillRect(cx - 200 * K, oy - 20, 400 * K, 330 * K); ctx.globalCompositeOperation = 'source-over';
+  if (!sev('wings')) put(parts.wings, 0, bob + sw(0, 2)); else { const g = ctx; stump(g, sx(0, 148), sy(112) + bob, 9 * K + 2, t, 1); stump(g, sx(0, 192), sy(112) + bob, 9 * K + 2, t, 2); }
+  if (dph === 2 && !sev('tendrils')) put(parts.tendrils, 0, bob + sw(2, 3));
+  put(parts.torso, 0, bob);
+  if (sev('torso')) { ctx.fillStyle = '#070508'; ctx.beginPath(); ctx.ellipse(sx(0, 170), sy(150) + bob, 34 * K + 2, 44 * K + 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#3a0a10'; ctx.beginPath(); ctx.ellipse(sx(0, 170), sy(150) + bob, 30 * K, 40 * K, 0, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,${60 + Math.sin(t * 6) * 40},30,.8)`; ctx.fillRect(sx(0, 164), sy(140) + bob, 12 * K, 24 * K); }
+  if (dph === 2 && parts.core && !sev('core')) { const pu = 1 + Math.sin(t * 5.4) * .04; ctx.save(); ctx.translate(sx(0, 170), sy(150) + bob); ctx.scale(pu, pu); ctx.translate(-sx(0, 170), -(sy(150) + bob)); put(parts.core, 0, bob); ctx.restore(); }
+  put(parts.head, 0, bob + sw(1, 2)); if (sev('head')) stump(ctx, sx(0, 170), sy(96) + bob, 12 * K + 2, t, 3);
+  if (!sev('rightArm')) put(parts.rightArm, sw(3, 2), bob + sw(4, 3)); else stump(ctx, sx(0, 136), sy(124) + bob, 11 * K + 2, t, 4);
+  if (!sev('leftArm')) put(parts.leftArm, sw(5, 2), bob + sw(6, 3)); else stump(ctx, sx(0, 204), sy(124) + bob, 11 * K + 2, t, 5);
+  /* brilhos emissivos */
+  ctx.globalCompositeOperation = 'lighter'; const ep = .55 + Math.sin(t * (dph === 2 ? 7 : 3)) * .2;
+  if (!sev('head')) [[157, 51], [183, 51]].concat(dph === 2 ? [[141, 36], [199, 36], [134, 54], [206, 54], [148, 24], [192, 24]] : []).forEach(([ex, ey]) => { const g2 = ctx.createRadialGradient(sx(0, ex), sy(ey) + bob, 1, sx(0, ex), sy(ey) + bob, 20 * K); g2.addColorStop(0, `rgba(255,70,40,${ep})`); g2.addColorStop(1, 'rgba(255,40,20,0)'); ctx.fillStyle = g2; ctx.fillRect(sx(0, ex) - 22 * K, sy(ey) + bob - 22 * K, 44 * K, 44 * K); });
+  if (dph === 2 && !sev('core')) { const g3 = ctx.createRadialGradient(sx(0, 170), sy(150) + bob, 2, sx(0, 170), sy(150) + bob, 70 * K); g3.addColorStop(0, `rgba(255,120,50,${.5 + Math.sin(t * 5.4) * .2})`); g3.addColorStop(1, 'rgba(255,40,20,0)'); ctx.fillStyle = g3; ctx.fillRect(sx(0, 100), sy(80) + bob, 140 * K, 140 * K); }
+  if (!sev('leftArm')) { const g4 = ctx.createRadialGradient(sx(0, 276), sy(285) + bob, 1, sx(0, 276), sy(285) + bob, 26 * K); g4.addColorStop(0, 'rgba(255,130,50,.55)'); g4.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = g4; ctx.fillRect(sx(0, 246), sy(255) + bob, 60 * K, 60 * K); }
+  if (en.telegraphingSpecial) { const g5 = ctx.createRadialGradient(cx, oy + 140 * K, 20, cx, oy + 140 * K, 230 * K); g5.addColorStop(0, `rgba(255,30,30,${.25 + Math.abs(Math.sin(t * 8)) * .35})`); g5.addColorStop(1, 'rgba(255,30,30,0)'); ctx.fillStyle = g5; ctx.fillRect(cx - 240 * K, oy - 30, 480 * K, 360 * K); }
+  ctx.globalCompositeOperation = 'source-over';
+  if (!sev('leftArm')) for (let i = 0; i < 4; i++) { const u = ((t * .5 + i * .25) % 1); ctx.fillStyle = `rgba(150,140,150,${.4 * (1 - u)})`; ctx.beginPath(); ctx.arc(sx(0, 276) + Math.sin(u * 6 + i) * 5, sy(272) + bob - u * 50 * K, 3 + u * 5, 0, 7); ctx.fill(); }
+  if (dph === 2 && dtp > .9 && dtp < 1.6) { ctx.fillStyle = `rgba(255,240,220,${.8 * (1 - (dtp - .9) / .7)})`; ctx.fillRect(ox, oy, 340 * K, 300 * K); }
+  if (dtp < 1.7) { if (en.gtShards && en.gtShards.length === 0 && !en.gtShardsDone) { en.gtShardsDone = true; for (let i = 0; i < 80; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 190; en.gtShards.push({ x: cx + (Math.random() - .5) * 60 * K, y: oy + (60 + Math.random() * 120) * K, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, c: ['#444553', '#6f7184', '#d2a447', '#7b2430', '#aa3a40'][i % 5], r: 2 + Math.random() * 4 }); } } }
+  if (en.gtShards) en.gtShards.forEach(s => { s.x += s.vx * .016; s.y += s.vy * .016; s.vy += 260 * .016; ctx.fillStyle = s.c; ctx.fillRect(s.x | 0, s.y | 0, s.r, s.r); });
+  const C = en.limbCoords = {}; const q = (k, x, y) => { C[k] = { x: ox + Math.round(x * K), y: oy + Math.round(y * K) + bob }; }; q('head', 170, 52); q('torso', 170, 152); q('rightArm', 92, 190); q('leftArm', 248, 190); q('wings', 56, 96); q('core', 170, 150); q('tendrils', 170, 252);
+  ctx.restore();
+}
+const _dce = window.drawCustomEnemySprite; window.drawCustomEnemySprite = function (en, cx, cy, t) { if (en && en.type === BID) return drawBoss(en, cx, cy, t); return _dce.apply(this, arguments); };
+const _gf = window.gtFlash; window.gtFlash = function (en) { if (en && en.type === BID) return true; return _gf ? _gf.apply(this, arguments) : false; };
+
+/* ---------- 7. MECÂNICA EM 2 FASES ---------- */
+const _bce = window.buildCombatEnemyInstance;
+window.buildCombatEnemyInstance = function () { const e = _bce.apply(this, arguments); if (e.type === BID) { e.phase = 1; e.gtShards = []; e.name = 'Serafim Esfolado do Eclipse'; } return e; };
+const sup = en => ['rightArm', 'leftArm', 'wings'].filter(k => en.limbs[k] && !en.limbs[k].severed).length;
+const _ade = window.applyDamageToEnemy;
+window.applyDamageToEnemy = function (attacker, enemy, limbKey, dmg, crit, phys) {
+  if (enemy && enemy.type === BID && enemy.phase === 1) { const n = sup(enemy); if (n > 0) { dmg = Math.max(2, Math.floor(dmg * (1 - n * .12))); if (!enemy.gtResistMsg) { enemy.gtResistMsg = true; addLog('🛡 Os membros de suporte do Serafim (braços e asas) o protegem: sua carne resiste a parte do dano. Destrua-os!', 'system'); } } }
+  const r = _ade.call(this, attacker, enemy, limbKey, dmg, crit, phys);
+  try { gtBossCheck(enemy); } catch (e) { console.error('v21', e); } return r;
+};
+function gtBossCheck(en) {
+  if (!en || en.type !== BID || en.phase !== 1 || en.hp <= 0 || en.hp > en.maxHp * .5) return; const c = gameState.combat; if (!c) return;
+  en.phase = 2; en.phaseT0 = nowS(); en.gtShards = []; en.gtShardsDone = false; c.gtCine = { until: performance.now() + 2800 };
+  gameState.screenShake = 22; gameState.hitFlash = 24; sfx('rumble'); sfx('shatter'); en.name = 'O Horror Desperto';
+  addLog('☠ O Serafim Esfolado do Eclipse estremece... A ARMADURA RITUAL SE ESTILHAÇA!', 'blood'); addLog('👁 Sua Forma Desperta rasga a carne: núcleo pulsante exposto, olhos múltiplos e tentáculos abissais. O HORROR DESPERTO!', 'blood');
+  const T = ENEMY_TEMPLATES[BID], F = 1.48;
+  Object.values(en.limbs).forEach(l => { if (l.severed) { l.severed = false; l.hp = Math.round(l.maxHp * .4); } else l.hp = Math.min(l.maxHp, l.hp + Math.round(l.maxHp * .25)); });
+  en.limbs.core = { id: 'core', name: 'Núcleo Pulsante', hp: Math.round(600 * F), maxHp: Math.round(600 * F), hit: .58, severed: false };
+  en.limbs.tendrils = { id: 'tendrils', name: 'Tentáculos Abissais', hp: Math.round(420 * F), maxHp: Math.round(420 * F), hit: .7, severed: false };
+  en.atk = Math.round(en.atk * 1.3); en.spd += 4; en.telegraphingSpecial = null; en.vulnerable = false; en.reflectGuard = 0;
+  en.abilities = T.abilitiesP2.map(a => ({ ...a, dmg: a.dmg > 0 ? Math.round(a.dmg * 1.25) : 0 })); en.specialAttack = { ...T.specialAttackP2, dmg: Math.round(T.specialAttackP2.dmg * 1.25) };
+  spawnFloatingText('FASE 2!', 340, 90, '#ff4040'); addLog('⚠ Membros destruídos regeneram em parte; novos apêndices surgem. +Velocidade, +Ataque e golpes em área contra todo o grupo!', 'blood');
+}
+const _adv = window.advanceToNextCombatTurn;
+window.advanceToNextCombatTurn = function () {
+  const c = gameState.combat; if (c) { const b = c.enemies.find(e => e.type === BID); if (b) gtBossCheck(b); }
+  if (c && c.gtCine) { const rem = c.gtCine.until - performance.now(); if (rem > 0) { c.activePartyIdx = -1; setTimeout(() => { if (gameState.combat === c) window.advanceToNextCombatTurn(); }, rem + 20); return; } c.gtCine = null; }
+  return _adv.apply(this, arguments);
+};
+/* AoE ataque telegrafado: Ruína Cataclísmica (moeda por jogador-alvo) */
+window.gtBossCataclysm = function (enemy, idx, spec, tm, ti) {
+  triggerCoinToss(`💀 ${enemy.name} libera ${spec.name} sobre TODO o grupo! Cara ou Coroa: o sucesso reduz o dano pela metade e salva ${tm.shortName} da mutilação!`, ok => {
+    addLog(ok ? `SUCESSO! ${tm.shortName} se protege e o cataclismo perde força!` : `FALHA NA MOEDA! ${spec.name} dilacera o grupo e mutila ${tm.shortName}!`, ok ? 'gold' : 'blood');
+    triggerAttackAnimation('enemy', idx, null, ti, 'magic', '#ff2a2a', () => { gameState.screenShake = 20; gameState.party.forEach((m, i) => { if (m.hp > 0) applyDamageToPartyMember(enemy, i, ok ? Math.round(spec.dmg * .5) : spec.dmg, spec.status, true); }); if (!ok) applyPermanentMutilation(tm); });
+    setTimeout(() => finishEnemyTurnAndAdvance(), 650);
+  });
+};
+window.gtBossAoe = function (enemy, idx, ab, alive) {
+  triggerAttackAnimation('enemy', idx, null, alive[0], 'magic', '#c0182a', () => { gameState.screenShake = 14; alive.forEach(i => applyDamageToPartyMember(enemy, i, ab.dmg, ab.status, false, ab.armorPierce || 0)); });
+  setTimeout(() => finishEnemyTurnAndAdvance(), 480);
+};
+
+/* ---------- 8. SOBREPOSIÇÕES DE COMBATE (transição, relâmpago, banner) + MENU/PORTRAIT ---------- */
+const _dcs = window.drawCombatScene;
+window.drawCombatScene = function (t) {
+  _dcs.apply(this, arguments);
+  const en = bossOf(); if (!en) return; const W = LW(), dtp = en.phaseT0 ? nowS() - en.phaseT0 : 99;
+  if (dtp < 2.8) {
+    gameState.screenShake = Math.max(gameState.screenShake || 0, 16 * (1 - dtp / 2.8));
+    const f = dtp < .2 ? dtp / .2 : Math.max(0, 1 - (dtp - .2) / 1.2); ctx.save(); ctx.fillStyle = `rgba(230,20,20,${f * .55})`; ctx.fillRect(0, 0, W, 360); const e2 = dtp > .85 && dtp < 1.5 ? 1 - Math.abs(dtp - 1.1) / .4 : 0; if (e2 > 0) { ctx.fillStyle = `rgba(255,230,210,${Math.max(0, e2) * .7})`; ctx.fillRect(0, 0, W, 360); }
+    if (dtp > 1 && dtp < 2.7) { const a = dtp < 1.3 ? (dtp - 1) / .3 : dtp > 2.3 ? (2.7 - dtp) / .4 : 1; ctx.globalAlpha = clamp(a, 0, 1); ctx.font = 'bold 30px Cinzel, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('O HORROR DESPERTO', W / 2 + 2, 62); ctx.fillStyle = '#e02a2a'; ctx.fillText('O HORROR DESPERTO', W / 2, 60); ctx.font = '16px VT323, monospace'; ctx.fillStyle = '#d9c4a8'; ctx.fillText('— Forma Desperta · Fase 2 —', W / 2, 82); } ctx.restore();
+  }
+  if (en.phase === 2 && en.hp > 0) { ctx.save(); const v = ctx.createRadialGradient(W / 2, 180, 120, W / 2, 180, W * .75); v.addColorStop(0, 'rgba(60,0,8,0)'); v.addColorStop(1, 'rgba(80,0,10,.35)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, 360); ctx.restore(); }
+};
+const _obm = window.openBestiaryModal;
+window.openBestiaryModal = function () {
+  const r = _obm.apply(this, arguments);
+  try { document.querySelectorAll('.bestiary-portrait').forEach(cv => { if (cv.getAttribute('data-enemy-type') !== BID) return; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#08070b'; g.fillRect(0, 0, 72, 72); const art = GTB.get(.2, mkc)[1], sc = 66 / 340; ['wings', 'torso', 'head', 'rightArm', 'leftArm'].forEach(k => g.drawImage(art[k], 2, 2)); }); } catch (e) { }
+  return r;
+};
+
+/* ---------- 9. ÍDOLO ADORMECIDO NA EXPLORAÇÃO ---------- */
+let idol = null;
+const _dte = window.drawTopDownEnemy;
+window.drawTopDownEnemy = function (x, y, type, frame) {
+  if (type !== BID) return _dte.apply(this, arguments);
+  const a = idol || (idol = GTB.get(.3, mkc)[1]), t = performance.now() / 1000, bob = Math.round(Math.sin(t * 1.4) * 2);
+  ctx.save(); ctx.imageSmoothingEnabled = false; const cx = x + 12, by = y + 26;
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.ellipse(cx, by, 44, 8, 0, 0, 7); ctx.fill();
+  ['wings', 'torso', 'head', 'rightArm', 'leftArm'].forEach(k => ctx.drawImage(a[k], Math.round(cx - 51), by - 88 + bob + (k === 'head' ? Math.round(Math.sin(t * 1.4 + 1) * 1) : 0)));
+  ctx.globalCompositeOperation = 'lighter'; [[cx - 12, by - 72 + bob], [cx + 12, by - 72 + bob]].forEach(([ex, ey]) => { const g = ctx.createRadialGradient(ex, ey, 1, ex, ey, 10); g.addColorStop(0, `rgba(255,70,40,${.5 + Math.sin(t * 3) * .2})`); g.addColorStop(1, 'rgba(255,40,20,0)'); ctx.fillStyle = g; ctx.fillRect(ex - 10, ey - 10, 20, 20); });
+  ctx.restore();
+};
+window.gtSummit = { bakeArena, bakeSummit, cloudStrip, summitCells, BID };
 })();
 
 window.addEventListener('load', () => {
